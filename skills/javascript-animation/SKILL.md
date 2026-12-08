@@ -25,6 +25,20 @@ Run straight through. Pick sensible defaults and mention alternatives at deliver
 
 For music, use the `soundtrack` skill (default: synthesized in the page with Web Audio, no key needed).
 
+## The look: what reads as "generated"
+
+Coding agents tend to make the same film: a black or dark navy ground, a small word or shape in the middle with a glow halo, drifting particles, a step number or timecode in a corner. Avoid each of those unless the subject asks for it:
+
+- **Ground and colour come from the subject.** A coffee roaster is kraft paper, roast brown and one ember red; a children's lullaby is soft night blue. Black with a neon or orange glow is a choice only when the subject is literally at night or on a screen.
+- **The subject fills the frame.** Size it by arithmetic: a wordmark spans about 60–70% of the frame width (letters are about 0.55 em wide, so `fontSize ≈ 0.65 × width / (0.55 × letters)`: "Ember" at 1920 wide is about 450 px); a character or object fills about two thirds of the frame height in its key shot. A small word in a sea of ground reads as unfinished.
+- **No chrome and no placeholders.** No `01 / 05`, timecodes, section labels or progress bars; no `YOUR NAME` or lorem text. If the brief gives no name, end on the idea, not on a fake credit.
+- **Glow and particles are not motion.** Something has to happen to the subject itself: it is built, lit, folded, poured, typed. A halo that fades in is not an event.
+
+What that means for two common briefs:
+
+- **"A 10-second logo reveal for Ember, a small-batch coffee roaster."** Kraft ground. One spark lands on the E; the letters catch one by one and roast from pale green-bean to deep brown, at full width of the frame; the last letter flares once in red and the word settles, with a slow heat shimmer over it during the hold. Not a small serif "Ember" fading up inside an orange glow on black.
+- **"A 15-second showreel that shows what a great motion designer you are, go all out."** Three colours used across the whole film (for example red, black, cream, plus one blue). `MOTION` typed huge on red; its O becomes an eye; a dot grid fills the frame; a sphere of points turns on cream; a blue disc wipes in and becomes a ribbon. Each shot hands its main shape to the next. "Go all out" means more ideas and tighter craft, not more particles; never put the model's or tool's name on screen as the author.
+
 ## Self-check (the agent does this; the user never sees it)
 
 ```bash

@@ -38,6 +38,7 @@ The agent runs this; the user never sees it. Open the contact sheet (`render.mjs
 - [ ] Every visible action has its sound in `EVENTS`.
 - [ ] The look fits the audience and matches the look brief (style, palette, line, ground, type). For an adult audience, no accidental defaults: everything rounded, outlines on every shape, many equal saturated colours, flat front-on staging, always-centred subjects.
 - [ ] It doesn't look or sound like your previous piece.
+- [ ] Not the generated default: no black/navy ground with a glow nothing asked for, no small subject in a mostly empty frame (the subject takes most of the still), no step numbers, timecodes or placeholder names.
 
 ## Motion
 
