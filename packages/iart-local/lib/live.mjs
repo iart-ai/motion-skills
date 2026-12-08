@@ -72,7 +72,8 @@ mount();
       jsx: "automatic", sourcemap: "linked", logLevel: "silent", target: "es2022", absWorkingDir: project,
       // The player file lives in the iart-local package, but its imports must come from the project's node_modules.
       nodePaths: [join(project, "node_modules")],
-      define: { "process.env.NODE_ENV": '"development"' },
+      // Production React: a third of the size and parse time; build errors still come from esbuild in full.
+      define: { "process.env.NODE_ENV": '"production"' }, minify: true,
       loader: { ".png": "file", ".jpg": "file", ".jpeg": "file", ".webp": "file", ".gif": "file", ".svg": "file",
         ".mp3": "file", ".wav": "file", ".mp4": "file", ".woff2": "file", ".woff": "file", ".ttf": "file", ".otf": "file" },
       publicPath: "/live/out",
