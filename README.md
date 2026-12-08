@@ -2,7 +2,7 @@
 
 > **Open-source skills that teach your AI coding agent to make motion graphics, animation and video**: explainers, animated charts, b-roll for talking-head videos, launch videos, transparent lower thirds, Remotion video and code-drawn canvas animation.
 
-![Five films made with iArt from one-line prompts: a motion showreel, a tap-to-pay explainer, a world-population chart, podcast lower thirds, and a how-the-web-works explainer](./media/hero.gif)
+![Made in iArt with DeepSeek: four films from one-line prompts](./iart-showcase.gif)
 
 *Made with [iArt](https://www.iart.ai/?utm_source=github&utm_medium=readme&utm_campaign=motion-skills-v2&utm_content=hero-caption), each from a one-line prompt.*
 
