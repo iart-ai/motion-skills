@@ -1,0 +1,169 @@
+{
+  "name": "motion-skills",
+  "owner": {
+    "name": "iart.ai",
+    "url": "https://iart.ai"
+  },
+  "metadata": {
+    "description": "Open-source motion graphics skills for AI coding agents: the core set in one plugin, plus all 19 single-audience packs."
+  },
+  "plugins": [
+    {
+      "name": "motion-skills",
+      "source": "./",
+      "description": "Core motion graphics skills for AI coding agents: explainers, animated charts and infographics, b-roll for talking-head videos, Remotion video, code-drawn canvas animation, transparent lower thirds, and motion art direction."
+    },
+    {
+      "name": "tiktok-video-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/tiktok-video-skills"
+      },
+      "description": "TikTok, Reels, and Shorts skills for AI coding agents — engineer short-form video that survives the swipe."
+    },
+    {
+      "name": "text-message-video-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/text-message-video-skills"
+      },
+      "description": "Text-message animation skills for AI coding agents — turn a chat script into a scroll-stopping iMessage/WhatsApp/SMS conversation video, rendered from a messages array."
+    },
+    {
+      "name": "youtube-video-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/youtube-video-skills"
+      },
+      "description": "YouTube intro/outro and podcast audiogram skills for AI coding agents — brand your channel and turn every episode into video."
+    },
+    {
+      "name": "ecommerce-video-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/ecommerce-video-skills"
+      },
+      "description": "Generate ecommerce / product video — product demos, sale promos, and photo slideshows — straight from your screenshots, prices, and image folders."
+    },
+    {
+      "name": "ad-video-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/ad-video-skills"
+      },
+      "description": "AI coding agent skills for ad / advertising video — turn one motion-graphics template into batches of on-brand, A/B-testable ad creative, launch films, and testimonial clips."
+    },
+    {
+      "name": "data-animation-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/data-animation-skills"
+      },
+      "description": "Data animation / animated infographic skills for AI coding agents — turn a CSV into a chart that moves, with exact, accurate numbers on every frame."
+    },
+    {
+      "name": "explainer-video-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/explainer-video-skills"
+      },
+      "description": "Explainer video skills for AI coding agents: script, storyboard, and render narrated explainers, year-in-review recaps, and animated diagrams."
+    },
+    {
+      "name": "map-animation-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/map-animation-skills"
+      },
+      "description": "Map animation skills for AI coding agents — build editorial, \"Vox-style\" animated maps for explainer and documentary video: camera zooms, drawn-on routes, dropped pins, region highlights, and the 12fps stutter."
+    },
+    {
+      "name": "web-animation-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/web-animation-skills"
+      },
+      "description": "Web animation skills for AI coding agents — GSAP, SVG, Lottie, micro-interactions, page transitions, and 60fps performance, installed straight into your agent."
+    },
+    {
+      "name": "motion-design-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/motion-design-skills"
+      },
+      "description": "Motion design fundamentals, engines, and brand elements as installable skills for AI coding agents — timing, typography, color, composition, After Effects, Remotion, logos, and backgrounds."
+    },
+    {
+      "name": "kinetic-typography-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/kinetic-typography-skills"
+      },
+      "description": "Kinetic typography skills for AI coding agents — animate headlines, stagger text reveals, and build lyric/title videos across CSS, GSAP, Framer Motion, and Remotion."
+    },
+    {
+      "name": "freelance-motion-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/freelance-motion-skills"
+      },
+      "description": "The freelance motion design toolkit for AI coding agents — brief, price, manage revisions, deliver, and document brand motion without the back-office guesswork."
+    },
+    {
+      "name": "webgl-animation-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/webgl-animation-skills"
+      },
+      "description": "WebGL animation skills for AI coding agents — Three.js scenes, GLSL shaders, and particle systems, off the core 2D/Lottie path."
+    },
+    {
+      "name": "manim-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/manim-skills"
+      },
+      "description": "Manim (math animation) skills for AI coding agents — animate equations, plot functions, and render 3Blue1Brown-style explainers to MP4 with Manim Community Edition."
+    },
+    {
+      "name": "generative-illustration-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/generative-illustration-skills"
+      },
+      "description": "Generative illustration skills for AI coding agents — AI generates the illustration parts, code structures and animates them into expressive, concept-driven motion pieces."
+    },
+    {
+      "name": "javascript-animation-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/javascript-animation-skills"
+      },
+      "description": "Every frame drawn in JavaScript: canvas animation with zero image assets, rendered to MP4, with a code-synthesized Web Audio soundtrack and an A/V sync check."
+    },
+    {
+      "name": "lower-thirds-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/lower-thirds-skills"
+      },
+      "description": "Animated lower thirds and stream overlays with a transparent background, drawn in JavaScript and rendered to WebM with alpha (OBS) or ProRes 4444 (Premiere, Resolve, Final Cut)."
+    },
+    {
+      "name": "b-roll-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/b-roll-skills"
+      },
+      "description": "Add b-roll motion graphics to a talking-head video: transcribe it, decide line by line when the speaker shows and when a graphic overlays or covers them, draw each graphic from what is said, render the MP4 with the original sound."
+    },
+    {
+      "name": "talking-head-skills",
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/talking-head-skills"
+      },
+      "description": "Make an AI talking-head film from your photos and voice or a self-recorded video, using fal H3, ElevenLabs and editable motion graphics."
+    }
+  ]
+}

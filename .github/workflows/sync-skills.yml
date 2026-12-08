@@ -1,0 +1,49 @@
+name: Sync skills
+
+# skills/ mirrors the skills listed in skills.sync.json from their pack repos (the source of truth).
+# Daily and on demand it re-copies them and commits any change; on pull requests it only checks.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: ["skills/**", "skills.sync.json", "tools/sync-skills.mjs", ".github/workflows/sync-skills.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-skills
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/sync-skills.mjs --check
+
+  sync:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/sync-skills.mjs
+      - name: Commit changes
+        run: |
+          git add -A skills
+          if git diff --cached --quiet; then echo "skills/ already up to date"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(skills): sync from pack repos"
+          git push
