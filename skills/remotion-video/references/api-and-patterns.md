@@ -115,7 +115,7 @@ export const Root = () => (
     width={1080}
     height={1080}
     schema={promoSchema}
-    defaultProps={{title: 'Q3', rows: [], accent: '#5b8cff'}}
+    defaultProps={{title: 'Q3', rows: [], accent: '#e5482d'}}
     // Compute duration from data BEFORE rendering:
     calculateMetadata={({props}) => ({
       durationInFrames: 30 + props.rows.length * 20,

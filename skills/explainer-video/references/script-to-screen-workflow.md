@@ -158,8 +158,8 @@ Shipfast automates the whole pipeline.
 
 ```
 TYPE     : Display = Inter 700 / 56px ; Body caption = Inter 500 / 28px
-COLOR    : bg #0B0F14 · primary #0A84FF · success #30D158 · warn #FF9F0A · text #F5F7FA
-           (color = meaning; never reassign mid-video)
+COLOR    : from the subject, e.g. a fintech explainer: paper #F1EDE4 · ink #1C1B19 · card red #E5482D
+           (light or dark is a choice per subject; color = meaning; never reassign mid-video)
 EASING   : enter cubic-bezier(.22,1,.36,1) · exit cubic-bezier(.4,0,1,1)
 TIMING    : standard enter 0.4s · scene hold ≥1.0s · transition 0.25–0.4s
 TRANSITION: default = hard cut on stressed word; match-cut for related scenes

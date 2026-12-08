@@ -1,6 +1,6 @@
 ---
 name: explainer-video
-description: This skill should be used when the user asks to "make an explainer video", "turn this into a short explainer", "write a script and storyboard for a product video", "produce a how-it-works/onboarding video", "sync narration and captions", or "build a 30–90s animated explainer". Covers script→storyboard→scene build→narration/caption sync→edit→polish.
+description: This skill should be used when the user asks to "make an explainer video", "a 30-second explainer" (any request for an N-second explainer is a video, even without the word), "turn this into a short explainer", "write a script and storyboard for a product video", "produce a how-it-works/onboarding video", "sync narration and captions", or "build a 30–90s animated explainer". Covers script→storyboard→scene build→narration/caption sync→edit→polish.
 version: 0.1.0
 ---
 
@@ -53,6 +53,24 @@ Pace tracks tension. Move quickly through Problem/Stakes to reach the value; slo
 | How it works | Deliberate, one step at a time | Slowest — hold each step to read |
 | Payoff / CTA | Confident, open | Hold the end card; one CTA |
 
+## The look: a film, not slides
+
+Coding agents tend to make the same film: a dark navy or black ground, a blue, purple or neon accent with a glow, a small diagram in the middle of the frame, a sentence under it, and a step number in a corner. Each of those reads as "generated". Decide the look before you build:
+
+- **Ground and colour come from the subject.** Pick light or dark for *this* subject, then one accent from the subject or its brand. Not the default dark navy/black with a blue, purple or neon accent, and no glow.
+- **The subject fills the frame.** The thing the beat is about takes most of the frame; labels sit beside it, small. Size it by arithmetic, not by default sizes: give the subject a box of about 80% of the frame width (and 60–70% of its height) and scale it to that box. For code or a terminal, monospace characters are about 0.6 em wide, so `fontSize = 0.8 × frameWidth / (0.6 × longestLineChars)`, capped at about 72 px at 1080p: a 40-character line at 1920 wide is 64 px, not 28. If a still shows more empty ground than subject, scale it up or move the camera in.
+- **No chrome.** No step numbers (`01 / 05`, `Step 2`), corner tags, chapter labels or progress bars; the player already shows progress.
+- **Few words.** About six words on screen per beat, set large, next to the action. No sentence captioning every beat.
+- **Motion keeps going, and carries across cuts.** What has arrived keeps working while the next thing enters, and an element from one beat becomes the start of the next (it shrinks to a corner, the camera pushes into it, it turns into the next shape) instead of a fade to a new layout.
+
+How good explainers show a mechanism (each is a real film made from a one-line prompt):
+
+- **"What happens in the half second after you press Enter?"** One browser window stays on stage the whole film. The address types into it; a small packet leaves it for the DNS server and comes back with an IP; the line to the server draws for the handshake and a lock closes on it; the HTML streams back and the page paints *inside that same window*. A running clock in the corner counts to about 500 ms. Not five boxes `DNS → TCP → TLS → HTTP → Render` lighting up in turn under step numbers.
+- **"The 2 seconds after you tap your card."** Warm off-white ground, one red. The card slides onto the terminal and fills the frame; the chip signs; then the camera pulls back to the terminal, the card network and the bank as one line the request travels along, with a timer that stops at 1.90 s. One payment, followed, not a diagram of payments.
+- **"Why is the sky blue?"** asked for a 1950s textbook: the whole film is one illustrated textbook page; sunlight enters as a striped beam, the short blue waves scatter off the molecules and arrive at the boy's eye from every direction. The style is the subject's, not a tech template.
+
+If you cannot generate narration, the picture carries the explanation: show the mechanism and put only the key term or number on screen. Do not write the script on screen as captions.
+
 ## The pipeline
 
 1. **Script** — one core message. Structure: problem → solution → how → payoff. Write tight voiceover (VO); time it at ~2.3 words/second (≈140 wpm). A 60s video is ~138 words.
@@ -81,37 +99,19 @@ Write VO first, in spoken language (contractions, short sentences). Read it alou
 
 ## Scene-build techniques (inlined)
 
-Diagram / data reveal (progressive disclosure: nodes → edges → labels):
+Everything is a function of the frame (Remotion `useCurrentFrame()`), never CSS transitions, timers or `requestAnimationFrame`. A packet travelling along a path, for example:
 
-```js
-import gsap from "gsap";
-gsap.set(".edge", { strokeDasharray: 1, strokeDashoffset: 1 });
-gsap.timeline()
-  .from(".node", { opacity: 0, scale: .85, transformOrigin: "center",
-                   duration: .45, stagger: .3, ease: "back.out(1.5)" })
-  .to(".edge",  { strokeDashoffset: 0, duration: .5, stagger: .3 }, "-=0.6");
+```jsx
+const frame = useCurrentFrame();
+const t = interpolate(frame, [EVENTS.dnsOut, EVENTS.dnsBack], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+const p = path.getPointAtLength(Easing.inOut(Easing.cubic)(t) * path.getTotalLength()); // precompute points for the path
 ```
 
-Kinetic keyword (word pops in on the stressed syllable):
-
-```css
-.kw { display:inline-block; opacity:0; transform:translateY(18px); }
-.kw.in { opacity:1; transform:none; transition:all .4s cubic-bezier(.22,1,.36,1); }
-```
-
-Count-up stat:
-
-```js
-function countUp(el, to, dur=1200){ const t0=performance.now(); (function f(n){
-  const k=Math.min(1,(n-t0)/dur), e=1-Math.pow(1-k,3);
-  el.textContent=Math.round(to*e).toLocaleString(); if(k<1)requestAnimationFrame(f);})(t0); }
-```
-
-Render the assembled piece with Remotion (data-driven, deterministic) or After Effects.
+Name the key moments once (`const EVENTS = { type: 0, enter: 45, dnsOut: 60, ... }` in frames) and drive every move, clock and sound cue from them, so retiming the film is one edit.
 
 ## Caption sync
 
-Captions are mandatory — assume muted autoplay. Use a `.srt`/`.vtt` cue list keyed to the VO. Keep ≤2 lines, ≤42 chars/line, on-screen ≥1.0s, gone before the next line starts.
+When there is narration, add captions for muted autoplay; without narration there are no captions, only the key words in the picture. Use a `.srt`/`.vtt` cue list keyed to the VO. Keep ≤2 lines, ≤42 chars/line, on-screen ≥1.0s, gone before the next line starts.
 
 ```
 1
@@ -127,18 +127,20 @@ In Remotion, drive captions from the same timing array used for scene cuts so th
 
 ## Style-system consistency
 
-Lock one type scale, one color grammar (color = meaning, never reassigned), and one easing curve before building scene 2. Reuse the same enter/exit transitions across scenes so the piece feels like one object, not a montage of experiments. Visuals must illustrate the VO line currently spoken — show, don't decorate.
+Lock one type scale, one colour grammar taken from the subject (colour = meaning, never reassigned), and one easing curve before building scene 2. Reuse the same enter/exit transitions across scenes so the piece feels like one object, not a montage of experiments. Visuals must illustrate the VO line currently spoken — show, don't decorate.
 
 ## Output checklist
 
 - Single clear message; every scene advances it.
 - VO timed (~2.3 w/s); scene lengths derived from VO.
 - Storyboard maps each VO line to a visual.
-- Captions burned/available; ≤2 lines, readable.
+- With narration: captions ≤2 lines, readable. Without: no caption bar, key words only.
 - Consistent type/color/motion system across all scenes.
 - End card with one clear CTA.
 
 ## Deliver & verify (rendered stills → MP4)
+
+**Look at the film, not only at three frames.** Render a still inside every beat (at least 8 across the film), tile them with `scripts/contact-sheet.sh`, and look at the sheet as a whole. Rebuild any beat where a frame would work as a static slide, most of the still is empty ground, the ground is navy/black with a neon accent that nothing in the subject asked for, or consecutive stills differ only in which text is shown.
 
 > **Packaged helper** (`scripts/`): tile your stills with `scripts/contact-sheet.sh sheet.png f-hook.png f-mid.png f-end.png`, then assert the encode with `scripts/probe-mp4.sh out.mp4 [WxH] [fps]`. See `scripts/README.md`.
 

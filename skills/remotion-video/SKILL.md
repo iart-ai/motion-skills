@@ -15,6 +15,23 @@ Build real MP4/GIF/WebM videos in React. Every frame is a pure function of `useC
 - Motion graphics that must be versioned, code-reviewed, and rendered in CI without a GUI.
 - Programmatic audio sync, charts that animate from data, or embedding shaders/Three.js into video.
 
+## The look (decide before you code)
+
+Coding agents tend to make the same film: a dark navy or black ground, a blue, purple or neon accent with a glow, a small diagram in the middle of the frame, a sentence under it, and a step number in a corner. Each of those reads as "generated". Decide the look before you build:
+
+- **Ground and colour come from the subject.** Pick light or dark for *this* subject, then one accent from the subject or its brand. Not the default dark navy/black with a blue, purple or neon accent, and no glow.
+- **The subject fills the frame.** The thing the beat is about takes most of the frame; labels sit beside it, small. Size it by arithmetic, not by default sizes: give the subject a box of about 80% of the frame width (and 60–70% of its height) and scale it to that box. For code or a terminal, monospace characters are about 0.6 em wide, so `fontSize = 0.8 × frameWidth / (0.6 × longestLineChars)`, capped at about 72 px at 1080p: a 40-character line at 1920 wide is 64 px, not 28. If a still shows more empty ground than subject, scale it up or move the camera in.
+- **No chrome.** No step numbers (`01 / 05`, `Step 2`), corner tags, chapter labels or progress bars; the player already shows progress.
+- **Few words.** About six words on screen per beat, set large, next to the action. No sentence captioning every beat.
+- **Motion keeps going, and carries across cuts.** What has arrived keeps working while the next thing enters, and an element from one beat becomes the start of the next (it shrinks to a corner, the camera pushes into it, it turns into the next shape) instead of a fade to a new layout.
+
+Two films made from one-line prompts, for scale:
+
+- **"A 15-second showreel that shows what an incredible motion designer you are, go all out."** It opens on a red ground with `MOTION` typed huge, its O turning into an eye; a dot grid stagger-fills the frame; a sphere of points rotates on cream; a blue disc wipes in and becomes a 3D ribbon. Each shot hands its main shape to the next one. Three colours (red, black, cream) and one blue, used across the whole film.
+- **"Kinetic type for Alan Kay's line, vertical, every word on the beat."** Cream paper, heavy condensed black type and one red word. The words arrive one per beat at full width of the frame, push the previous ones up, and the last line `INVENT IT.` lands in red. No background effects at all.
+
+"Go all out" means more ideas and tighter craft, not particles, neon and glow. A showreel or brand film is about the work: never put the model's or tool's name on screen as the author unless the user asks.
+
 ## Core techniques
 
 ### Frame-driven animation
@@ -51,7 +68,7 @@ Always clamp `interpolate` unless an intentional overshoot is desired — by def
 import {Sequence, Series, AbsoluteFill} from 'remotion';
 
 export const Timeline = () => (
-  <AbsoluteFill style={{backgroundColor: 'black'}}>
+  <AbsoluteFill style={{backgroundColor: theme.ground}}>
     <Sequence from={0} durationInFrames={60}><Intro /></Sequence>
     <Sequence from={60} durationInFrames={90}><Body /></Sequence>
 
@@ -87,7 +104,7 @@ export const Root = () => (
     width={1080}
     height={1920}
     schema={schema}
-    defaultProps={{title: 'Launch', accent: '#5b8cff', fps: 30}}
+    defaultProps={{title: 'Launch', accent: '#e5482d', fps: 30}} // accent from the subject or brand
   />
 );
 ```
@@ -130,6 +147,8 @@ npx remotion render Promo out.gif --codec=gif         # GIF output
 For batch/data-driven pipelines, render in Node with `@remotion/renderer` (bundle once, render many) — see the reference file.
 
 ## Deliver & verify (rendered stills → MP4)
+
+**Look at the film, not only at three frames.** Render a still inside every beat (at least 8 across the film), tile them with `scripts/contact-sheet.sh`, and look at the sheet as a whole. Rebuild any beat where a frame would work as a static slide, most of the still is empty ground, the ground is navy/black with a neon accent that nothing in the subject asked for, or consecutive stills differ only in which text is shown.
 
 > **Packaged helper** (`scripts/`): tile your stills with `scripts/contact-sheet.sh sheet.png f-hook.png f-mid.png f-end.png`, then assert the encode with `scripts/probe-mp4.sh out.mp4 [WxH] [fps]`. See `scripts/README.md`.
 

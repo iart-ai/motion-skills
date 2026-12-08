@@ -33,7 +33,9 @@ Deterministic, server-rendered, exports clean MP4. Every value derives from
 import { useCurrentFrame, useVideoConfig, interpolate } from "remotion";
 import { scaleLinear } from "d3-scale";
 
-const COLORS = { Apple: "#8a5cf6", Samsung: "#2563eb", Xiaomi: "#f59e0b", Oppo: "#10b981" };
+// Colours from the subject: brand colours when the items are brands, else one accent and neutrals.
+const theme = { bg: "#f1ede4", ink: "#1c1b19" };
+const COLORS = { Apple: "#1c1b19", Samsung: "#1428a0", Xiaomi: "#ff6900", Oppo: "#1d6f42" };
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const fmt = new Intl.NumberFormat("en-US");
 
@@ -72,7 +74,7 @@ export const BarChartRace = ({ rows, items }) => {
   const dateLabel = f < 0.5 ? rows[i].date : rows[i + 1].date;
 
   return (
-    <div style={{ width, height, background: "#0b0b10", fontFamily: "Inter, sans-serif", position: "relative" }}>
+    <div style={{ width, height, background: theme.bg, fontFamily: "Inter, sans-serif", position: "relative" }}>
       {data.map((d) => (
         // STABLE KEY per item is essential — it lets React keep each bar's DOM node
         // across reorders so the browser/renderer doesn't recycle nodes mid-glide.
@@ -101,7 +103,7 @@ export const BarChartRace = ({ rows, items }) => {
           {fmt.format(Math.round(d.value))}
         </div>
       ))}
-      <div style={{ position: "absolute", bottom: 60, right: 80, fontSize: 96, fontWeight: 800, color: "#ffffff22", fontVariantNumeric: "tabular-nums" }}>
+      <div style={{ position: "absolute", bottom: 60, right: 80, fontSize: 96, fontWeight: 800, color: theme.ink, opacity: 0.15, fontVariantNumeric: "tabular-nums" }}>
         {dateLabel}
       </div>
     </div>
@@ -160,12 +162,12 @@ function drawFrame(ctx, frame, { rows, items, fps = 30, secondsPerRow = 1.5, W, 
   const max = Math.max(...data.map((d) => d.value));
   const barH = 48, gap = 16, left = 220, chartW = W - 360;
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = "#0b0b10"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = theme.bg; ctx.fillRect(0, 0, W, H); // theme as in the component above
 
   data.forEach((d, rank) => {
     const y = 120 + rank * (barH + gap);
     const w = (d.value / max) * chartW;
-    ctx.fillStyle = "#8a5cf6"; ctx.fillRect(left, y, w, barH);
+    ctx.fillStyle = COLORS[d.name]; ctx.fillRect(left, y, w, barH);
     ctx.fillStyle = "#fff"; ctx.font = "700 24px Inter"; ctx.textBaseline = "middle";
     ctx.textAlign = "right"; ctx.fillText(d.name, left - 16, y + barH/2);
     ctx.textAlign = "left";

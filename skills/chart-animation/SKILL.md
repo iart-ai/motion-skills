@@ -1,6 +1,6 @@
 ---
 name: chart-animation
-description: This skill should be used when the user asks to "make a bar chart race", "turn a CSV into a video", "build an animated data visualization", "create an animated statistics video", "animate a chart/graph", "make a number counter/ticker", "animate a ranking over time", or "batch-render one chart template across many datasets". Covers data-driven keyframing, value interpolation, rank transitions, counters, pacing, annotation, and template×data batch output.
+description: This skill should be used when the user asks to "make a bar chart race", "turn a CSV into a video", "make a motion graphic from these numbers/percentages/statistics" (any short video whose subject is a set of figures), "build an animated data visualization", "create an animated statistics video", "animate a chart/graph", "make a number counter/ticker", "animate a ranking over time", or "batch-render one chart template across many datasets". Covers data-driven keyframing, value interpolation, rank transitions, counters, pacing, annotation, and template×data batch output.
 version: 0.1.0
 ---
 
@@ -13,6 +13,24 @@ Turn a dataset into a chart that moves with intent: a bar chart race, a growing 
 - Bar chart race / ranking-over-time (the headline use case).
 - Animated line/area reveal, animated counters and number tickers.
 - One chart design rendered across many datasets (template × CSV → N videos).
+
+## The look: the chart is the film
+
+Coding agents tend to make the same film: a dark navy or black ground, a blue, purple or neon accent with a glow, a small diagram in the middle of the frame, a sentence under it, and a step number in a corner. Each of those reads as "generated". Decide the look before you build:
+
+- **Ground and colour come from the subject.** Pick light or dark for *this* subject, then one accent from the subject or its brand. Not the default dark navy/black with a blue, purple or neon accent, and no glow.
+- **The subject fills the frame.** The thing the beat is about takes most of the frame; labels sit beside it, small. Size it by arithmetic, not by default sizes: give the subject a box of about 80% of the frame width (and 60–70% of its height) and scale it to that box. For code or a terminal, monospace characters are about 0.6 em wide, so `fontSize = 0.8 × frameWidth / (0.6 × longestLineChars)`, capped at about 72 px at 1080p: a 40-character line at 1920 wide is 64 px, not 28. If a still shows more empty ground than subject, scale it up or move the camera in.
+- **No chrome.** No step numbers (`01 / 05`, `Step 2`), corner tags, chapter labels or progress bars; the player already shows progress.
+- **Few words.** About six words on screen per beat, set large, next to the action. No sentence captioning every beat.
+- **Motion keeps going, and carries across cuts.** What has arrived keeps working while the next thing enters, and an element from one beat becomes the start of the next (it shrinks to a corner, the camera pushes into it, it turns into the next shape) instead of a fade to a new layout.
+
+For data, the usual generated result is a dashboard: a big glowing number at the top, a column of small identical bars under it, half the frame empty, and nothing changes shape after the bars fill. Instead:
+
+- **"World population hit 1, 2 … 8 billion"**: warm paper ground, black type, one red. The chart is a staircase that fills the frame: each step is one more billion, its width the years it took (123, 33, 14, 13, 12, 12, 11). The line climbs step by step, the big year and `8 BILLION` count with it at the top, and the steps visibly get narrower, which *is* the speed-up. Slow down on the first long step, speed up as they shorten.
+- **A ranking over time**: the bars are the whole frame; the camera stays on the leader's edge; when the lead changes, slow down and name it as it happens ("2009: Samsung passes Nokia"), then let it go.
+- **One headline number**: the number is the hero type, and the thing it counts is drawn next to it (people, cars, dollars stacking), not a ring gauge.
+
+The shape of the data decides the chart: a speed-up is a staircase or a curve bending up, a share is a whole being split, a race is bars changing places. Pick the one that makes the point visible without reading a label.
 
 ## The one rule that prevents 90% of bugs
 
@@ -130,6 +148,8 @@ Keep colors/fonts/layout in a single theme object so 50 videos stay brand-consis
 - Dataset is an input prop — one template renders every CSV in the folder.
 
 ## Deliver & verify (rendered stills → MP4)
+
+**Look at the film, not only at three frames.** Render a still inside every beat (at least 8 across the film), tile them with `scripts/contact-sheet.sh`, and look at the sheet as a whole. Rebuild any beat where a frame would work as a static slide, most of the still is empty ground, the ground is navy/black with a neon accent that nothing in the subject asked for, or consecutive stills differ only in which text is shown.
 
 > **Packaged helper** (`scripts/`): tile your stills with `scripts/contact-sheet.sh sheet.png f-hook.png f-mid.png f-end.png`, then assert the encode with `scripts/probe-mp4.sh out.mp4 [WxH] [fps]`. See `scripts/README.md`.
 

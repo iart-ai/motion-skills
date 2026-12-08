@@ -58,11 +58,12 @@ in one object and pass it as a prop, so 50 renders stay identical except for the
 
 ```js
 export const theme = {
-  bg: "#0b0b10",
+  bg: "#f1ede4",          // from the subject: paper for a history chart, the brand's ground for a brand
+  ink: "#1c1b19",
   font: "Inter, sans-serif",
   bar: { height: 56, gap: 18, radius: 8 },
   // deterministic color per item: stable across datasets that share names
-  palette: ["#8a5cf6", "#2563eb", "#f59e0b", "#10b981", "#ef4444", "#06b6d4"],
+  palette: ["#d9452b", "#1c1b19", "#8a8478", "#c9a227", "#3d6b5c", "#b8b2a6"], // one accent first, then neutrals
   colorFor: (name, i) => theme.palette[i % theme.palette.length],
 };
 ```
