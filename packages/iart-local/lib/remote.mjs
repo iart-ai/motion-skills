@@ -1,20 +1,20 @@
 // The iart-* commands run inside the agent's shell, which may be sandboxed (Codex: no Chromium, read-only .git, no
-// API keys). When iart-local started the agent, each command hands its work to the iart-local server, which runs the
+// API keys). When iart started the agent, each command hands its work to the iart server, which runs the
 // same command in the project outside the sandbox, with the keys, and streams the output back.
 import { request } from "node:http";
 
 const EXIT = "\n\u0000iart-exit ";
 
 export async function viaServer(tool) {
-  const url = process.env.IART_LOCAL_URL;
-  if (!url || process.env.IART_LOCAL_DIRECT) return; // run here
+  const url = process.env.IART_URL;
+  if (!url || process.env.IART_DIRECT) return; // run here
   const body = JSON.stringify({ tool, args: process.argv.slice(2), cwd: process.cwd() });
   const code = await new Promise((resolve) => {
-    const req = request(`${url}/tool`, { method: "POST", headers: { "content-type": "application/json", "x-iart-token": process.env.IART_LOCAL_TOKEN ?? "" } }, (res) => {
+    const req = request(`${url}/tool`, { method: "POST", headers: { "content-type": "application/json", "x-iart-token": process.env.IART_TOKEN ?? "" } }, (res) => {
       if (res.statusCode !== 200) {
         let msg = "";
         res.on("data", (d) => (msg += d));
-        res.on("end", () => { console.error(msg || `iart-local refused ${tool} (${res.statusCode}).`); resolve(1); });
+        res.on("end", () => { console.error(msg || `iart refused ${tool} (${res.statusCode}).`); resolve(1); });
         return;
       }
       let tail = "";
@@ -33,7 +33,7 @@ export async function viaServer(tool) {
         resolve(i >= 0 ? Number(tail.slice(i + EXIT.length).trim()) || 0 : 1);
       });
     });
-    req.on("error", (e) => { console.error(`Couldn't reach iart-local (${e.message}). Is it still running?`); resolve(1); });
+    req.on("error", (e) => { console.error(`Couldn't reach iart (${e.message}). Is it still running?`); resolve(1); });
     req.end(body);
   });
   process.exit(code);

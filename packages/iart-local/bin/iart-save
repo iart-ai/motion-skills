@@ -2,7 +2,7 @@
 // iart-save: save the video as the next version (v1, v2, …) so the player shows it.
 // Usage: iart-save -m "<one-line summary>" --prompt "<the user's message>" [--prompt …] [--model <id>]
 // Renders the film if out/final.mp4 is older than the code, commits the folder to git with the tag vN,
-// and keeps the render and a poster in .iart-local/versions/.
+// and keeps the render and a poster in .iart/versions/.
 import { viaServer } from "../lib/remote.mjs";
 await viaServer("iart-save");
 
@@ -66,9 +66,9 @@ if (!existsSync(RENDER) || statSync(RENDER).mtimeMs < sourcesChanged) {
   run("npx", ["remotion", "render", "src/index.ts", compositionId(), RENDER], { stdio: ["ignore", "ignore", "pipe"] });
 }
 
-const store = ".iart-local/versions";
+const store = ".iart/versions";
 mkdirSync(store, { recursive: true });
-const indexFile = ".iart-local/versions.json";
+const indexFile = ".iart/versions.json";
 const versions = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, "utf8")) : [];
 const version = `v${versions.length + 1}`;
 
@@ -80,7 +80,7 @@ run("npx", ["remotion", "ffmpeg", "-y", "-v", "error", "-ss", String(Math.round(
   "-frames:v", "1", "-vf", "scale=640:-2", join(store, `${version}.jpg`)]);
 
 run("git", ["add", "-A"]);
-run("git", ["-c", "user.name=iart-local", "-c", "user.email=iart-local@localhost",
+run("git", ["-c", "user.name=iart", "-c", "user.email=iart@localhost",
   "commit", "--allow-empty", "-q", "-m", `${version}: ${message}`, ...prompts.flatMap((p) => ["-m", `Asked: ${p}`])]);
 run("git", ["tag", "-f", version]);
 const commit = run("git", ["rev-parse", "--short", "HEAD"]).trim();

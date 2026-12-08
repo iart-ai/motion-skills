@@ -25,7 +25,7 @@ export function sendFile(req, res, file, type = TYPES[extname(file).toLowerCase(
 }
 
 export function createLive({ project, root }) {
-  const dir = join(project, ".iart-local/live");
+  const dir = join(project, ".iart/live");
   const out = join(dir, "out");
   const clients = new Set();
   let ctx = null, starting = null, last = { ok: false, errors: [], at: 0 };
@@ -70,7 +70,7 @@ mount();
     ctx = await esbuild.context({
       entryPoints: [join(dir, "entry.jsx")], bundle: true, outdir: out, entryNames: "bundle", format: "esm",
       jsx: "automatic", sourcemap: "linked", logLevel: "silent", target: "es2022", absWorkingDir: project,
-      // The player file lives in the iart-local package, but its imports must come from the project's node_modules.
+      // The player file lives in the iart package, but its imports must come from the project's node_modules.
       nodePaths: [join(project, "node_modules")],
       // Production React: a third of the size and parse time; build errors still come from esbuild in full.
       define: { "process.env.NODE_ENV": '"production"' }, minify: true,

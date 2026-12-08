@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iArt Local</title>
+<title>iArt</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Cpath d='M12 9.5v13l11-6.5z' fill='%23f5d76e'/%3E%3C/svg%3E">
 <style>
   /* Dark, true-neutral: elevation by lightness, colour only on the film's state (the selected version, a marked spot,
@@ -199,12 +199,12 @@
   <header class="bar">
     <div class="brand">
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1b1b1b"/><path d="M12 9.5v13l11-6.5z" fill="#f5d76e"/></svg>
-      <span class="crumb">iArt Local</span><span class="crumb" aria-hidden="true">/</span>
+      <span class="crumb">iArt</span><span class="crumb" aria-hidden="true">/</span>
       <h1 id="title">Loading…</h1>
     </div>
     <div class="bar-meta">
       <span class="who" id="who"></span>
-      <a id="online" href="https://app.iart.ai/?utm_source=github&utm_medium=iart-local&utm_campaign=motion-skills-v2&utm_content=topbar" target="_blank" rel="noopener">iArt online</a>
+      <a id="online" href="https://app.iart.ai/?utm_source=github&utm_medium=iart-cli&utm_campaign=motion-skills-v2&utm_content=topbar" target="_blank" rel="noopener">iArt online</a>
       <button class="icon-btn" id="new" title="New chat (the film stays)" aria-label="New chat">
         <svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
       </button>
@@ -267,7 +267,7 @@
         <textarea id="input" rows="1" placeholder="Describe the film, or a change…" aria-label="Message"></textarea>
         <button class="send" id="send" aria-label="Send" disabled></button>
       </div>
-      <div class="offline" id="offline" hidden>Lost the connection to iart-local. Is it still running in the terminal?</div>
+      <div class="offline" id="offline" hidden>Lost the connection to iart. Is it still running in the terminal?</div>
     </div>
   </aside>
 </div>
@@ -292,7 +292,7 @@ const parseTime = (s) => { const [m, r] = s.split(":"); return Number(m) * 60 + 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const dur = (s) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`);
 
-// "At v3 0:02.5 (marked at x 40%, y 62%: .iart-local/notes/a.png): words" → its parts.
+// "At v3 0:02.5 (marked at x 40%, y 62%: .iart/notes/a.png): words" → its parts.
 const REF = /^At (v\d+|the draft) (\d+:\d+(?:\.\d+)?)(?: \(marked at x (\d+)%, y (\d+)%(?:: ([^)]+))?\))?: /;
 function parseRef(text) {
   const m = text.match(REF);
@@ -810,7 +810,7 @@ async function send() {
   }
   const prompt = prefix + text + (paths.length ? `\n\nAttached: ${paths.join(", ")}` : "");
   const res = await fetch("/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt }) }).catch(() => null);
-  if (!res?.ok) { render({ kind: "error", text: res ? await res.text() : "iart-local isn't answering. Is it still running in the terminal?" }); updateSend(); return; }
+  if (!res?.ok) { render({ kind: "error", text: res ? await res.text() : "iart isn't answering. Is it still running in the terminal?" }); updateSend(); return; }
   attached = []; renderFiles();
   clearAt();
   $("input").value = ""; grow();
@@ -847,7 +847,7 @@ document.addEventListener("keydown", (e) => {
   updateSend();
   try { S.info = await (await fetch("/state")).json(); } catch { $("offline").hidden = false; return; }
   $("title").textContent = S.info.title;
-  document.title = `${S.info.title} · iArt Local`;
+  document.title = `${S.info.title} · iArt`;
   $("who").textContent = S.info.agent + (S.info.model ? ` · ${S.info.model}` : "");
   await loadVersions();
   show(S.versions.length ? S.versions.at(-1).version : "draft");

@@ -30,7 +30,7 @@
     el.style.width = w + "px"; el.style.height = w / ar + "px";
   }
   addEventListener("resize", fit);
-  // Inside iart-local's page (?embed), that page swaps in a fresh frame after each build and shows errors itself.
+  // Inside iart's page (?embed), that page swaps in a fresh frame after each build and shows errors itself.
   const embedded = new URLSearchParams(location.search).has("embed");
   if (embedded) document.documentElement.style.background = "transparent";
   const show = (errors) => {

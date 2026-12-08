@@ -13,7 +13,7 @@ import { resolve } from "node:path";
 import { compositionId } from "../lib/composition.mjs";
 
 const argv = process.argv.slice(2);
-// --out <dir> (stills only): where the PNGs go instead of assets/scratch; iart-local uses it for frames the user marks.
+// --out <dir> (stills only): where the PNGs go instead of assets/scratch; iart uses it for frames the user marks.
 const outAt = argv.indexOf("--out");
 const dir = outAt >= 0 ? argv.splice(outAt, 2)[1] : "assets/scratch";
 const [mode, ...rest] = argv;

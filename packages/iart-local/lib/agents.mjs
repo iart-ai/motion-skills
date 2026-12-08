@@ -1,4 +1,4 @@
-// The coding agents iart-local can drive, each turned into the same small set of chat events:
+// The coding agents iart can drive, each turned into the same small set of chat events:
 //   { kind: "text", text } · { kind: "tool", id, label, step } · { kind: "toolResult", id, error }
 //   { kind: "version", v } · { kind: "error", text } · { kind: "done", seconds, cost? }
 import { basename } from "node:path";
@@ -47,7 +47,7 @@ function claude({ project, model, system, hooks, readDirs }) {
         "--allowedTools", ...CLAUDE_ALLOWED, "--disallowedTools", "Bash(say:*)",
         // The folders it reads outside the project stay read-only (Edit rules cover Write too; "//" = absolute path).
         ...readDirs.map((d) => `Edit(/${d}/**)`),
-        // Only iart-local's craft guide: no MCP servers, and none of the user's own skills or commands.
+        // Only iart's craft guide: no MCP servers, and none of the user's own skills or commands.
         "--strict-mcp-config", "--disable-slash-commands",
         "--append-system-prompt", system, "--settings", hooks];
       if (model) a.push("--model", model);
@@ -99,7 +99,7 @@ function codex({ project, model, system }) {
     args(prompt, session) {
       const a = ["exec", "--json", "--skip-git-repo-check", "--sandbox", "workspace-write",
         "-c", "approval_policy=\"never\"", "-c", "sandbox_workspace_write.network_access=true",
-        // Only iart-local's craft guide, none of the user's own skills (another film workflow would take over).
+        // Only iart's craft guide, none of the user's own skills (another film workflow would take over).
         "-c", "skills.include_instructions=false",
         "-c", `developer_instructions=${JSON.stringify(system)}`];
       if (model) a.push("-m", model);

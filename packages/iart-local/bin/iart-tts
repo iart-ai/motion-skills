@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// iart-tts: narration for an iart-local project, the same way the online agent makes it.
+// iart-tts: narration for an iart project, the same way the online agent makes it.
 // Usage: iart-tts <name> "<words to speak>" [--voice male|female|<ElevenLabs voice id>]
 // ElevenLabs speaks every language and returns the timings.
 // Writes assets/generated/voice/<name>.mp3 and src/data/voice/<name>.ts (src, duration, words, at).
@@ -18,7 +18,7 @@ if (!name || !text) fail('Usage: iart-tts <name> "<words to speak>" [--voice mal
 if (!/^[a-z0-9][a-z0-9_-]*$/i.test(name)) fail("The name is a file name: letters, digits, - and _ only (e.g. hook, scene-2).");
 
 const eleven = process.env.ELEVENLABS_API_KEY;
-if (!eleven) fail("No ElevenLabs key: put ELEVENLABS_API_KEY=… in ~/.iart-local/.env and restart iart-local.");
+if (!eleven) fail("No ElevenLabs key: put ELEVENLABS_API_KEY=… in ~/.iart/.env and restart iart.");
 
 const spoken = text.trim();
 

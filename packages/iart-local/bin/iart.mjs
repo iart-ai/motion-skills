@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// iart-local: make a video by chatting with a coding agent (Claude Code or Codex); the film plays live next to the chat
+// iart: make a video by chatting with a coding agent (Claude Code or Codex); the film plays live next to the chat
 // and every saved version is kept.
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
@@ -20,16 +20,16 @@ const { version: VERSION } = JSON.parse(readFileSync(join(root, "package.json"),
 const args = process.argv.slice(2);
 if (args.includes("--version") || args.includes("-v")) { console.log(VERSION); process.exit(0); }
 if (args.includes("--help") || args.includes("-h")) {
-  console.log(`iart-local ${VERSION}: make a video by chatting with Claude Code or Codex.
+  console.log(`iart ${VERSION}: make a video by chatting with Claude Code or Codex.
 
-  iart-local [folder] [--agent claude|codex] [--model <model>] [--context <folder>] [--port 5170] [--no-open]
+  iart [folder] [--agent claude|codex] [--model <model>] [--context <folder>] [--port 5170] [--no-open]
 
   folder     the video's folder: empty or new for a new video (default: this folder)
   --agent    the coding agent to run (default: Claude Code if installed, else Codex)
   --model    the agent's model (Claude: sonnet, opus, haiku or a full id; Codex: its model names)
   --context  a folder the agent may read for material (notes, data, a repo), never write
 
-Voice and images need keys, read from the environment or ~/.iart-local/.env:
+Voice and images need keys, read from the environment or ~/.iart/.env:
   ELEVENLABS_API_KEY   narration (iart-tts)
   GEMINI_API_KEY       generated pictures (iart-image)
 Without them the agent makes films in code only.`);
@@ -47,10 +47,10 @@ const has = (cmd) => xspawn.sync(cmd, ["--version"], { stdio: "ignore" }).status
 const agentName = opt("--agent") ?? (has("claude") ? "claude" : has("codex") ? "codex" : "claude");
 if (!AGENTS[agentName]) fail(`--agent is claude or codex, not ${agentName}.`);
 const model = opt("--model") ?? (agentName === "claude" ? "sonnet" : undefined);
-if (!has(agentName)) fail(`iart-local runs ${agentName === "claude" ? "Claude Code" : "Codex"}, which isn't installed.\n` +
+if (!has(agentName)) fail(`iart runs ${agentName === "claude" ? "Claude Code" : "Codex"}, which isn't installed.\n` +
   (agentName === "claude" ? "Install it (https://docs.claude.com/en/docs/claude-code/setup) and run `claude` once to sign in."
     : "Install it (npm install -g @openai/codex) and run `codex` once to sign in.") + "\nThen try again.");
-if (!has("git")) fail("iart-local keeps versions with git, which isn't installed. Install git, then try again.");
+if (!has("git")) fail("iart keeps versions with git, which isn't installed. Install git, then try again.");
 if (context && !existsSync(context)) fail(`--context ${context} doesn't exist.`);
 
 // Child processes find iart-save / iart-tts / iart-image here, and don't think they run inside another Claude Code.
@@ -60,9 +60,9 @@ delete env.CLAUDE_CODE_ENTRYPOINT;
 // No MCP servers: the user's claude.ai connectors spend credits on their own. Voice and images go through iart-tts / iart-image.
 env.ENABLE_CLAUDEAI_MCP_SERVERS = "false";
 
-// Voice and image keys: from the environment, else ~/.iart-local/.env (or the file IART_ENV names). Only these keys
+// Voice and image keys: from the environment, else ~/.iart/.env (or the file IART_ENV names). Only these keys
 // are read, and the file sits outside the project, so the agent never reads it and git never saves it.
-const stateDir = join(homedir(), ".iart-local");
+const stateDir = join(homedir(), ".iart");
 // IART_TTS_MODEL / IART_IMAGE_MODEL swap the voice or image model (defaults: eleven_v4, gemini-3.1-flash-lite-image).
 const KEYS = { ELEVENLABS_API_KEY: "ELEVENLABS_API_KEY", GEMINI_API_KEY: "GEMINI_KEY", GEMINI_KEY: "GEMINI_KEY",
   IART_TTS_MODEL: "IART_TTS_MODEL", IART_IMAGE_MODEL: "IART_IMAGE_MODEL" };
@@ -78,8 +78,8 @@ const voice = !!env.ELEVENLABS_API_KEY, images = !!env.GEMINI_KEY;
 // The iart-* tools run in this process's environment, with the keys. The agent gets none of them: its iart-* commands
 // hand their work back here (lib/remote.mjs), authenticated by a token that lives only as long as this server.
 const token = randomBytes(16).toString("hex");
-const toolEnv = { ...env, IART_LOCAL_DIRECT: "1" };
-const agentEnv = { ...env, IART_LOCAL_TOKEN: token };
+const toolEnv = { ...env, IART_DIRECT: "1" };
+const agentEnv = { ...env, IART_TOKEN: token };
 for (const k of ["ELEVENLABS_API_KEY", "GEMINI_KEY", "GEMINI_API_KEY"]) delete agentEnv[k];
 
 // ---------- set up the folder ----------
@@ -93,7 +93,7 @@ const pkg = join(project, "package.json");
 const isRemotion = existsSync(pkg) && /"remotion"/.test(readFileSync(pkg, "utf8"));
 if (!empty && !isRemotion) fail(`${project} isn't a video project (no Remotion in package.json, not empty).\n` +
   "Make the video in its own folder and read this one as material:\n" +
-  `  iart-local ~/Videos/<name> --context ${project}`);
+  `  iart ~/Videos/<name> --context ${project}`);
 if (empty) {
   console.log(`New video in ${project}`);
   cpSync(join(root, "template"), project, { recursive: true });
@@ -130,7 +130,7 @@ function title() {
 }
 
 // ---------- versions, written by iart-save ----------
-const versionsFile = join(project, ".iart-local/versions.json");
+const versionsFile = join(project, ".iart/versions.json");
 const versions = () => { try { return JSON.parse(readFileSync(versionsFile, "utf8")); } catch { return []; } };
 
 // The live draft (the code as it is now) and the project's assets, served for the player.
@@ -145,10 +145,10 @@ const CRAFT = readFileSync(join(root, "context/craft.md"), "utf8") +
 const HOOKS = JSON.stringify({ hooks: { PreToolUse: [{ matcher: "Bash",
   hooks: [{ type: "command", command: `node ${JSON.stringify(join(root, "lib/check-frames.mjs"))}` }] }] } });
 const look = agentName === "codex" ? "open each PNG with your image viewing tool" : "Read each PNG";
-const SYSTEM = "You are running inside iart-local, a chat next to a video player. This folder is the video the user " +
+const SYSTEM = "You are running inside iart, a chat next to a video player. This folder is the video the user " +
   "is making: build and edit it here, never in a new folder. The player shows the code live as you edit it, and each " +
   "saved version. A message that starts with \"At v3 0:02.5:\" is about that moment of version 3; \"At the draft 0:02.5:\" " +
-  "is about that moment of the code as it is now. \"(marked at x 40%, y 62%: .iart-local/notes/<file>.png)\" means the user " +
+  "is about that moment of the code as it is now. \"(marked at x 40%, y 62%: .iart/notes/<file>.png)\" means the user " +
   `marked that spot on that frame; the PNG is the frame with the spot circled: ${look} before you change anything. ` +
   "Save each finished change with `iart-save` (section 4 of the guide below); the player shows it as the next version. " +
   "Each version is a git tag: to bring the folder back to exactly how v2 was, run `git restore --source=v2 -- .`, look at " +
@@ -159,10 +159,10 @@ const SYSTEM = "You are running inside iart-local, a chat next to a video player
   `To look at a picture (a still you rendered, the user's file), ${look}. ` +
   (voice ? "Narration is recorded with `iart-tts` (section 3 of the guide says how); never use macOS `say` or another voice. "
     : "Narration is off: no ElevenLabs key is set. Make the film without a voice, and if the user asks for one, tell them " +
-      "to put ELEVENLABS_API_KEY=… in ~/.iart-local/.env and restart iart-local. Never use macOS `say` or another voice. ") +
+      "to put ELEVENLABS_API_KEY=… in ~/.iart/.env and restart iart. Never use macOS `say` or another voice. ") +
   (images ? "Pictures are made with `iart-image` (section 3). "
     : "Generated pictures are off: no Gemini key is set. Draw in code or use the user's files; if the user asks for a " +
-      "generated picture, tell them to put GEMINI_API_KEY=… in ~/.iart-local/.env and restart iart-local. ") +
+      "generated picture, tell them to put GEMINI_API_KEY=… in ~/.iart/.env and restart iart. ") +
   "Reply in the user's language, briefly." +
   (context ? ` The user's own material (plans, notes, data) is in ${context}: read it for facts, numbers and wording, ` +
     "but never write, move or delete anything there." : "");
@@ -233,7 +233,7 @@ function events(req, res) {
   req.on("close", () => { listeners.delete(res); clearInterval(ping); });
 }
 
-// ---------- files the user drops into the chat → assets/imported/; marked frames → .iart-local/notes/ ----------
+// ---------- files the user drops into the chat → assets/imported/; marked frames → .iart/notes/ ----------
 async function upload(req, res) {
   const q = new URL(req.url, "http://x").searchParams;
   const raw = q.get("name") ?? "file";
@@ -241,7 +241,7 @@ async function upload(req, res) {
   const dot = raw.lastIndexOf(".");
   const stem = (dot > 0 ? raw.slice(0, dot) : raw).replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "file";
   const ext = dot > 0 ? raw.slice(dot).toLowerCase().replace(/[^.a-z0-9]/g, "") : "";
-  const rel = notes ? ".iart-local/notes" : "assets/imported";
+  const rel = notes ? ".iart/notes" : "assets/imported";
   const dir = join(project, rel);
   mkdirSync(dir, { recursive: true });
   let name = stem + ext;
@@ -259,7 +259,7 @@ async function still(req, res) {
   const t = Number(JSON.parse(body || "{}").t);
   if (!(t >= 0)) { res.writeHead(400); return res.end("Give t in seconds."); }
   const out = await new Promise((done) => {
-    const child = spawn(process.execPath, [join(root, "bin/iart-render"), "still", `${t.toFixed(2)}s`, "--out", ".iart-local/notes/draft"],
+    const child = spawn(process.execPath, [join(root, "bin/iart-render"), "still", `${t.toFixed(2)}s`, "--out", ".iart/notes/draft"],
       { cwd: project, env: toolEnv, stdio: ["ignore", "pipe", "ignore"] });
     let text = "";
     child.stdout.on("data", (d) => { text += d; });
@@ -267,13 +267,13 @@ async function still(req, res) {
   });
   if (!out) { res.writeHead(422); return res.end("The draft didn't render."); }
   res.writeHead(200, { "Content-Type": "application/json" });
-  res.end(JSON.stringify({ url: "/notes/" + out.replace(/^\.iart-local\/notes\//, "") }));
+  res.end(JSON.stringify({ url: "/notes/" + out.replace(/^\.iart\/notes\//, "") }));
 }
 
 // ---------- the iart-* tools, run here for the agent ----------
 const TOOLS = new Set(["iart-save", "iart-render", "iart-tts", "iart-image"]);
 async function tool(req, res) {
-  if (req.headers["x-iart-token"] !== token) { res.writeHead(403); return res.end("Not started by this iart-local."); }
+  if (req.headers["x-iart-token"] !== token) { res.writeHead(403); return res.end("Not started by this iart."); }
   let body = "";
   for await (const chunk of req) body += chunk;
   const { tool: name, args = [], cwd } = JSON.parse(body || "{}");
@@ -314,9 +314,9 @@ const server = createServer(async (req, res) => {
       return res.end(JSON.stringify({ versions: versions() }));
     }
     const m = path.match(/^\/(video|poster)\/(v\d+)$/);
-    if (req.method === "GET" && m) return sendFile(req, res, join(project, ".iart-local/versions", `${m[2]}.${m[1] === "video" ? "mp4" : "jpg"}`));
+    if (req.method === "GET" && m) return sendFile(req, res, join(project, ".iart/versions", `${m[2]}.${m[1] === "video" ? "mp4" : "jpg"}`));
     if (req.method === "GET" && path.startsWith("/notes/")) {
-      const base = join(project, ".iart-local/notes");
+      const base = join(project, ".iart/notes");
       const file = join(base, decodeURIComponent(path.slice("/notes/".length)));
       if (!file.startsWith(base + sep)) { res.writeHead(403); return res.end(); }
       return sendFile(req, res, file);
@@ -359,10 +359,10 @@ server.on("error", (e) => {
 });
 server.once("listening", () => {
   const url = `http://127.0.0.1:${port}/`;
-  agentEnv.IART_LOCAL_URL = `http://127.0.0.1:${port}`;
+  agentEnv.IART_URL = `http://127.0.0.1:${port}`;
   console.log(`\n  ${title()}  →  ${url}\n  ${agent.name}${model ? ` (${model})` : ""} · Ctrl-C to stop`);
   if (!voice || !images) console.log(`  No ${[!voice && "ElevenLabs", !images && "Gemini"].filter(Boolean).join(" or ")} key: ` +
-    `${[!voice && "narration", !images && "generated pictures"].filter(Boolean).join(" and ")} off (see iart-local --help).`);
+    `${[!voice && "narration", !images && "generated pictures"].filter(Boolean).join(" and ")} off (see iart --help).`);
   if (!args.includes("--no-open")) openBrowser(url);
   live.warm(); // build the draft now, so it is ready when the page asks
 });

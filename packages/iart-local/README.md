@@ -1,9 +1,9 @@
-# iart-local
+# iart
 
 A local studio for motion-graphics videos. You chat with a coding agent (Claude Code or Codex), and the film plays next to the chat as the agent writes it.
 
 ```bash
-npx iart-local ~/Videos/launch-video
+npx iart ~/Videos/launch-video
 ```
 
 A page opens with the film on the left and the chat on the right. Describe the video you want:
@@ -25,7 +25,7 @@ Tested on macOS. Windows and Linux are meant to work but haven't been tested yet
 ## Options
 
 ```bash
-npx iart-local [folder] [--agent claude|codex] [--model <model>] [--context <folder>] [--port 5170] [--no-open]
+npx iart [folder] [--agent claude|codex] [--model <model>] [--context <folder>] [--port 5170] [--no-open]
 ```
 
 - `folder`: the video's folder. Use an empty or new folder for a new video; an existing Remotion project works too (entry `src/index.ts`; the film is the `Main` composition, else the first).
@@ -33,7 +33,7 @@ npx iart-local [folder] [--agent claude|codex] [--model <model>] [--context <fol
 - `--model`: the agent's model. For Claude Code: `sonnet` (default), `opus`, `haiku` or a full id. For Codex: any model your Codex setup accepts.
   Claude Code runs in auto mode where your model and plan have it; otherwise only the everyday video commands (edit, render, save) run without asking, and the chat says when something was blocked.
 - `--context`: a folder the agent may read for material (a repo, notes, data) but never writes to. For example, a launch video for your project:
-  `npx iart-local ~/Videos/my-launch --context ~/code/my-project`
+  `npx iart ~/Videos/my-launch --context ~/code/my-project`
 
 ## Keys
 
@@ -49,7 +49,7 @@ npx iart-local [folder] [--agent claude|codex] [--model <model>] [--context <fol
 
 ## Voice and pictures (optional)
 
-Films made only in code need no keys. For narration and generated pictures, add your own keys to `~/.iart-local/.env` (or the environment):
+Films made only in code need no keys. For narration and generated pictures, add your own keys to `~/.iart/.env` (or the environment):
 
 ```bash
 ELEVENLABS_API_KEY=...   # narration in any language, with word timings
@@ -59,15 +59,15 @@ IART_TTS_MODEL=...
 IART_IMAGE_MODEL=...
 ```
 
-The keys stay with iart-local. The agent never sees them: its `iart-tts` and `iart-image` commands ask iart-local to do the work.
+The keys stay with iart. The agent never sees them: its `iart-tts` and `iart-image` commands ask iart to do the work.
 
 ## Versions
 
-Each version is a git commit tagged `vN` in the video's folder, with its render and poster in `.iart-local/versions/`. Ask the agent to go back to an earlier version, or run `git restore --source=v2 -- .` yourself. The chat history is kept in `~/.iart-local/`.
+Each version is a git commit tagged `vN` in the video's folder, with its render and poster in `.iart/versions/`. Ask the agent to go back to an earlier version, or run `git restore --source=v2 -- .` yourself. The chat history is kept in `~/.iart/`.
 
 ## How it works
 
-`iart-local` starts a small server on `127.0.0.1` and runs the agent (`claude -p` or `codex exec`) in the video's folder with:
+`iart` starts a small server on `127.0.0.1` and runs the agent (`claude -p` or `codex exec`) in the video's folder with:
 
 - **A craft guide** (`context/craft.md`) and technique examples.
 - **Four commands** on its `PATH`:
@@ -76,12 +76,12 @@ Each version is a git commit tagged `vN` in the video's folder, with its render 
   - `iart-tts`: narration;
   - `iart-image`: generated pictures.
 
-  They run inside iart-local, outside the agent's sandbox. This matters for Codex, whose sandbox blocks the browser Remotion renders with.
+  They run inside iart, outside the agent's sandbox. This matters for Codex, whose sandbox blocks the browser Remotion renders with.
 - **No MCP servers**, so your claude.ai connectors are not used without your asking.
 
 The draft player bundles the project's `src/` with esbuild and plays it with `@remotion/player`. The server answers only this machine's own page, and the agent's commands carry a token, so a website you visit cannot drive the agent.
 
-Prefer to make videos in the browser with no setup? Use [iArt](https://app.iart.ai/?utm_source=github&utm_medium=readme&utm_campaign=motion-skills-v2&utm_content=iart-local).
+Prefer to make videos in the browser with no setup? Use [iArt](https://app.iart.ai/?utm_source=github&utm_medium=readme&utm_campaign=motion-skills-v2&utm_content=iart-cli).
 
 ## License
 

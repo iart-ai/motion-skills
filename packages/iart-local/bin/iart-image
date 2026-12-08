@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// iart-image: one generated picture for an iart-local project (Gemini, the model the online create_image uses).
+// iart-image: one generated picture for an iart project (Gemini, the model the online create_image uses).
 // Usage: iart-image <name> "<prompt>" [--aspect 9:16] [--ref assets/imported/photo.jpg ...]
 // Writes assets/generated/images/<name>.<ext>; use it with staticFile("generated/images/<name>.<ext>").
 import { viaServer } from "../lib/remote.mjs";
@@ -21,7 +21,7 @@ const [name, prompt] = rest;
 if (!name || !prompt) fail('Usage: iart-image <name> "<prompt>" [--aspect 9:16] [--ref <image> ...]');
 if (!/^[a-z0-9][a-z0-9_-]*$/i.test(name)) fail("The name is a file name: letters, digits, - and _ only.");
 const key = process.env.GEMINI_KEY;
-if (!key) fail("No Gemini key: put GEMINI_API_KEY=… in ~/.iart-local/.env and restart iart-local.");
+if (!key) fail("No Gemini key: put GEMINI_API_KEY=… in ~/.iart/.env and restart iart.");
 
 const mimeOf = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
 const parts = [{ text: prompt }, ...refs.map((p) => {
