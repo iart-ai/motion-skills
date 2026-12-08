@@ -1,5 +1,5 @@
 // The motion runtime the craft guide uses: <Shot> + GSAP on the scene clock, useTime(), FrameCanvas.
-// Trimmed from iArt's player (src/remotion/AnimatedSequence.tsx), so the same scene code works here.
+// Trimmed from iArt's online player, so the same scene code works here.
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
