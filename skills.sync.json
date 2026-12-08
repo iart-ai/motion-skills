@@ -1,0 +1,14 @@
+{
+  "$comment": "Skills copied into skills/ by tools/sync-skills.mjs (daily, .github/workflows/sync-skills.yml). The pack repos are the source of truth: edit a skill there, never in skills/ here.",
+  "skills": [
+    { "repo": "iart-ai/b-roll-skills", "skill": "talking-head-b-roll" },
+    { "repo": "iart-ai/data-animation-skills", "skill": "chart-animation" },
+    { "repo": "iart-ai/data-animation-skills", "skill": "animated-infographic" },
+    { "repo": "iart-ai/explainer-video-skills", "skill": "explainer-video" },
+    { "repo": "iart-ai/motion-design-skills", "skill": "remotion-video" },
+    { "repo": "iart-ai/motion-design-skills", "skill": "motion-art-direction" },
+    { "repo": "iart-ai/motion-design-skills", "skill": "animation-principles" },
+    { "repo": "iart-ai/javascript-animation-skills", "skill": "javascript-animation" },
+    { "repo": "iart-ai/lower-thirds-skills", "skill": "lower-thirds" }
+  ]
+}
