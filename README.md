@@ -8,9 +8,9 @@
 
 **10 core skills install from this repo in one line · 56+ skills across 19 packs**
 
-| **Install in your agent** | **Make one online, no install** |
-|---|---|
-| `npx skills add iart-ai/motion-skills`<br>Claude Code, Codex, Cursor, Gemini CLI and 40+ other agents. [Setup ↓](#install-the-skills) | Pick a film below and open its prompt in iArt, or [start from a blank prompt](https://app.iart.ai/draw?utm_source=github&utm_medium=readme&utm_campaign=motion-skills-v2&utm_content=split-online). [Gallery ↓](#made-from-one-prompt) |
+| **Install the skills** | **Run the local studio** | **Make one online, no install** |
+|---|---|---|
+| `npx skills add iart-ai/motion-skills`<br>Claude Code, Codex, Cursor, Gemini CLI and 40+ other agents. [Setup ↓](#install-the-skills) | `npx iart-motion`<br>Live preview, versions & click-to-mark feedback with Claude Code or Codex. [Local studio ↓](#local-studio) | Pick a film below and open its prompt in iArt, or [start from a blank prompt](https://app.iart.ai/draw?utm_source=github&utm_medium=readme&utm_campaign=motion-skills-v2&utm_content=split-online). [Gallery ↓](#made-from-one-prompt) |
 
 ## Made from one prompt
 
@@ -64,6 +64,20 @@ claude mcp add --transport http iart https://app.iart.ai/api/mcp --header "Autho
 Codex, Cursor, VS Code and the REST API: **[iart.ai/docs/mcp](https://www.iart.ai/docs/mcp?utm_source=github&utm_medium=readme&utm_campaign=motion-skills-v2&utm_content=mcp-docs)**. In the Claude app and ChatGPT, add it as a connector and sign in, no key: **[Claude](https://www.iart.ai/help/use-iart-in-claude?utm_source=github&utm_medium=readme&utm_campaign=motion-skills-v2&utm_content=mcp-claude)** · **[ChatGPT](https://www.iart.ai/help/use-iart-in-chatgpt?utm_source=github&utm_medium=readme&utm_campaign=motion-skills-v2&utm_content=mcp-chatgpt)**.
 
 </details>
+
+## Local studio
+
+Watch the film play next to the chat while Claude Code or Codex writes it — all on your own computer:
+
+```bash
+npx iart-motion ~/Videos/launch-video
+```
+
+- **Live draft & version history**: rebuilds in the player as the agent edits; each saved change is a git tag (`v1`, `v2`, …) you can compare side by side.
+- **Click to give visual feedback**: pause on any frame, click a spot, and type — the agent receives that frame with your spot circled.
+- **Bring a repo or notes**: pass `--context ~/code/my-project` (read-only) to build a launch video straight from your codebase.
+
+Code-only films need no API keys; optional ElevenLabs and Gemini keys add narration and generated pictures. Full options and shortcuts in **[packages/iart-local](./packages/iart-local/README.md)**.
 
 ## The skills in this repo
 
