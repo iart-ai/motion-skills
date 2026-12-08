@@ -1,5 +1,5 @@
 {
-  "name": "iart",
+  "name": "iart-motion",
   "version": "0.1.0",
   "description": "Make motion-graphics videos by chatting with Claude Code or Codex, in your browser, on your computer. Every version is kept.",
   "type": "module",
@@ -9,7 +9,7 @@
   "keywords": ["remotion", "claude-code", "codex", "motion-graphics", "video", "ai-video", "gsap"],
   "engines": { "node": ">=20" },
   "bin": {
-    "iart": "bin/iart.mjs",
+    "iart-motion": "bin/iart.mjs",
     "iart-save": "bin/iart-save",
     "iart-render": "bin/iart-render",
     "iart-tts": "bin/iart-tts",

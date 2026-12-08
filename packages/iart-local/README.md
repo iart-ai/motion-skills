@@ -1,9 +1,9 @@
-# iart
+# iart-motion
 
 A local studio for motion-graphics videos. You chat with a coding agent (Claude Code or Codex), and the film plays next to the chat as the agent writes it.
 
 ```bash
-npx iart ~/Videos/launch-video
+npx iart-motion ~/Videos/launch-video
 ```
 
 A page opens with the film on the left and the chat on the right. Describe the video you want:
@@ -25,7 +25,7 @@ Tested on macOS. Windows and Linux are meant to work but haven't been tested yet
 ## Options
 
 ```bash
-npx iart [folder] [--agent claude|codex] [--model <model>] [--context <folder>] [--port 5170] [--no-open]
+npx iart-motion [folder] [--agent claude|codex] [--model <model>] [--context <folder>] [--port 5170] [--no-open]
 ```
 
 - `folder`: the video's folder. Use an empty or new folder for a new video; an existing Remotion project works too (entry `src/index.ts`; the film is the `Main` composition, else the first).
@@ -33,7 +33,7 @@ npx iart [folder] [--agent claude|codex] [--model <model>] [--context <folder>] 
 - `--model`: the agent's model. For Claude Code: `sonnet` (default), `opus`, `haiku` or a full id. For Codex: any model your Codex setup accepts.
   Claude Code runs in auto mode where your model and plan have it; otherwise only the everyday video commands (edit, render, save) run without asking, and the chat says when something was blocked.
 - `--context`: a folder the agent may read for material (a repo, notes, data) but never writes to. For example, a launch video for your project:
-  `npx iart ~/Videos/my-launch --context ~/code/my-project`
+  `npx iart-motion ~/Videos/my-launch --context ~/code/my-project`
 
 ## Keys
 
