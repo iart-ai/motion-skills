@@ -5,6 +5,7 @@ Motion graphics skills for coding agents. Install: `npx skills add iart-ai/motio
 | Task | Skill |
 |---|---|
 | Explainer video: script, storyboard, narrated render | `skills/explainer-video` |
+| Launch or release video for a repo, made from its README and code | `skills/repo-launch-video` |
 | Chart or data that moves, exact numbers | `skills/chart-animation`, `skills/animated-infographic` |
 | B-roll motion graphics over a talking-head recording | `skills/talking-head-b-roll` |
 | Programmatic video in React, rendered to MP4 | `skills/remotion-video` |

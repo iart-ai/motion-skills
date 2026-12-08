@@ -1,7 +1,7 @@
 {
   "name": "motion-skills",
   "version": "2.0.0",
-  "description": "Core motion graphics skills for AI coding agents: explainers, animated charts and infographics, b-roll for talking-head videos, Remotion video, code-drawn canvas animation, transparent lower thirds, and motion art direction.",
+  "description": "Core motion graphics skills for AI coding agents: explainers, launch videos for a repo, animated charts and infographics, b-roll for talking-head videos, Remotion video, code-drawn canvas animation, transparent lower thirds, and motion art direction.",
   "author": {
     "name": "iart.ai",
     "url": "https://iart.ai"
@@ -15,6 +15,7 @@
     "video",
     "remotion",
     "explainer-video",
+    "launch-video",
     "data-animation",
     "b-roll",
     "lower-thirds",

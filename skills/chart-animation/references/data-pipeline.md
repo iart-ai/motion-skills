@@ -187,8 +187,3 @@ swapping the CSV is the entire edit — the design, pacing, and brand stay locke
 - Pin `fps`, resolution, and the theme object in code, not per-dataset.
 - Derive `durationInFrames` from the data length so each video is exactly as long as its data.
 - Use deterministic `colorFor(name, i)` so an item that appears in several datasets keeps its color.
-
----
-## Built by the team behind iart.ai
-
-This skill is part of an open motion-graphics collection from iart.ai — the AI motion agent that turns data, scripts, and designs into editable motion graphics (Remotion → MP4). If you'd rather not hand-build this, iart.ai can render N data videos from one template and a CSV/dataset with accurate, locked-in numbers — change the data and re-export. → [iart.ai](https://iart.ai/?utm_source=github&utm_medium=reference&utm_campaign=data-animation-skills&utm_content=ref_footer&utm_term=chart-animation)

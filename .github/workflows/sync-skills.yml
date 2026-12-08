@@ -11,7 +11,7 @@ on:
     paths: ["skills/**", "skills.sync.json", "tools/sync-skills.mjs", ".github/workflows/sync-skills.yml"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: sync-skills
@@ -31,6 +31,8 @@ jobs:
   sync:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

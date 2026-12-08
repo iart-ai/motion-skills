@@ -13,7 +13,8 @@
 // file the skill already has), so `scripts/contact-sheet.sh` in SKILL.md resolves next to it.
 //
 // The check fails (and the workflow commits nothing) when two skills share a `name:`, a
-// folder name differs from its `name:`, or SKILL.md points at a scripts/ file that is missing.
+// folder name differs from its `name:`, or SKILL.md points at a scripts/ or references/ file
+// that is missing.
 
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
@@ -77,8 +78,8 @@ function check() {
     if (name) seen.set(name, dir);
 
     const text = readFileSync(skillMd, 'utf8');
-    for (const [, ref] of text.matchAll(/(?<![\w./-])(?:\.\/)?scripts\/([\w.-]+(?:\/[\w.-]+)*)/g)) {
-      if (!existsSync(path.join(skillsDir, dir, 'scripts', ref))) errors.push(`skills/${dir}/SKILL.md: scripts/${ref} is missing`);
+    for (const [, folder, ref] of text.matchAll(/(?<![\w./-])(?:\.\/)?(scripts|references)\/([\w.-]+(?:\/[\w.-]+)*)/g)) {
+      if (!existsSync(path.join(skillsDir, dir, folder, ref))) errors.push(`skills/${dir}/SKILL.md: ${folder}/${ref} is missing`);
     }
   }
   const listed = config.skills.map((s) => s.skill).sort();
@@ -89,7 +90,7 @@ function check() {
     console.error(errors.map((e) => `✗ ${e}`).join('\n'));
     process.exit(1);
   }
-  console.log(`✓ ${present.length} skills, unique names, every scripts/ reference resolves`);
+  console.log(`✓ ${present.length} skills, unique names, every scripts/ and references/ link resolves`);
 }
 
 if (!checkOnly) sync();
