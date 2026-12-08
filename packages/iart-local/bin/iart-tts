@@ -7,7 +7,7 @@ import { viaServer } from "../lib/remote.mjs";
 await viaServer("iart-tts");
 
 import { mkdirSync, writeFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import spawn from "cross-spawn";
 
 const args = process.argv.slice(2);
 const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
@@ -30,7 +30,7 @@ async function check(res, what) {
 const voice = { male: "nPczCjzI2devNBz1zQrb", female: "EXAVITQu4vr4xnSDxMaL" }[opt("--voice") ?? "male"] ?? opt("--voice"); // Brian / Sarah, or any voice id
 const res = await check(await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}/with-timestamps?output_format=mp3_44100_64`, {
   method: "POST", headers: { "xi-api-key": eleven, "content-type": "application/json" },
-  body: JSON.stringify({ text: spoken, model_id: "eleven_v4" }), signal: AbortSignal.timeout(90_000),
+  body: JSON.stringify({ text: spoken, model_id: process.env.IART_TTS_MODEL || "eleven_v4" }), signal: AbortSignal.timeout(90_000),
 }), "ElevenLabs");
 const json = await res.json();
 const mp3 = Buffer.from(json.audio_base64 ?? "", "base64");
@@ -57,7 +57,7 @@ mkdirSync("assets/generated/voice", { recursive: true });
 mkdirSync("src/data/voice", { recursive: true });
 const file = `assets/generated/voice/${name}.mp3`;
 writeFileSync(file, mp3);
-const probe = spawnSync("npx", ["remotion", "ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8", shell: process.platform === "win32" });
+const probe = spawn.sync("npx", ["remotion", "ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" });
 const duration = Math.round(Number(probe.stdout.trim() || words.at(-1)?.[2] || 0) * 10) / 10;
 
 const captions = words.map(([text, from, to]) => {

@@ -13,16 +13,20 @@ const savedVersion = (text) => text.match(/^saved (v\d+)/m)?.[1];
 
 /** What a shell step is doing, in a few words, for the collapsed row. */
 export function commandStep(cmd = "") {
-  if (/iart-save/.test(cmd)) return "Saving the version";
-  if (/iart-render still|remotion still|ffmpeg/.test(cmd)) return "Grabbing frames";
-  if (/iart-render|remotion render|npm run render/.test(cmd)) return "Rendering";
-  if (/npm install/.test(cmd)) return "Installing packages";
-  if (/iart-tts/.test(cmd)) return "Recording the voice";
-  if (/iart-image/.test(cmd)) return "Making an image";
+  // Only a command that is run counts (`cat x | grep iart-save` isn't a save). Codex wraps commands in `zsh -lc "…"`.
+  const parts = cmd.replace(/^\/bin\/(?:ba|z)?sh -lc\s+/, "").split(/&&|\|\||[;|\n]/)
+    .map((p) => p.trim().replace(/^["'(]+/, "").replace(/^npx\s+/, ""));
+  const runs = (re) => parts.some((p) => re.test(p));
+  if (runs(/^iart-save\b/)) return "Saving the version";
+  if (runs(/^(iart-render still|remotion still|ffmpeg)\b/)) return "Grabbing frames";
+  if (runs(/^(iart-render|remotion render|npm run render)\b/)) return "Rendering";
+  if (runs(/^npm install\b/)) return "Installing packages";
+  if (runs(/^iart-tts\b/)) return "Recording the voice";
+  if (runs(/^iart-image\b/)) return "Making an image";
   return "Running a command";
 }
 
-function claude({ project, model, system, hooks, addDirs }) {
+function claude({ project, model, system, hooks, readDirs }) {
   const label = (name, input = {}) => {
     if (name === "Bash") return input.command?.split("\n")[0].slice(0, 140) ?? "Bash";
     if (input.file_path) return `${name} ${input.file_path.replace(project + "/", "")}`;
@@ -40,10 +44,14 @@ function claude({ project, model, system, hooks, addDirs }) {
     install: "Install Claude Code (https://docs.claude.com/en/docs/claude-code/setup) and run `claude` once to sign in.",
     args(prompt, session) {
       const a = ["-p", prompt, "--output-format", "stream-json", "--verbose", "--permission-mode", "auto",
-        "--allowedTools", ...CLAUDE_ALLOWED, "--disallowedTools", "Bash(say:*)", "--strict-mcp-config",
+        "--allowedTools", ...CLAUDE_ALLOWED, "--disallowedTools", "Bash(say:*)",
+        // The folders it reads outside the project stay read-only (Edit rules cover Write too; "//" = absolute path).
+        ...readDirs.map((d) => `Edit(/${d}/**)`),
+        // Only iart-local's craft guide: no MCP servers, and none of the user's own skills or commands.
+        "--strict-mcp-config", "--disable-slash-commands",
         "--append-system-prompt", system, "--settings", hooks];
       if (model) a.push("--model", model);
-      for (const d of addDirs) a.push("--add-dir", d);
+      for (const d of readDirs) a.push("--add-dir", d);
       if (session) a.push("--resume", session);
       return a;
     },
@@ -51,6 +59,8 @@ function claude({ project, model, system, hooks, addDirs }) {
     parse(ev, turn) {
       const out = [];
       if (ev.session_id) turn.session = ev.session_id;
+      // Auto mode needs a model and plan that have it; without, Claude Code quietly runs in default mode.
+      if (ev.type === "system" && ev.permissionMode) turn.mode = ev.permissionMode;
       if (ev.type === "assistant") {
         for (const c of ev.message?.content ?? []) {
           if (c.type === "text" && c.text.trim()) out.push({ kind: "text", text: c.text });
@@ -66,7 +76,9 @@ function claude({ project, model, system, hooks, addDirs }) {
         }
       } else if (ev.type === "result") {
         const denied = (ev.permission_denials ?? []).map((d) => label(d.tool_name, d.tool_input));
-        if (denied.length) out.push({ kind: "error", text: "Blocked by the safety check:\n" + [...new Set(denied)].join("\n") });
+        if (denied.length) out.push({ kind: "error", text: "Blocked by the safety check:\n" + [...new Set(denied)].join("\n") +
+          (turn.mode && turn.mode !== "auto" ? "\n\nClaude Code's auto mode isn't available for this model or plan, so only the " +
+            "everyday video commands run. Restart with --model sonnet or opus, or run that step yourself." : "") });
         // total_cost_usd is this call's cost (a resumed session starts again from zero).
         out.push({ kind: "done", cost: ev.total_cost_usd ?? 0, seconds: Math.round((ev.duration_ms ?? 0) / 1000) });
         turn.finished = true;
@@ -76,6 +88,8 @@ function claude({ project, model, system, hooks, addDirs }) {
   };
 }
 
+// No --add-dir: Codex's workspace-write sandbox already reads every folder, and --add-dir would make a folder
+// writable (the --context folder must stay read-only). Writes stay inside the project.
 function codex({ project, model, system }) {
   const shell = (cmd = "") => cmd.replace(/^\/bin\/(?:ba|z)?sh -lc ["']?/, "").replace(/["']$/, "").replace(/\\"/g, '"');
   return {
@@ -85,6 +99,8 @@ function codex({ project, model, system }) {
     args(prompt, session) {
       const a = ["exec", "--json", "--skip-git-repo-check", "--sandbox", "workspace-write",
         "-c", "approval_policy=\"never\"", "-c", "sandbox_workspace_write.network_access=true",
+        // Only iart-local's craft guide, none of the user's own skills (another film workflow would take over).
+        "-c", "skills.include_instructions=false",
         "-c", `developer_instructions=${JSON.stringify(system)}`];
       if (model) a.push("-m", model);
       if (session) a.push("resume", session);

@@ -6,9 +6,10 @@
 import { viaServer } from "../lib/remote.mjs";
 await viaServer("iart-save");
 
-import { spawnSync } from "node:child_process";
+import spawn from "cross-spawn";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { compositionId } from "../lib/composition.mjs";
 
 const args = process.argv.slice(2);
 const fail = (msg) => { console.error(msg); process.exit(1); };
@@ -26,7 +27,7 @@ if (!existsSync("package.json")) fail("Run iart-save in the video's folder.");
 
 const RENDER = "out/final.mp4";
 const run = (cmd, cmdArgs, opts = {}) => {
-  const r = spawnSync(cmd, cmdArgs, { encoding: "utf8", shell: process.platform === "win32", ...opts });
+  const r = spawn.sync(cmd, cmdArgs, { encoding: "utf8", ...opts });
   if (r.status !== 0) fail(`${cmd} ${cmdArgs.join(" ")} failed:\n${(r.stderr || r.stdout || "").slice(-1500)}`);
   return r.stdout;
 };
@@ -62,7 +63,7 @@ if (codeChanged && newestStill("assets/scratch") < codeChanged) fail(
 const sourcesChanged = Math.max(codeChanged, newest("assets"));
 if (!existsSync(RENDER) || statSync(RENDER).mtimeMs < sourcesChanged) {
   console.error("Rendering …");
-  run("npx", ["remotion", "render", "src/index.ts", "Main", RENDER], { stdio: ["ignore", "ignore", "pipe"] });
+  run("npx", ["remotion", "render", "src/index.ts", compositionId(), RENDER], { stdio: ["ignore", "ignore", "pipe"] });
 }
 
 const store = ".iart-local/versions";
@@ -73,8 +74,8 @@ const version = `v${versions.length + 1}`;
 
 copyFileSync(RENDER, join(store, `${version}.mp4`));
 // A poster from a third of the way in, where the film has usually started.
-const duration = Number(spawnSync("npx", ["remotion", "ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", RENDER],
-  { encoding: "utf8", shell: process.platform === "win32" }).stdout.trim()) || 3;
+const duration = Number(spawn.sync("npx", ["remotion", "ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", RENDER],
+  { encoding: "utf8" }).stdout.trim()) || 3;
 run("npx", ["remotion", "ffmpeg", "-y", "-v", "error", "-ss", String(Math.round(duration / 3 * 10) / 10), "-i", RENDER,
   "-frames:v", "1", "-vf", "scale=640:-2", join(store, `${version}.jpg`)]);
 

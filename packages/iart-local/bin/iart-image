@@ -29,7 +29,8 @@ const parts = [{ text: prompt }, ...refs.map((p) => {
   return { inlineData: { mimeType, data: readFileSync(p).toString("base64") } };
 })];
 
-const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent", {
+const model = process.env.IART_IMAGE_MODEL || "gemini-3.1-flash-lite-image";
+const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
   method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key },
   body: JSON.stringify({ contents: [{ parts }],
     generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { aspectRatio: aspect, imageSize: "1K" } } }),

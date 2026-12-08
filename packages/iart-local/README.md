@@ -20,15 +20,18 @@ Films are [Remotion](https://www.remotion.dev) + GSAP code, rendered on your com
 - Node.js 20 or later, and git
 - [Claude Code](https://docs.claude.com/en/docs/claude-code/setup) or [Codex](https://github.com/openai/codex), installed and signed in (run `claude` or `codex` once)
 
+Tested on macOS. Windows and Linux are meant to work but haven't been tested yet; please open an issue if something breaks.
+
 ## Options
 
 ```bash
 npx iart-local [folder] [--agent claude|codex] [--model <model>] [--context <folder>] [--port 5170] [--no-open]
 ```
 
-- `folder`: the video's folder. Use an empty or new folder for a new video; an existing Remotion project works too.
+- `folder`: the video's folder. Use an empty or new folder for a new video; an existing Remotion project works too (entry `src/index.ts`; the film is the `Main` composition, else the first).
 - `--agent`: `claude` (the default when Claude Code is installed) or `codex`.
 - `--model`: the agent's model. For Claude Code: `sonnet` (default), `opus`, `haiku` or a full id. For Codex: any model your Codex setup accepts.
+  Claude Code runs in auto mode where your model and plan have it; otherwise only the everyday video commands (edit, render, save) run without asking, and the chat says when something was blocked.
 - `--context`: a folder the agent may read for material (a repo, notes, data) but never writes to. For example, a launch video for your project:
   `npx iart-local ~/Videos/my-launch --context ~/code/my-project`
 
@@ -51,6 +54,9 @@ Films made only in code need no keys. For narration and generated pictures, add 
 ```bash
 ELEVENLABS_API_KEY=...   # narration in any language, with word timings
 GEMINI_API_KEY=...       # generated pictures
+# optional: other models than eleven_v4 and gemini-3.1-flash-lite-image
+IART_TTS_MODEL=...
+IART_IMAGE_MODEL=...
 ```
 
 The keys stay with iart-local. The agent never sees them: its `iart-tts` and `iart-image` commands ask iart-local to do the work.
@@ -79,4 +85,4 @@ Prefer to make videos in the browser with no setup? Use [iArt](https://app.iart.
 
 ## License
 
-MIT
+MIT. Films are made with [Remotion](https://www.remotion.dev/license) and [GSAP](https://gsap.com/standard-license), which have their own licenses: Remotion is free for individuals and small companies, and larger companies need a company license.

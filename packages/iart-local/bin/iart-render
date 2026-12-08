@@ -6,39 +6,44 @@
 import { viaServer } from "../lib/remote.mjs";
 await viaServer("iart-render");
 
-import { spawnSync } from "node:child_process";
+import spawn from "cross-spawn";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
+import { compositionId } from "../lib/composition.mjs";
 
-const [mode, ...rest] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+// --out <dir> (stills only): where the PNGs go instead of assets/scratch; iart-local uses it for frames the user marks.
+const outAt = argv.indexOf("--out");
+const dir = outAt >= 0 ? argv.splice(outAt, 2)[1] : "assets/scratch";
+const [mode, ...rest] = argv;
 const fail = (msg) => { console.error(msg); process.exit(1); };
 const usage = "Usage: iart-render still <frame or 2.5s> [...]  |  iart-render film";
 if (mode !== "still" && mode !== "film") fail(usage);
 if (!existsSync("package.json")) fail("Run iart-render in the video's folder.");
-const win = process.platform === "win32";
 
 // A project whose remotion.config.ts changes the bundler goes through the CLI, which reads that config.
 const config = existsSync("remotion.config.ts") ? readFileSync("remotion.config.ts", "utf8") : "";
 const customBundler = /overrideWebpackConfig|setEntryPoint|enableTailwind/.test(config);
 
 if (mode === "film") {
-  const r = spawnSync("npx", ["remotion", "render", "src/index.ts", "Main", "out/final.mp4", "--log=error"], { stdio: "inherit", shell: win });
+  const r = spawn.sync("npx", ["remotion", "render", "src/index.ts", compositionId(), "out/final.mp4", "--log=error"], { stdio: "inherit" });
   if (r.status !== 0) process.exit(r.status ?? 1);
   console.log("out/final.mp4");
   process.exit(0);
 }
 
 if (!rest.length) fail(usage);
-mkdirSync("assets/scratch", { recursive: true });
+mkdirSync(dir, { recursive: true });
 const req = createRequire(resolve("package.json"));
 
 if (customBundler) {
+  const id = compositionId();
   for (const a of rest) {
     const frame = /s$/.test(a) ? null : Number(a);
-    const out = `assets/scratch/still-${a.replace(/[^\w.]/g, "")}.png`;
-    const args = ["remotion", "still", "src/index.ts", "Main", out, "--log=error", frame != null ? `--frame=${frame}` : `--frame=${Math.round(parseFloat(a) * 30)}`];
-    const r = spawnSync("npx", args, { stdio: ["ignore", "ignore", "inherit"], shell: win });
+    const out = `${dir}/still-${a.replace(/[^\w.]/g, "")}.png`;
+    const args = ["remotion", "still", "src/index.ts", id, out, "--log=error", frame != null ? `--frame=${frame}` : `--frame=${Math.round(parseFloat(a) * 30)}`];
+    const r = spawn.sync("npx", args, { stdio: ["ignore", "ignore", "inherit"] });
     if (r.status !== 0) process.exit(r.status ?? 1);
     console.log(out);
   }
@@ -46,17 +51,19 @@ if (customBundler) {
 }
 
 const { bundle } = req("@remotion/bundler");
-const { selectComposition, renderStill, openBrowser } = req("@remotion/renderer");
+const { getCompositions, renderStill, openBrowser } = req("@remotion/renderer");
 const serveUrl = await bundle({ entryPoint: resolve("src/index.ts"), publicDir: resolve("assets"), onProgress: () => {} });
 const browser = await openBrowser("chrome", { logLevel: "error" });
 try {
-  const composition = await selectComposition({ serveUrl, id: "Main", puppeteerInstance: browser, logLevel: "error" });
+  // "Main", else the first composition: the one the live player shows.
+  const comps = await getCompositions(serveUrl, { puppeteerInstance: browser, logLevel: "error" });
+  const composition = comps.find((c) => c.id === "Main") ?? comps[0] ?? fail("src/index.ts declares no <Composition>.");
   const last = composition.durationInFrames - 1;
   for (const a of rest) {
     const n = /s$/.test(a) ? Math.round(parseFloat(a) * composition.fps) : Number(a);
     if (!Number.isFinite(n)) fail(`${a}: give a frame number or seconds like 2.5s.`);
     const frame = Math.max(0, Math.min(last, n));
-    const output = join("assets/scratch", `still-${frame}.png`);
+    const output = `${dir}/still-${frame}.png`;
     await renderStill({ composition, serveUrl, frame, output, puppeteerInstance: browser, overwrite: true, logLevel: "error" });
     console.log(`${output}  (frame ${frame}, ${(frame / composition.fps).toFixed(2)}s of ${(composition.durationInFrames / composition.fps).toFixed(1)}s)`);
   }

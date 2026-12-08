@@ -2,7 +2,9 @@
 // iart-local: make a video by chatting with a coding agent (Claude Code or Codex); the film plays live next to the chat
 // and every saved version is kept.
 import { createServer } from "node:http";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
+// cross-spawn: on Windows, quotes arguments for .cmd shims (claude.cmd, codex.cmd, npx.cmd) instead of a raw shell.
+import xspawn from "cross-spawn";
 import { cpSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { pipeline } from "node:stream/promises";
 import { createHash, randomBytes } from "node:crypto";
@@ -41,7 +43,7 @@ const fail = (msg) => { console.error(msg); process.exit(1); };
 const win = process.platform === "win32";
 
 // ---------- what this needs on the computer ----------
-const has = (cmd) => spawnSync(cmd, ["--version"], { stdio: "ignore", shell: win }).status === 0;
+const has = (cmd) => xspawn.sync(cmd, ["--version"], { stdio: "ignore" }).status === 0;
 const agentName = opt("--agent") ?? (has("claude") ? "claude" : has("codex") ? "codex" : "claude");
 if (!AGENTS[agentName]) fail(`--agent is claude or codex, not ${agentName}.`);
 const model = opt("--model") ?? (agentName === "claude" ? "sonnet" : undefined);
@@ -61,7 +63,9 @@ env.ENABLE_CLAUDEAI_MCP_SERVERS = "false";
 // Voice and image keys: from the environment, else ~/.iart-local/.env (or the file IART_ENV names). Only these keys
 // are read, and the file sits outside the project, so the agent never reads it and git never saves it.
 const stateDir = join(homedir(), ".iart-local");
-const KEYS = { ELEVENLABS_API_KEY: "ELEVENLABS_API_KEY", GEMINI_API_KEY: "GEMINI_KEY", GEMINI_KEY: "GEMINI_KEY" };
+// IART_TTS_MODEL / IART_IMAGE_MODEL swap the voice or image model (defaults: eleven_v4, gemini-3.1-flash-lite-image).
+const KEYS = { ELEVENLABS_API_KEY: "ELEVENLABS_API_KEY", GEMINI_API_KEY: "GEMINI_KEY", GEMINI_KEY: "GEMINI_KEY",
+  IART_TTS_MODEL: "IART_TTS_MODEL", IART_IMAGE_MODEL: "IART_IMAGE_MODEL" };
 for (const file of [process.env.IART_ENV, join(stateDir, ".env")]) {
   if (!file || !existsSync(file)) continue;
   for (const line of readFileSync(file, "utf8").split("\n")) {
@@ -80,7 +84,7 @@ for (const k of ["ELEVENLABS_API_KEY", "GEMINI_KEY", "GEMINI_API_KEY"]) delete a
 
 // ---------- set up the folder ----------
 function run(cmd, cmdArgs) {
-  const r = spawnSync(cmd, cmdArgs, { cwd: project, env, stdio: "inherit", shell: win });
+  const r = xspawn.sync(cmd, cmdArgs, { cwd: project, env, stdio: "inherit" });
   if (r.status !== 0) fail(`\n${cmd} ${cmdArgs.join(" ")} failed.`);
 }
 mkdirSync(project, { recursive: true });
@@ -100,6 +104,10 @@ if (!existsSync(join(project, ".git"))) run("git", ["init", "-q"]);
 if (!existsSync(join(project, "node_modules"))) {
   console.log("Installing packages (first run only) …");
   run("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error"]);
+}
+// Remotion fetches its browser on a project's first render (about 200 MB): fetch it now, while the user types.
+if (!existsSync(join(project, "node_modules/.remotion"))) {
+  xspawn("npx", ["remotion", "browser", "ensure"], { cwd: project, env, stdio: "ignore" }).on("error", () => {});
 }
 
 // ---------- chat history, kept outside the project ----------
@@ -158,8 +166,9 @@ const SYSTEM = "You are running inside iart-local, a chat next to a video player
   "Reply in the user's language, briefly." +
   (context ? ` The user's own material (plans, notes, data) is in ${context}: read it for facts, numbers and wording, ` +
     "but never write, move or delete anything there." : "");
+// Folders the agent reads outside the project. Claude Code needs them named; Codex's sandbox already reads everywhere.
 const agent = AGENTS[agentName]({ project, model, system: SYSTEM + "\n\n" + CRAFT, hooks: HOOKS,
-  addDirs: [join(root, "context/references"), join(root, "template"), ...(context ? [context] : [])] });
+  readDirs: [join(root, "context/references"), join(root, "template"), ...(context ? [context] : [])] });
 
 // ---------- chat events, streamed to every open page ----------
 const listeners = new Set();
@@ -177,7 +186,7 @@ async function chat(req, res) {
 
   const turn = { started: Date.now(), session: state.sessionId, finished: false };
   record({ kind: "user", text: prompt, at: turn.started });
-  const child = spawn(agent.command, agent.args(prompt, state.sessionId), { cwd: project, env: agentEnv, stdio: ["ignore", "pipe", "pipe"], shell: win });
+  const child = xspawn(agent.command, agent.args(prompt, state.sessionId), { cwd: project, env: agentEnv, stdio: ["ignore", "pipe", "pipe"] });
   running = child;
   broadcast({ kind: "busy", on: true });
   res.writeHead(202, { "Content-Type": "application/json" });
@@ -242,6 +251,25 @@ async function upload(req, res) {
   res.end(JSON.stringify({ path: `${rel}/${name}` }));
 }
 
+// ---------- a frame of the draft, for a spot the user marks on it (a saved version's frame comes from its video) ----------
+// Rendered outside assets/scratch, so it never counts as the agent having looked (iart-save's check).
+async function still(req, res) {
+  let body = "";
+  for await (const chunk of req) body += chunk;
+  const t = Number(JSON.parse(body || "{}").t);
+  if (!(t >= 0)) { res.writeHead(400); return res.end("Give t in seconds."); }
+  const out = await new Promise((done) => {
+    const child = spawn(process.execPath, [join(root, "bin/iart-render"), "still", `${t.toFixed(2)}s`, "--out", ".iart-local/notes/draft"],
+      { cwd: project, env: toolEnv, stdio: ["ignore", "pipe", "ignore"] });
+    let text = "";
+    child.stdout.on("data", (d) => { text += d; });
+    child.on("close", (code) => done(code === 0 ? text.trim().split(/\s+/)[0] : null));
+  });
+  if (!out) { res.writeHead(422); return res.end("The draft didn't render."); }
+  res.writeHead(200, { "Content-Type": "application/json" });
+  res.end(JSON.stringify({ url: "/notes/" + out.replace(/^\.iart-local\/notes\//, "") }));
+}
+
 // ---------- the iart-* tools, run here for the agent ----------
 const TOOLS = new Set(["iart-save", "iart-render", "iart-tts", "iart-image"]);
 async function tool(req, res) {
@@ -250,7 +278,8 @@ async function tool(req, res) {
   for await (const chunk of req) body += chunk;
   const { tool: name, args = [], cwd } = JSON.parse(body || "{}");
   if (!TOOLS.has(name) || !Array.isArray(args)) { res.writeHead(400); return res.end(`Unknown tool ${name}.`); }
-  const dir = cwd && resolve(cwd).startsWith(project) ? resolve(cwd) : project;
+  const r = cwd && resolve(cwd);
+  const dir = r && (r === project || r.startsWith(project + sep)) ? r : project;
   res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
   const child = spawn(process.execPath, [join(root, "bin", name), ...args.map(String)], { cwd: dir, env: toolEnv, stdio: ["ignore", "pipe", "pipe"] });
   child.stdout.on("data", (d) => res.write(d));
@@ -303,6 +332,7 @@ const server = createServer(async (req, res) => {
       return res.end("ok");
     }
     if (req.method === "POST" && path === "/upload") return await upload(req, res);
+    if (req.method === "POST" && path === "/still") return await still(req, res);
     res.writeHead(404);
     res.end();
   } catch (e) {

@@ -18,9 +18,9 @@ for (const line of readFileSync(input.transcript_path, "utf8").split("\n")) {
 
 const changesSrc = (c) => {
   const path = c.input?.file_path ?? "";
-  if ((c.name === "Edit" || c.name === "Write") && /\/src\//.test(path)) return true;
+  if ((c.name === "Edit" || c.name === "Write") && /[\\/]src[\\/]/.test(path)) return true; // \ for Windows paths
   // Shell writes into src/ (cat > src/…, sed -i … src/…, cp/mv into src/).
-  return c.name === "Bash" && /(>\s*|sed -i\S*\s.*|cp\s.*|mv\s.*)\bsrc\//.test(c.input?.command ?? "");
+  return c.name === "Bash" && /(>\s*|sed -i\S*\s.*|cp\s.*|mv\s.*)\bsrc[\\/]/.test(c.input?.command ?? "");
 };
 const looksAtFrame = (c) => c.name === "Read" && /\.(png|jpe?g|webp)$/i.test(c.input?.file_path ?? "");
 

@@ -600,19 +600,32 @@ $("hitA").addEventListener("click", (e) => {
   const r = $("filmA").getBoundingClientRect();
   const x = Math.round(((e.clientX - r.left) / r.width) * 100), y = Math.round(((e.clientY - r.top) / r.height) * 100);
   S.at = { v: S.view, t: src.time, x, y };
+  // The draft has no video to take the frame from: render it now, while the user types.
+  if (S.view === "draft") S.at.still = fetch("/still", { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ t: src.time }) }).then((r) => (r.ok ? r.json() : null)).then((j) => j?.url ?? null).catch(() => null);
   renderAt(); renderPin();
   $("input").focus();
 });
 $("hitB").addEventListener("click", toggle);
 
-// The marked frame as a picture for the agent: the version's frame with the spot circled.
+// The marked frame as a picture for the agent, with the spot circled: from the version's video, or the draft's render.
 async function snapshot(a) {
-  if (a.v === "draft" || a.x == null || vidA.dataset.v !== a.v || !vidA.videoWidth) return null;
-  if (Math.abs(vidA.currentTime - a.t) > 0.05) { vidA.currentTime = a.t; await new Promise((ok) => vidA.addEventListener("seeked", ok, { once: true })); }
-  const w = vidA.videoWidth, h = vidA.videoHeight, c = document.createElement("canvas");
+  if (a.x == null) return null;
+  let pic;
+  if (a.v === "draft") {
+    const url = await Promise.race([a.still, new Promise((ok) => setTimeout(ok, 20_000))]);
+    if (!url) return null;
+    pic = new Image(); pic.src = url;
+    await pic.decode();
+  } else {
+    if (vidA.dataset.v !== a.v || !vidA.videoWidth) return null;
+    if (Math.abs(vidA.currentTime - a.t) > 0.05) { vidA.currentTime = a.t; await new Promise((ok) => vidA.addEventListener("seeked", ok, { once: true })); }
+    pic = vidA;
+  }
+  const w = pic.videoWidth || pic.naturalWidth, h = pic.videoHeight || pic.naturalHeight, c = document.createElement("canvas");
   c.width = w; c.height = h;
   const g = c.getContext("2d");
-  g.drawImage(vidA, 0, 0, w, h);
+  g.drawImage(pic, 0, 0, w, h);
   const x = (a.x / 100) * w, y = (a.y / 100) * h, r = Math.max(18, Math.round(Math.min(w, h) * 0.045));
   g.lineWidth = Math.max(4, r / 5);
   g.strokeStyle = "#000"; g.beginPath(); g.arc(x, y, r + g.lineWidth / 2, 0, Math.PI * 2); g.stroke();
