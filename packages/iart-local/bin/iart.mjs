@@ -20,9 +20,9 @@ const { version: VERSION } = JSON.parse(readFileSync(join(root, "package.json"),
 const args = process.argv.slice(2);
 if (args.includes("--version") || args.includes("-v")) { console.log(VERSION); process.exit(0); }
 if (args.includes("--help") || args.includes("-h")) {
-  console.log(`iart ${VERSION}: make a video by chatting with Claude Code or Codex.
+  console.log(`iart-motion ${VERSION}: make a video by chatting with Claude Code or Codex.
 
-  iart [folder] [--agent claude|codex] [--model <model>] [--context <folder>] [--port 5170] [--no-open]
+  iart-motion [folder] [--agent claude|codex] [--model <model>] [--context <folder>] [--port 5170] [--no-open]
 
   folder     the video's folder: empty or new for a new video (default: this folder)
   --agent    the coding agent to run (default: Claude Code if installed, else Codex)
@@ -93,7 +93,7 @@ const pkg = join(project, "package.json");
 const isRemotion = existsSync(pkg) && /"remotion"/.test(readFileSync(pkg, "utf8"));
 if (!empty && !isRemotion) fail(`${project} isn't a video project (no Remotion in package.json, not empty).\n` +
   "Make the video in its own folder and read this one as material:\n" +
-  `  iart ~/Videos/<name> --context ${project}`);
+  `  iart-motion ~/Videos/<name> --context ${project}`);
 if (empty) {
   console.log(`New video in ${project}`);
   cpSync(join(root, "template"), project, { recursive: true });
@@ -159,10 +159,10 @@ const SYSTEM = "You are running inside iart, a chat next to a video player. This
   `To look at a picture (a still you rendered, the user's file), ${look}. ` +
   (voice ? "Narration is recorded with `iart-tts` (section 3 of the guide says how); never use macOS `say` or another voice. "
     : "Narration is off: no ElevenLabs key is set. Make the film without a voice, and if the user asks for one, tell them " +
-      "to put ELEVENLABS_API_KEY=… in ~/.iart/.env and restart iart. Never use macOS `say` or another voice. ") +
+      "to put ELEVENLABS_API_KEY=… in ~/.iart/.env and restart iart-motion. Never use macOS `say` or another voice. ") +
   (images ? "Pictures are made with `iart-image` (section 3). "
     : "Generated pictures are off: no Gemini key is set. Draw in code or use the user's files; if the user asks for a " +
-      "generated picture, tell them to put GEMINI_API_KEY=… in ~/.iart/.env and restart iart. ") +
+      "generated picture, tell them to put GEMINI_API_KEY=… in ~/.iart/.env and restart iart-motion. ") +
   "Reply in the user's language, briefly." +
   (context ? ` The user's own material (plans, notes, data) is in ${context}: read it for facts, numbers and wording, ` +
     "but never write, move or delete anything there." : "");
@@ -362,7 +362,7 @@ server.once("listening", () => {
   agentEnv.IART_URL = `http://127.0.0.1:${port}`;
   console.log(`\n  ${title()}  →  ${url}\n  ${agent.name}${model ? ` (${model})` : ""} · Ctrl-C to stop`);
   if (!voice || !images) console.log(`  No ${[!voice && "ElevenLabs", !images && "Gemini"].filter(Boolean).join(" or ")} key: ` +
-    `${[!voice && "narration", !images && "generated pictures"].filter(Boolean).join(" and ")} off (see iart --help).`);
+    `${[!voice && "narration", !images && "generated pictures"].filter(Boolean).join(" and ")} off (see iart-motion --help).`);
   if (!args.includes("--no-open")) openBrowser(url);
   live.warm(); // build the draft now, so it is ready when the page asks
 });

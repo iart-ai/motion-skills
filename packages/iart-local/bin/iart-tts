@@ -18,7 +18,7 @@ if (!name || !text) fail('Usage: iart-tts <name> "<words to speak>" [--voice mal
 if (!/^[a-z0-9][a-z0-9_-]*$/i.test(name)) fail("The name is a file name: letters, digits, - and _ only (e.g. hook, scene-2).");
 
 const eleven = process.env.ELEVENLABS_API_KEY;
-if (!eleven) fail("No ElevenLabs key: put ELEVENLABS_API_KEY=… in ~/.iart/.env and restart iart.");
+if (!eleven) fail("No ElevenLabs key: put ELEVENLABS_API_KEY=… in ~/.iart/.env and restart iart-motion.");
 
 const spoken = text.trim();
 
