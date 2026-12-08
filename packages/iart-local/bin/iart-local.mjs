@@ -143,7 +143,8 @@ const SYSTEM = "You are running inside iart-local, a chat next to a video player
   "is about that moment of the code as it is now. \"(marked at x 40%, y 62%: .iart-local/notes/<file>.png)\" means the user " +
   `marked that spot on that frame; the PNG is the frame with the spot circled: ${look} before you change anything. ` +
   "Save each finished change with `iart-save` (section 4 of the guide below); the player shows it as the next version. " +
-  "Each version is a git tag: to go back to v2, run `git checkout v2 -- src assets`, then save. Never run `git commit`, " +
+  "Each version is a git tag: to bring the folder back to exactly how v2 was, run `git restore --source=v2 -- .`, look at " +
+  "stills, then save. Never run `git commit`, " +
   "`git reset` or `git stash` yourself. " +
   (agentName === "claude" ? "Write and change files with the Write and Edit tools, never with shell redirection, heredocs " +
     "or `sed -i`: the safety check here blocks those. " : "") +

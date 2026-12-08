@@ -86,4 +86,4 @@ const commit = run("git", ["rev-parse", "--short", "HEAD"]).trim();
 
 versions.push({ version, message, prompts, model: model || undefined, duration, commit, saved_at: new Date().toISOString() });
 writeFileSync(indexFile, JSON.stringify(versions, null, 2) + "\n");
-console.log(`saved ${version} (${duration.toFixed(1)}s, commit ${commit}). To go back to it later: git checkout ${version} -- src assets`);
+console.log(`saved ${version} (${duration.toFixed(1)}s, commit ${commit}). To come back to it later: git restore --source=${version} -- .`);

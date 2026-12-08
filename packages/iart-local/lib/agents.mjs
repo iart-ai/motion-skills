@@ -5,7 +5,7 @@ import { basename } from "node:path";
 
 // Pre-approved for Claude Code: the everyday video commands, so its auto mode only checks the unusual ones.
 const CLAUDE_ALLOWED = ["Read", "Edit", "Write", "Glob", "Grep", "Bash(npx remotion:*)", "Bash(npm run:*)", "Bash(npm install:*)",
-  "Bash(iart-save:*)", "Bash(iart-render:*)", "Bash(iart-tts:*)", "Bash(iart-image:*)", "Bash(git log:*)", "Bash(git checkout:*)", "Bash(git diff:*)",
+  "Bash(iart-save:*)", "Bash(iart-render:*)", "Bash(iart-tts:*)", "Bash(iart-image:*)", "Bash(git log:*)", "Bash(git restore:*)", "Bash(git checkout:*)", "Bash(git diff:*)",
   "Bash(git show:*)", "Bash(ffmpeg:*)", "Bash(ffprobe:*)", "Bash(ls:*)", "Bash(mkdir:*)", "Bash(cp:*)", "Bash(mv:*)",
   "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(python3:*)"];
 
