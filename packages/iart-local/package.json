@@ -1,0 +1,20 @@
+{
+  "name": "iart",
+  "version": "0.1.0",
+  "description": "Make motion-graphics videos by chatting with Claude Code or Codex, in your browser, on your computer. Every version is kept.",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/iart-ai/motion-skills.git", "directory": "packages/iart-local" },
+  "homepage": "https://github.com/iart-ai/motion-skills/tree/master/packages/iart-local",
+  "keywords": ["remotion", "claude-code", "codex", "motion-graphics", "video", "ai-video", "gsap"],
+  "engines": { "node": ">=20" },
+  "bin": {
+    "iart": "bin/iart.mjs",
+    "iart-save": "bin/iart-save",
+    "iart-render": "bin/iart-render",
+    "iart-tts": "bin/iart-tts",
+    "iart-image": "bin/iart-image"
+  },
+  "dependencies": { "cross-spawn": "7.0.6" },
+  "files": ["bin/", "lib/", "web/", "context/", "template/", "README.md"]
+}

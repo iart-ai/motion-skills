@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// iart-save: save the video as the next version (v1, v2, …) so the player shows it.
+// Usage: iart-save -m "<one-line summary>" --prompt "<the user's message>" [--prompt …] [--model <id>]
+// Renders the film if out/final.mp4 is older than the code, commits the folder to git with the tag vN,
+// and keeps the render and a poster in .iart/versions/.
+import { viaServer } from "../lib/remote.mjs";
+await viaServer("iart-save");
+
+import spawn from "cross-spawn";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { compositionId } from "../lib/composition.mjs";
+
+const args = process.argv.slice(2);
+const fail = (msg) => { console.error(msg); process.exit(1); };
+let message = "", model = "";
+const prompts = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === "-m" || args[i] === "--message") message = args[++i] ?? "";
+  else if (args[i] === "--prompt") prompts.push(args[++i] ?? "");
+  else if (args[i] === "--model") model = args[++i] ?? "";
+  else fail(`Unknown argument: ${args[i]}\nUsage: iart-save -m "<summary>" --prompt "<the user's message>" [--model <id>]`);
+}
+if (!message.trim()) fail('Add -m "<one-line summary of this version>".');
+if (!prompts.some((p) => p.trim())) fail('Add --prompt "<the user\'s message that asked for this version>", copied word for word.');
+if (!existsSync("package.json")) fail("Run iart-save in the video's folder.");
+
+const RENDER = "out/final.mp4";
+const run = (cmd, cmdArgs, opts = {}) => {
+  const r = spawn.sync(cmd, cmdArgs, { encoding: "utf8", ...opts });
+  if (r.status !== 0) fail(`${cmd} ${cmdArgs.join(" ")} failed:\n${(r.stderr || r.stdout || "").slice(-1500)}`);
+  return r.stdout;
+};
+
+// The newest change to anything the film is made of.
+function newest(dir) {
+  if (!existsSync(dir)) return 0;
+  let t = 0;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === "scratch" || e.name.startsWith(".")) continue;
+    const p = join(dir, e.name);
+    t = Math.max(t, e.isDirectory() ? newest(p) : statSync(p).mtimeMs);
+  }
+  return t;
+}
+// Look before saving, whatever the agent: stills rendered after the last change to src/ must exist.
+function newestStill(dir) {
+  if (!existsSync(dir)) return 0;
+  let t = 0;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) t = Math.max(t, newestStill(p));
+    else if (/\.(png|jpe?g|webp)$/i.test(e.name)) t = Math.max(t, statSync(p).mtimeMs);
+  }
+  return t;
+}
+const codeChanged = newest("src");
+if (codeChanged && newestStill("assets/scratch") < codeChanged) fail(
+  "Not saved: no still has been rendered since your last change to src/. Render 3–4 stills at the moments that matter, " +
+  "e.g. `iart-render still 30 90 4.5s`, look at each, repair any defect, " +
+  "then run iart-save again.");
+
+const sourcesChanged = Math.max(codeChanged, newest("assets"));
+if (!existsSync(RENDER) || statSync(RENDER).mtimeMs < sourcesChanged) {
+  console.error("Rendering …");
+  run("npx", ["remotion", "render", "src/index.ts", compositionId(), RENDER], { stdio: ["ignore", "ignore", "pipe"] });
+}
+
+const store = ".iart/versions";
+mkdirSync(store, { recursive: true });
+const indexFile = ".iart/versions.json";
+const versions = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, "utf8")) : [];
+const version = `v${versions.length + 1}`;
+
+copyFileSync(RENDER, join(store, `${version}.mp4`));
+// A poster from a third of the way in, where the film has usually started.
+const duration = Number(spawn.sync("npx", ["remotion", "ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", RENDER],
+  { encoding: "utf8" }).stdout.trim()) || 3;
+run("npx", ["remotion", "ffmpeg", "-y", "-v", "error", "-ss", String(Math.round(duration / 3 * 10) / 10), "-i", RENDER,
+  "-frames:v", "1", "-vf", "scale=640:-2", join(store, `${version}.jpg`)]);
+
+run("git", ["add", "-A"]);
+run("git", ["-c", "user.name=iart", "-c", "user.email=iart@localhost",
+  "commit", "--allow-empty", "-q", "-m", `${version}: ${message}`, ...prompts.flatMap((p) => ["-m", `Asked: ${p}`])]);
+run("git", ["tag", "-f", version]);
+const commit = run("git", ["rev-parse", "--short", "HEAD"]).trim();
+
+versions.push({ version, message, prompts, model: model || undefined, duration, commit, saved_at: new Date().toISOString() });
+writeFileSync(indexFile, JSON.stringify(versions, null, 2) + "\n");
+console.log(`saved ${version} (${duration.toFixed(1)}s, commit ${commit}). To come back to it later: git restore --source=${version} -- .`);

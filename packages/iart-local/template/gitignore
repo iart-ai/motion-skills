@@ -1,0 +1,7 @@
+node_modules/
+out/
+assets/scratch/
+.iart/
+.env
+.env.*
+.DS_Store

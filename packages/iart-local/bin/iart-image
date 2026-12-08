@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+// iart-image: one generated picture for an iart project (Gemini, the model the online create_image uses).
+// Usage: iart-image <name> "<prompt>" [--aspect 9:16] [--ref assets/imported/photo.jpg ...]
+// Writes assets/generated/images/<name>.<ext>; use it with staticFile("generated/images/<name>.<ext>").
+import { viaServer } from "../lib/remote.mjs";
+await viaServer("iart-image");
+
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { extname } from "node:path";
+
+const args = process.argv.slice(2);
+const fail = (msg) => { console.error(msg); process.exit(1); };
+const refs = [], rest = [];
+let aspect = "1:1";
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === "--ref") refs.push(args[++i]);
+  else if (args[i] === "--aspect") aspect = args[++i];
+  else rest.push(args[i]);
+}
+const [name, prompt] = rest;
+if (!name || !prompt) fail('Usage: iart-image <name> "<prompt>" [--aspect 9:16] [--ref <image> ...]');
+if (!/^[a-z0-9][a-z0-9_-]*$/i.test(name)) fail("The name is a file name: letters, digits, - and _ only.");
+const key = process.env.GEMINI_KEY;
+if (!key) fail("No Gemini key: put GEMINI_API_KEY=… in ~/.iart/.env and restart iart.");
+
+const mimeOf = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
+const parts = [{ text: prompt }, ...refs.map((p) => {
+  const mimeType = mimeOf[extname(p).toLowerCase()] ?? fail(`${p}: a reference must be PNG, JPEG or WebP.`);
+  return { inlineData: { mimeType, data: readFileSync(p).toString("base64") } };
+})];
+
+const model = process.env.IART_IMAGE_MODEL || "gemini-3.1-flash-lite-image";
+const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+  method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key },
+  body: JSON.stringify({ contents: [{ parts }],
+    generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { aspectRatio: aspect, imageSize: "1K" } } }),
+  signal: AbortSignal.timeout(120_000),
+});
+if (!res.ok) fail(`Gemini failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+const img = (await res.json()).candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData;
+if (!img?.data) fail("No image came back; reword the prompt.");
+
+const ext = { "image/jpeg": "jpg", "image/webp": "webp" }[img.mimeType] ?? "png";
+mkdirSync("assets/generated/images", { recursive: true });
+const file = `assets/generated/images/${name}.${ext}`;
+writeFileSync(file, Buffer.from(img.data, "base64"));
+console.log(JSON.stringify({ file, use: `staticFile("generated/images/${name}.${ext}")`, aspect }));
