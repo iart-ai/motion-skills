@@ -4,159 +4,304 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iArt Local</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Cpath d='M12 9.5v13l11-6.5z' fill='%23f5d76e'/%3E%3C/svg%3E">
 <style>
+  /* Dark, true-neutral: elevation by lightness, colour only on the film's state (the selected version, a marked spot,
+     the live dot) and on Send. One grotesk; 12 / 13 / 14 / 16. */
   :root {
-    --bg: #0b0b0d; --surface: #131316; --raised: #1b1b20; --line: #26262c; --line-strong: #34343c;
-    --text: #ededf0; --muted: #8e8e98; --accent: #f5d76e; --accent-fg: #191506;
-    --ok: #6fd39a; --err: #ff7b72; --user: #22222a;
+    --ground: #0a0a0a; --surface: #121212; --raised: #1b1b1b; --active: #262626;
+    --border: #212121; --control: #3a3a3a;
+    --text: #f2f2f2; --muted: #b4b4b4; --faint: #8f8f8f;
+    --accent: #f5d76e; --accent-ink: #1a1505; --negative: #ff8a80; --negative-bg: #2a1716; --positive: #3fc07a;
+    --radius: 8px; --radius-control: 6px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "PingFang SC", "Noto Sans SC", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --chat: 400px;
+    color-scheme: dark;
   }
-  * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: transparent transparent; }
-  *:hover { scrollbar-color: var(--line-strong) transparent; }
+  * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
-    font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+  html, body { margin: 0; height: 100%; background: var(--ground); color: var(--text); font: 14px/20px var(--font); -webkit-font-smoothing: antialiased; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   button:disabled { opacity: .4; cursor: default; }
-  svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  code { font: 12.5px ui-monospace, Menlo, monospace; background: var(--raised); padding: 1px 5px; border-radius: 4px; }
-  .icon-btn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .num { font-variant-numeric: tabular-nums; }
+  code { font: 12.5px/18px var(--mono); background: var(--raised); padding: 1px 5px; border-radius: 4px; }
+  ::selection { background: #f5d76e55; }
+  * { scrollbar-width: thin; scrollbar-color: #2a2a2a transparent; }
+
+  .icon-btn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-control); color: var(--muted); }
   .icon-btn:hover:not(:disabled) { background: var(--raised); color: var(--text); }
+  .icon-btn[aria-pressed="true"] { background: var(--active); color: var(--text); }
 
-  .app { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: 48px minmax(0, 1fr); height: 100vh; }
-  header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 20px; border-bottom: 1px solid var(--line); }
-  header h1 { font-size: 15px; font-weight: 600; margin: 0; }
+  /* ---------- shell ---------- */
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) var(--chat); grid-template-rows: 48px minmax(0, 1fr); height: 100vh; }
+  .bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--border); min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .mark { width: 20px; height: 20px; flex: none; }
+  .bar h1 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crumb { color: var(--faint); }
+  .bar-meta { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 13px; flex: none; }
+  .bar-meta .who { padding: 0 8px; white-space: nowrap; }
+  .bar-meta a { color: var(--muted); text-decoration: none; padding: 6px 8px; border-radius: var(--radius-control); }
+  .bar-meta a:hover { color: var(--text); background: var(--raised); }
 
-  /* left: player fills the space, nothing scrolls */
-  .stage { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 20px 24px; }
-  .player { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
-  .player video { border-radius: 12px; background: #000; display: block; }
-  .empty { text-align: center; color: var(--muted); }
-  .empty strong { display: block; color: var(--text); font-size: 18px; font-weight: 600; margin-bottom: 4px; }
-  .below { display: flex; flex-direction: column; gap: 12px; flex: none; }
-  .vtitle { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
-  .vtitle b { color: var(--accent); font-weight: 600; flex: none; }
-  .vtitle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-  .thumb { flex: none; position: relative; width: 112px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
-    background: var(--raised); outline: 2px solid transparent; outline-offset: -2px; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .7; }
-  .thumb:hover img, .thumb.on img { opacity: 1; }
-  .thumb.on { outline-color: var(--accent); }
-  .thumb span { position: absolute; left: 6px; bottom: 4px; font-size: 12px; font-weight: 600; text-shadow: 0 1px 3px #000; }
+  /* ---------- stage: the film, its transport, its versions ---------- */
+  .stage { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 16px 20px 16px; gap: 12px; }
+  .screen { position: relative; flex: 1; min-height: 0; display: flex; gap: 12px; }
+  .pane { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .pane-head { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--muted); height: 20px; }
+  .pane-head b { color: var(--text); font-weight: 600; flex: none; }
+  .pane-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .screen:not(.comparing) .pane-head { display: none; }
+  .box { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
+  .film { position: relative; background: #000; border-radius: var(--radius); overflow: hidden; }
+  .film > video, .film > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
+  .film iframe.next { visibility: hidden; }
+  .hit { position: absolute; inset: 0; cursor: pointer; }
+  .film.paused .hit { cursor: crosshair; }
+  .pin { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 2px solid var(--accent);
+    box-shadow: 0 0 0 1px #0009; pointer-events: none; }
+  .pin::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--accent); }
+  .pin { animation: pin-in .18s cubic-bezier(.2,.9,.3,1.3); }
+  @keyframes pin-in { from { transform: scale(.4); opacity: 0; } }
 
-  /* right: chat */
-  aside { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: var(--surface); }
-  #log { flex: 1; overflow-y: auto; padding: 20px 18px; display: flex; flex-direction: column; gap: 12px; }
-  .hello { margin: auto 0; text-align: center; color: var(--muted); }
-  .hello strong { display: block; color: var(--text); font-size: 16px; font-weight: 600; margin-bottom: 2px; }
-  .user { align-self: flex-end; max-width: 88%; background: var(--user); padding: 8px 12px; border-radius: 14px 14px 4px 14px; white-space: pre-wrap; }
-  .user .when { display: block; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .note { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 10px 12px; border-radius: var(--radius-control);
+    background: var(--negative-bg); color: var(--negative); font-size: 13px; }
+  .note pre { margin: 6px 0 0; font: 12px/18px var(--mono); white-space: pre-wrap; color: #f3c3bd; max-height: 30vh; overflow: auto; }
+  .empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; color: var(--muted); padding: 24px; }
+  /* First run: no film yet. The frame it will fill, and nothing to play. */
+  .first-run .caption, .first-run .transport, .first-run .strip { visibility: hidden; }
+  .first-run .film { background: transparent; outline: 1px dashed var(--control); outline-offset: -1px; }
+  .first-run .film > iframe { visibility: hidden !important; }
+  .empty strong { color: var(--text); font-size: 16px; font-weight: 600; }
+
+  .caption { display: flex; align-items: baseline; gap: 10px; min-width: 0; font-size: 13px; height: 20px; }
+  .caption b { font-weight: 600; flex: none; }
+  .caption span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .transport { display: flex; align-items: center; gap: 8px; height: 32px; flex: none; }
+  .transport .time { font-size: 13px; color: var(--muted); min-width: 92px; }
+  .transport .time b { color: var(--text); font-weight: 500; }
+  .scrub { position: relative; flex: 1; height: 32px; cursor: pointer; touch-action: none; }
+  .scrub .track { position: absolute; left: 0; right: 0; top: 14px; height: 4px; border-radius: 2px; background: var(--active); }
+  .scrub .fill { position: absolute; left: 0; top: 14px; height: 4px; border-radius: 2px; background: var(--text); }
+  .scrub .knob { position: absolute; top: 9px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--text); transform: scale(0); transition: transform .12s; }
+  .scrub:hover .knob, .scrub.dragging .knob, .scrub:focus-visible .knob { transform: scale(1); }
+  .scrub .mark { position: absolute; top: 4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--accent); }
+  .scrub .mark:hover { transform: scale(1.3); }
+  .scrub .tip { position: absolute; bottom: 30px; transform: translateX(-50%); background: var(--raised); color: var(--text); font-size: 12px;
+    padding: 4px 8px; border-radius: 6px; white-space: nowrap; pointer-events: none; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+  .play { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--text); color: var(--ground); flex: none; }
+  .play svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+  .play:hover { background: #fff; }
+
+  .strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 4px; flex: none; scrollbar-width: none; }
+  .tile { flex: none; width: 120px; display: flex; flex-direction: column; gap: 6px; text-align: left; border-radius: var(--radius); }
+  .tile .thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: var(--raised); outline: 2px solid transparent; outline-offset: -2px; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .75; transition: opacity .12s; }
+  .tile:hover img, .tile.on img { opacity: 1; }
+  .tile.on .thumb { outline-color: var(--accent); }
+  .tile.b .thumb { outline-color: var(--muted); }
+  .tile .cap { display: flex; gap: 6px; align-items: baseline; font-size: 13px; color: var(--muted); padding: 0 2px; line-height: 16px; }
+  .tile .cap b { color: var(--text); font-weight: 600; font-size: 13px; }
+  .tile.draft .thumb { display: grid; place-items: center; color: var(--muted); }
+  .tile.draft .thumb svg { width: 20px; height: 20px; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); display: inline-block; }
+  .busy .live-dot { background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  /* ---------- chat ---------- */
+  aside { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--border); background: var(--surface); }
+  #log { flex: 1; overflow-y: auto; padding: 20px 18px 8px; display: flex; flex-direction: column; gap: 14px; overscroll-behavior: contain; }
+  .hello { margin: auto 0; display: flex; flex-direction: column; gap: 16px; padding-bottom: 12px; }
+  .hello h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .hello p { margin: 4px 0 0; color: var(--muted); }
+  .starters { display: flex; flex-direction: column; gap: 8px; }
+  .starter { text-align: left; padding: 10px 12px; border-radius: var(--radius); background: var(--raised); color: var(--text); }
+  .starter:hover { background: var(--active); }
+  .keys { color: var(--faint); font-size: 12px; line-height: 18px; }
+  .user { align-self: flex-end; max-width: 88%; background: var(--active); padding: 8px 12px; border-radius: 14px 14px 4px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .user .ref { display: flex; align-items: center; gap: 8px; margin: -2px 0 6px; color: var(--accent); font-size: 13px; text-align: left; }
+  .user .ref img { width: 72px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
+  .user .ref:hover { text-decoration: underline; }
+  .text { overflow-wrap: anywhere; }
   .text p { margin: 0 0 8px; } .text p:last-child { margin: 0; }
   .text ul, .text ol { margin: 0 0 8px; padding-left: 20px; }
-  .error { color: var(--err); white-space: pre-wrap; }
+  .error { color: var(--negative); white-space: pre-wrap; background: var(--negative-bg); padding: 8px 12px; border-radius: var(--radius); font-size: 13px; overflow-wrap: anywhere; }
+  .turn-meta { color: var(--faint); font-size: 12px; margin-top: -8px; }
 
-  .steps-head { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .steps-head { display: flex; align-items: center; gap: 8px; color: var(--muted); min-height: 20px; }
   .steps-head:hover { color: var(--text); }
-  .steps-head .dot { width: 8px; height: 8px; margin: 0 4px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s infinite; }
+  .steps-head .dot { width: 8px; height: 8px; margin: 0 4px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s infinite; flex: none; }
   .steps.done .steps-head .dot { display: none; }
-  .steps .check { display: none; color: var(--ok); }
+  .steps .check { display: none; color: var(--positive); }
   .steps.done .check { display: block; }
   .steps:not(.done) .steps-head { color: var(--text); }
   .steps .chev { width: 14px; height: 14px; transition: transform .15s; }
   .steps.open .chev { transform: rotate(90deg); }
   .steps:not(.has-steps) .chev { display: none; }
-  .steps ol { list-style: none; margin: 8px 0 0 7px; padding: 0 0 0 15px; border-left: 1px solid var(--line);
-    display: flex; flex-direction: column; gap: 4px; font: 12.5px/1.4 ui-monospace, Menlo, monospace; color: var(--muted); }
+  .steps ol { list-style: none; margin: 8px 0 0 7px; padding: 0 0 0 15px; border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 4px; font: 12px/18px var(--mono); color: var(--faint); }
   .steps ol li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .steps ol li.err { color: var(--err); }
-  @keyframes pulse { 50% { opacity: .3; } }
+  .steps ol li.err { color: var(--negative); }
 
-  .vcard { display: flex; gap: 12px; align-items: center; background: var(--raised); border-radius: 12px; padding: 8px; text-align: left; }
-  .vcard:hover { background: var(--line); }
-  .vcard img { width: 80px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: #000; flex: none; }
-  .vcard b { display: block; color: var(--accent); }
-  .vcard span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .vcard { display: flex; gap: 12px; align-items: center; background: var(--raised); border-radius: var(--radius); padding: 8px; text-align: left; width: 100%; }
+  .vcard:hover { background: var(--active); }
+  .vcard img { width: 88px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; background: #000; flex: none; }
+  .vcard b { display: block; font-weight: 600; }
+  .vcard span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); font-size: 13px; }
 
   .composer { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
-  .at { align-self: flex-start; display: flex; align-items: center; gap: 4px; background: var(--raised); border-radius: 999px; padding: 2px 4px 2px 12px; }
-  .at span { color: var(--accent); font-variant-numeric: tabular-nums; }
-  .at button { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); }
-  .at button:hover { color: var(--text); background: var(--line); }
+  .at { align-self: flex-start; display: flex; align-items: center; gap: 6px; background: var(--raised); border-radius: 999px; padding: 2px 4px 2px 10px; font-size: 13px; max-width: 100%; }
+  .at .when { color: var(--accent); white-space: nowrap; }
+  .at .hint { color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .at button { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); flex: none; }
+  .at button:hover { color: var(--text); background: var(--active); }
   .files { display: flex; flex-wrap: wrap; gap: 6px; }
-  .file { display: flex; align-items: center; gap: 6px; max-width: 100%; background: var(--raised); border-radius: 10px; padding: 4px 4px 4px 4px; }
-  .file img, .file .kind { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; flex: none; background: var(--line); display: grid; place-items: center; color: var(--muted); }
+  .file { display: flex; align-items: center; gap: 6px; max-width: 100%; background: var(--raised); border-radius: var(--radius); padding: 4px; font-size: 13px; }
+  .file img, .file .kind { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; flex: none; background: var(--active); display: grid; place-items: center; color: var(--muted); font-size: 11px; }
   .file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
   .file.loading { opacity: .5; }
   .file button { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); flex: none; }
-  .file button:hover { color: var(--text); background: var(--line); }
-  aside.dragging .box { border-color: var(--accent); }
-  .box { display: flex; align-items: flex-end; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 10px 10px 10px 14px; }
-  .box:focus-within { border-color: var(--line-strong); }
-  textarea { flex: 1; resize: none; height: 48px; max-height: 180px; font: inherit; color: var(--text); background: none; border: 0; outline: none; padding: 4px 0; }
-  .send { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); flex: none; }
-  .send svg { stroke-width: 2.5; }
-  .send.stop { background: var(--text); color: var(--bg); }
+  .file button:hover { color: var(--text); background: var(--active); }
+  .field { display: flex; align-items: flex-end; gap: 6px; background: var(--ground); border: 1px solid var(--control); border-radius: 14px; padding: 8px 8px 8px 6px; }
+  .field:focus-within { border-color: #5a5a5a; }
+  aside.dragging .field { border-color: var(--accent); }
+  textarea { flex: 1; resize: none; height: 40px; max-height: 200px; font: inherit; color: var(--text); background: none; border: 0; outline: none; padding: 6px 0; }
+  textarea::placeholder { color: var(--faint); }
+  textarea:focus-visible { outline: none; }
+  .send { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); flex: none; }
+  .send svg { stroke-width: 2.25; }
+  .send.stop { background: var(--text); color: var(--ground); }
   .send.stop svg { fill: currentColor; stroke: none; width: 12px; height: 12px; }
+  .send:disabled { opacity: 1; background: var(--active); color: var(--faint); }
+  .offline { color: var(--negative); font-size: 12px; }
 
-  @media (max-width: 900px) {
-    .app { grid-template-columns: 1fr; grid-template-rows: 48px 60vh minmax(0, 1fr); height: auto; min-height: 100vh; }
-    aside { border-left: 0; border-top: 1px solid var(--line); min-height: 70vh; }
+  /* ---------- tablet and phone: the film on top, the chat under it ---------- */
+  @media (max-width: 1100px) { :root { --chat: 340px; } }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 48px auto minmax(0, 1fr); height: auto; min-height: 100vh; }
+    .stage { padding: 12px 16px; }
+    .screen { flex: none; height: min(56vw, 52vh); }
+    .screen.comparing { flex-direction: column; height: auto; }
+    .screen.comparing .pane { height: min(56vw, 40vh); }
+    aside { border-left: 0; border-top: 1px solid var(--border); min-height: 70vh; }
+    .bar-meta .who { display: none; }
+    .composer { position: sticky; bottom: 0; background: var(--surface); }
   }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <h1 id="title"></h1>
-    <button class="icon-btn" id="new" title="New chat" aria-label="New chat">
-      <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-    </button>
+<div class="app" id="app">
+  <header class="bar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1b1b1b"/><path d="M12 9.5v13l11-6.5z" fill="#f5d76e"/></svg>
+      <span class="crumb">iArt Local</span><span class="crumb" aria-hidden="true">/</span>
+      <h1 id="title">Loading…</h1>
+    </div>
+    <div class="bar-meta">
+      <span class="who" id="who"></span>
+      <a id="online" href="https://app.iart.ai/?utm_source=github&utm_medium=iart-local&utm_campaign=motion-skills-v2&utm_content=topbar" target="_blank" rel="noopener">iArt online</a>
+      <button class="icon-btn" id="new" title="New chat (the film stays)" aria-label="New chat">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
+    </div>
   </header>
 
-  <main class="stage">
-    <div class="player" id="player">
-      <div class="empty"><strong>No video yet</strong>Describe the video you want in the chat.</div>
+  <main class="stage" id="stage">
+    <div class="screen" id="screen">
+      <div class="pane" id="paneA">
+        <div class="pane-head"><b id="labelA"></b><span id="subA"></span></div>
+        <div class="box" id="boxA">
+          <div class="film" id="filmA">
+            <video id="vidA" playsinline preload="auto" hidden></video>
+            <div class="hit" id="hitA"></div>
+          </div>
+          <div class="empty" id="empty" hidden><strong>Your film plays here</strong><span>Describe it in the chat. You'll watch it take shape as the agent writes it.</span></div>
+          <div class="note" id="broken" hidden></div>
+        </div>
+      </div>
+      <div class="pane" id="paneB" hidden>
+        <div class="pane-head"><b id="labelB"></b><span id="subB"></span></div>
+        <div class="box" id="boxB">
+          <div class="film" id="filmB"><video id="vidB" playsinline preload="auto" muted></video><div class="hit" id="hitB"></div></div>
+        </div>
+      </div>
     </div>
-    <div class="below" id="below" hidden>
-      <div class="vtitle" id="vtitle"></div>
-      <div class="strip" id="strip"></div>
+
+    <div class="caption" id="caption"><b id="capV"></b><span id="capText"></span></div>
+
+    <div class="transport">
+      <button class="play" id="play" aria-label="Play"></button>
+      <span class="time num" id="time"><b>0:00.0</b> / 0:00.0</span>
+      <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <div class="track"></div><div class="fill" id="fill"></div><div id="marks"></div><div class="knob" id="knob"></div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <button class="icon-btn" id="mute" aria-label="Mute" aria-pressed="false" title="Mute (M)"></button>
+      <button class="icon-btn" id="compare" aria-label="Compare two versions" aria-pressed="false" title="Compare two versions (C)">
+        <svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="7.5" height="14" rx="1.5"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.5"/></svg>
+      </button>
+      <button class="icon-btn" id="full" aria-label="Full screen" title="Full screen (F)">
+        <svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
     </div>
+
+    <div class="strip" id="strip" aria-label="Versions"></div>
   </main>
 
-  <aside>
-    <div id="log"></div>
+  <aside id="aside" aria-label="Chat">
+    <div id="log" aria-live="polite"></div>
     <div class="composer">
       <div class="at" id="at" hidden>
-        <span></span>
-        <button id="atClear" aria-label="Don't refer to this moment"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        <span class="when num" id="atWhen"></span><span class="hint" id="atHint"></span>
+        <button id="atClear" aria-label="Don't refer to this moment"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
       <div class="files" id="files"></div>
-      <div class="box">
-        <button class="icon-btn" id="attach" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+      <div class="field">
+        <button class="icon-btn" id="attach" aria-label="Add files" title="Add pictures, footage or data"><svg class="i" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
         <input type="file" id="picker" multiple hidden>
-        <textarea id="input" placeholder="Describe a change…"></textarea>
-        <button class="send" id="send" aria-label="Send"></button>
+        <textarea id="input" rows="1" placeholder="Describe the film, or a change…" aria-label="Message"></textarea>
+        <button class="send" id="send" aria-label="Send" disabled></button>
       </div>
+      <div class="offline" id="offline" hidden>Lost the connection to iart-local. Is it still running in the terminal?</div>
     </div>
   </aside>
 </div>
 
 <script>
+"use strict";
 const $ = (id) => document.getElementById(id);
-// Every project serves /video/v1 on the same ports, so each project's media gets its own URL.
-let projectKey = "";
-const media = (kind, v) => `/${kind}/${v}?p=${projectKey}`;
-let versions = [], selected = null, busy = false, video = null, atDismissed = false;
-
-const ICON_SEND = '<svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
-const ICON_STOP = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>';
-
+const ICON = {
+  send: '<svg class="i" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>',
+  stop: '<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><rect x="5.5" y="4.5" width="4.5" height="15" rx="1"/><rect x="14" y="4.5" width="4.5" height="15" rx="1"/></svg>',
+  sound: '<svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  muted: '<svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>',
+  live: '<svg class="i" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>',
+  check: '<svg class="i check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  chev: '<svg class="i chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
+  x: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+};
 const fmt = (s) => { s = Math.max(0, s || 0); const m = Math.floor(s / 60), r = s - m * 60; return `${m}:${r.toFixed(1).padStart(4, "0")}`; };
+const parseTime = (s) => { const [m, r] = s.split(":"); return Number(m) * 60 + Number(r); };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-// The user's own words, without the "At v3 0:02.5:" in front (or the old comment-fix prefixes).
-const titleOf = (v) => (v.prompts?.length ? v.prompts.map((p) => p.replace(/^At v\d+ [\d:.]+: /, "")
-  .replace(/^(Fix these comments:|修这些评论：)\s*/, "").replace(/^- v\d+ [\d:.]+(: |：)/gm, "").split("\n").join("; ")).join(" · ")
-  : v.message) || v.version;
+const dur = (s) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`);
+
+// "At v3 0:02.5 (marked at x 40%, y 62%: .iart-local/notes/a.png): words" → its parts.
+const REF = /^At (v\d+|the draft) (\d+:\d+(?:\.\d+)?)(?: \(marked at x (\d+)%, y (\d+)%(?:: ([^)]+))?\))?: /;
+function parseRef(text) {
+  const m = text.match(REF);
+  if (!m) return null;
+  return { v: m[1] === "the draft" ? "draft" : m[1], t: parseTime(m[2]), x: m[3] != null ? Number(m[3]) : null,
+    y: m[4] != null ? Number(m[4]) : null, image: m[5] ?? null, rest: text.slice(m[0].length) };
+}
+const firstLine = (p) => (parseRef(p)?.rest ?? p).replace(/\n\nAttached: .*$/s, "").split("\n")[0];
+const titleOf = (v) => (v?.prompts?.length ? v.prompts.map(firstLine).join(" · ") : v?.message) || v?.version || "";
 
 // A small Markdown subset, line by line: paragraphs, "- " and "1. " lists, **bold**, `code`.
 function md(text) {
@@ -172,86 +317,338 @@ function md(text) {
       if (list?.tag !== tag) { flushList(); list = { tag, items: [] }; }
       list.items.push(m[3]);
     } else if (!line.trim()) { flushPara(); flushList(); }
-    else { flushList(); para.push(line); }
+    else { flushList(); para.push(line.replace(/^#+\s*/, "")); }
   }
   flushPara(); flushList();
   return html;
 }
 
-// ---------- versions ----------
-async function loadVersions(selectLatest) {
-  const vr = await fetch("/api/versions").then((r) => r.json());
-  versions = vr.versions || [];
-  if (selectLatest || !versions.some((v) => v.version === selected)) selected = versions.at(-1)?.version ?? null;
-  renderStage();
+// ======================================================================================
+// The film: the live draft (an iframe running the project's code) or a saved version (an MP4), and in compare
+// mode a second version beside it. One transport drives whatever is shown.
+// ======================================================================================
+const S = {
+  info: {}, versions: [], view: "draft", compareWith: null, busy: false, muted: false,
+  at: null,               // { v, t, x, y }: the moment (and spot) the next message is about
+  notes: [],              // [{ v, t, x, y, text }] from the chat, drawn on the timeline
+};
+const vidA = $("vidA"), vidB = $("vidB");
+
+// ---------- the draft ----------
+const draft = { frame: null, next: null, meta: null, t: 0, playing: false, errors: [], builtAt: 0 };
+const liveWin = () => draft.frame?.contentWindow?.iart;
+function loadDraft() {
+  if (draft.next) draft.next.remove();
+  const f = document.createElement("iframe");
+  f.className = "live" + (draft.frame ? " next" : "");
+  f.title = "Live draft";
+  f.allow = "autoplay; fullscreen";
+  f.src = "/live?embed=1&b=" + Date.now();
+  $("filmA").insertBefore(f, $("hitA"));
+  if (draft.frame) draft.next = f; else { draft.frame = f; draft.pending = true; }
+  if (S.view !== "draft") f.style.visibility = "hidden";
+}
+window.iartLiveEvent = (ev, win) => {
+  const isNext = draft.next?.contentWindow === win, isCur = draft.frame?.contentWindow === win;
+  if (!isNext && !isCur) return;
+  if (ev.type === "ready") {
+    const api = win.iart;
+    draft.meta = { fps: ev.fps, frames: ev.durationInFrames, width: ev.width, height: ev.height };
+    api.seek(Math.min(Math.round(draft.t * ev.fps), ev.durationInFrames - 1));
+    api.mute(S.muted);
+    if (draft.playing) api.play();
+    if (isNext) { // swap in the fresh build without a blank frame
+      draft.frame.remove();
+      draft.frame = draft.next; draft.next = null;
+      draft.frame.classList.remove("next");
+      if (S.view !== "draft") draft.frame.style.visibility = "hidden";
+    }
+    draft.pending = false;
+    layout(); renderTransport();
+  } else if (ev.type === "error") {
+    if (isNext) { draft.frame.remove(); draft.frame = draft.next; draft.next = null; draft.frame.classList.remove("next"); }
+    draft.errors = [ev.message]; renderBroken();
+  } else if (!isCur) return;
+  else if (ev.type === "frame") { if (draft.meta) draft.t = ev.frame / draft.meta.fps; if (S.view === "draft") renderTime(); }
+  else if (ev.type === "play") { draft.playing = true; if (S.view === "draft") renderPlay(); }
+  else if (ev.type === "pause") { draft.playing = false; if (S.view === "draft") { renderPlay(); pausedHere(); } }
+};
+function watchBuilds() {
+  const es = new EventSource("/live/events");
+  es.onmessage = (e) => {
+    const s = JSON.parse(e.data);
+    draft.errors = s.ok ? [] : s.errors;
+    renderBroken();
+    if (!s.ok) return;
+    if (!draft.frame) loadDraft();
+    else if (!s.hello && s.at > draft.builtAt) loadDraft();
+    draft.builtAt = Math.max(draft.builtAt, s.at);
+  };
+}
+function renderBroken() {
+  const show = S.view === "draft" && draft.errors.length;
+  $("broken").hidden = !show;
+  if (show) $("broken").innerHTML = `The draft doesn't run right now${S.busy ? " (the agent is still editing)" : ""}.<pre>${esc(draft.errors.join("\n\n"))}</pre>`;
 }
 
-function renderStage() {
-  const v = versions.find((x) => x.version === selected);
-  $("below").hidden = !v;
-  if (!v) return;
+// ---------- what is shown ----------
+const isDraft = () => S.view === "draft";
+const versionOf = (v) => S.versions.find((x) => x.version === v);
+const src = {
+  get duration() { return isDraft() ? (draft.meta ? draft.meta.frames / draft.meta.fps : 0) : (vidA.duration || versionOf(S.view)?.duration || 0); },
+  get time() { return isDraft() ? draft.t : vidA.currentTime; },
+  get playing() { return isDraft() ? draft.playing : !vidA.paused && !vidA.ended; },
+  get fps() { return isDraft() ? draft.meta?.fps ?? 30 : 30; },
+  play() {
+    if (isDraft()) return liveWin()?.play();
+    if (vidA.ended || vidA.currentTime >= (vidA.duration || 0) - 0.05) seek(0);
+    vidA.play().catch(() => {});
+    if (S.compareWith) vidB.play().catch(() => {});
+  },
+  pause() { if (isDraft()) return liveWin()?.pause(); vidA.pause(); vidB.pause(); },
+};
+function seek(t) {
+  t = Math.max(0, Math.min(t, src.duration || 0));
+  if (isDraft()) { draft.t = t; liveWin()?.seek(Math.min(Math.round(t * src.fps), (draft.meta?.frames ?? 1) - 1)); }
+  else { vidA.currentTime = t; if (S.compareWith) vidB.currentTime = Math.min(t, vidB.duration || t); }
+  renderTime();
+}
+const toggle = () => (src.playing ? src.pause() : src.play());
 
-  if (!video) {
-    $("player").innerHTML = "";
-    video = document.createElement("video");
-    video.controls = true; video.playsInline = true;
-    $("player").appendChild(video);
-    const fresh = () => { atDismissed = false; renderAt(); };
-    video.addEventListener("pause", fresh);
-    video.addEventListener("seeked", fresh);
-    video.addEventListener("play", renderAt);
-    video.addEventListener("loadedmetadata", fit);
-    new ResizeObserver(fit).observe($("player"));
-  }
-  if (video.dataset.v !== v.version) { video.dataset.v = v.version; video.src = media("video", v.version); video.poster = media("poster", v.version); }
-  renderAt();
-
-  $("vtitle").innerHTML = `<b>${v.version}</b><span></span>`;
-  $("vtitle").querySelector("span").textContent = titleOf(v);
-  $("vtitle").title = titleOf(v);
-  $("strip").innerHTML = [...versions].reverse().map((x) => `
-    <button class="thumb ${x.version === selected ? "on" : ""}" data-v="${x.version}" title="${esc(titleOf(x))}">
-      <img src="${media("poster", x.version)}" alt="" loading="lazy"><span>${x.version}</span>
-    </button>`).join("");
+function show(view, { at } = {}) {
+  if (view !== "draft" && !versionOf(view)) view = "draft";
+  const was = S.view;
+  if (was !== view && src.playing) src.pause();
+  S.view = view;
+  if (view === "draft") { S.compareWith = null; }
+  if (S.compareWith === view) S.compareWith = null;
+  vidA.hidden = view === "draft";
+  if (draft.frame) draft.frame.style.visibility = view === "draft" ? "" : "hidden";
+  if (view !== "draft" && vidA.dataset.v !== view) { vidA.dataset.v = view; vidA.src = `/video/${view}?k=${S.info.key}`; vidA.poster = `/poster/${view}?k=${S.info.key}`; }
+  if (S.compareWith && vidB.dataset.v !== S.compareWith) { vidB.dataset.v = S.compareWith; vidB.src = `/video/${S.compareWith}?k=${S.info.key}`; vidB.poster = `/poster/${S.compareWith}?k=${S.info.key}`; }
+  if (at != null) { const go = () => seek(at); if (view !== "draft" && vidA.readyState < 1) vidA.addEventListener("loadedmetadata", go, { once: true }); else go(); }
+  if (was !== view && !(S.at && S.at.v === view)) clearAt();
+  renderAll();
 }
 
-// The largest box of the video's shape that fits the player area.
-function fit() {
-  if (!video) return;
-  const ar = video.videoWidth ? video.videoWidth / video.videoHeight : 16 / 9, r = $("player").getBoundingClientRect();
+function renderAll() { layout(); renderStrip(); renderCaption(); renderTransport(); renderBroken(); renderEmpty(); renderPin(); }
+
+// The largest box of the film's shape that fits each pane.
+function aspect(which) {
+  if (which === "B") return vidB.videoWidth ? vidB.videoWidth / vidB.videoHeight : 16 / 9;
+  if (isDraft()) return draft.meta ? draft.meta.width / draft.meta.height : 16 / 9;
+  return vidA.videoWidth ? vidA.videoWidth / vidA.videoHeight : (draft.meta ? draft.meta.width / draft.meta.height : 16 / 9);
+}
+function fitBox(box, film, ar) {
+  const r = box.getBoundingClientRect();
+  if (!r.width || !r.height) return;
   const w = Math.min(r.width, r.height * ar);
-  video.style.width = w + "px"; video.style.height = w / ar + "px";
+  film.style.width = Math.floor(w) + "px"; film.style.height = Math.floor(w / ar) + "px";
 }
-// Paused on a frame: the next message is about that moment of that version.
+function layout() {
+  const comparing = !!S.compareWith && !isDraft();
+  $("screen").classList.toggle("comparing", comparing);
+  $("paneB").hidden = !comparing;
+  fitBox($("boxA"), $("filmA"), aspect("A"));
+  if (comparing) fitBox($("boxB"), $("filmB"), aspect("B"));
+  $("labelA").textContent = S.view; $("subA").textContent = titleOf(versionOf(S.view));
+  $("labelB").textContent = S.compareWith ?? ""; $("subB").textContent = titleOf(versionOf(S.compareWith));
+}
+new ResizeObserver(layout).observe($("screen"));
+vidA.addEventListener("loadedmetadata", () => { layout(); renderTransport(); });
+vidB.addEventListener("loadedmetadata", layout);
+for (const ev of ["play", "pause", "ended"]) vidA.addEventListener(ev, () => { renderPlay(); if (ev !== "play") { vidB.pause(); pausedHere(); } });
+vidA.addEventListener("seeked", () => { if (vidA.paused) pausedHere(); });
+
+function renderEmpty() {
+  const none = !S.versions.length && isDraft() && !S.busy && !S.everBusy;
+  $("empty").hidden = !none;
+  $("app").classList.toggle("first-run", none);
+}
+
+function renderCaption() {
+  if (isDraft()) { $("capV").textContent = "Draft"; $("capText").textContent = S.busy ? "Live: the agent is working on it" : "Live: the code as it is now, unsaved"; }
+  else if (S.compareWith) { $("capV").textContent = `${S.view} and ${S.compareWith}`; $("capText").textContent = "Side by side, playing together"; }
+  else { $("capV").textContent = S.view; $("capText").textContent = titleOf(versionOf(S.view)); }
+}
+
+// ---------- transport ----------
+function renderPlay() {
+  const on = src.playing;
+  $("play").innerHTML = on ? ICON.pause : ICON.play;
+  $("play").setAttribute("aria-label", on ? "Pause" : "Play");
+  $("filmA").classList.toggle("paused", !on);
+}
+function renderTime() {
+  const d = src.duration, t = Math.min(src.time, d || 0);
+  $("time").innerHTML = `<b>${fmt(t)}</b> / ${fmt(d)}`;
+  const p = d ? (t / d) * 100 : 0;
+  $("fill").style.width = p + "%"; $("knob").style.left = p + "%";
+  $("scrub").setAttribute("aria-valuemax", d.toFixed(1)); $("scrub").setAttribute("aria-valuenow", t.toFixed(1));
+  $("scrub").setAttribute("aria-valuetext", `${fmt(t)} of ${fmt(d)}`);
+}
+function renderMarks() {
+  const d = src.duration;
+  const here = S.notes.filter((n) => n.v === S.view && d);
+  $("marks").innerHTML = here.map((n, i) => `<button class="mark" style="left:${(Math.min(n.t, d) / d) * 100}%" data-i="${S.notes.indexOf(n)}" aria-label="Your note at ${fmt(n.t)}"></button>`).join("");
+}
+function renderTransport() {
+  renderPlay(); renderTime(); renderMarks();
+  $("compare").disabled = S.versions.length < 2;
+  $("compare").setAttribute("aria-pressed", String(!!S.compareWith));
+  $("mute").innerHTML = S.muted ? ICON.muted : ICON.sound;
+  $("mute").setAttribute("aria-pressed", String(S.muted));
+}
+// Smooth time while playing, and the compared version kept in step.
+(function tick() {
+  if (!isDraft() && !vidA.paused) {
+    renderTime();
+    if (S.compareWith && !vidB.paused && vidB.duration && Math.abs(vidB.currentTime - vidA.currentTime) > 0.08 && vidA.currentTime < vidB.duration) vidB.currentTime = vidA.currentTime;
+  }
+  requestAnimationFrame(tick);
+})();
+
+// Scrubbing: press anywhere on the bar, drag, release.
+(() => {
+  const bar = $("scrub");
+  const tAt = (e) => { const r = bar.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * src.duration; };
+  let resume = false;
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".mark")) return;
+    bar.setPointerCapture(e.pointerId); bar.classList.add("dragging");
+    resume = src.playing; if (resume) src.pause();
+    seek(tAt(e));
+  });
+  bar.addEventListener("pointermove", (e) => {
+    const t = tAt(e);
+    if (bar.classList.contains("dragging")) seek(t);
+    const mark = e.target.closest(".mark");
+    $("tip").hidden = false;
+    $("tip").textContent = mark ? `${fmt(S.notes[mark.dataset.i].t)} · ${S.notes[mark.dataset.i].text}` : fmt(t);
+    $("tip").style.left = (mark ? mark.style.left : `${(t / (src.duration || 1)) * 100}%`);
+  });
+  bar.addEventListener("pointerleave", () => { $("tip").hidden = true; });
+  const end = () => { if (!bar.classList.contains("dragging")) return; bar.classList.remove("dragging"); if (resume) src.play(); };
+  bar.addEventListener("pointerup", end); bar.addEventListener("pointercancel", end);
+  $("marks").addEventListener("click", (e) => { const m = e.target.closest(".mark"); if (m) goToNote(S.notes[m.dataset.i]); });
+})();
+
+$("play").onclick = toggle;
+$("mute").onclick = () => { S.muted = !S.muted; vidA.muted = S.muted; liveWin()?.mute(S.muted); renderTransport(); };
+$("compare").onclick = () => toggleCompare();
+$("full").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : $("screen").requestFullscreen?.());
+function toggleCompare() {
+  if (S.versions.length < 2) return;
+  if (S.compareWith) { S.compareWith = null; vidB.pause(); return show(S.view); }
+  let a = isDraft() ? S.versions.at(-1).version : S.view;
+  const i = S.versions.findIndex((x) => x.version === a);
+  const b = S.versions[i > 0 ? i - 1 : 1].version;
+  S.compareWith = b;
+  show(a);
+}
+
+// ---------- versions strip ----------
+function renderStrip() {
+  const tiles = [`<button class="tile draft ${isDraft() ? "on" : ""}" data-v="draft" aria-pressed="${isDraft()}" title="The code as it is now, live">
+      <span class="thumb">${ICON.live}</span><span class="cap"><span class="live-dot"></span><b>Draft</b>live</span></button>`];
+  for (const v of [...S.versions].reverse()) {
+    const on = v.version === S.view, b = v.version === S.compareWith;
+    tiles.push(`<button class="tile ${on ? "on" : ""} ${b ? "b" : ""}" data-v="${v.version}" aria-pressed="${on}" title="${esc(titleOf(v))}">
+      <span class="thumb"><img src="/poster/${v.version}?k=${S.info.key}" alt="" loading="lazy" decoding="async"></span>
+      <span class="cap"><b>${v.version}</b><span class="num">${fmt(v.duration)}</span></span></button>`);
+  }
+  $("strip").innerHTML = tiles.join("");
+}
+$("strip").onclick = (e) => {
+  const t = e.target.closest(".tile");
+  if (!t) return;
+  const v = t.dataset.v;
+  if (S.compareWith && v !== "draft") { if (v === S.view) return; S.compareWith = v; return show(S.view); }
+  show(v);
+};
+async function loadVersions() {
+  try { S.versions = (await (await fetch("/api/versions")).json()).versions ?? []; } catch { return; }
+  renderAll();
+}
+
+// ---------- the moment and spot the next message is about ----------
+function pausedHere() {
+  if (src.time <= 0.05 && !S.at) return;
+  if (S.at && S.at.v === S.view && Math.abs(S.at.t - src.time) < 0.05) return;
+  S.at = { v: S.view, t: src.time, x: null, y: null };
+  renderAt(); renderPin();
+}
+function clearAt() { S.at = null; renderAt(); renderPin(); }
 function renderAt() {
-  const on = !!video && video.paused && video.currentTime > 0 && !atDismissed;
-  $("at").hidden = !on;
-  if (on) $("at").querySelector("span").textContent = `${selected} · ${fmt(video.currentTime)}`;
+  $("at").hidden = !S.at;
+  if (!S.at) return;
+  $("atWhen").textContent = `${S.at.v === "draft" ? "Draft" : S.at.v} · ${fmt(S.at.t)}`;
+  $("atHint").textContent = S.at.x != null ? "marked spot" : "click the film to mark a spot";
 }
-$("atClear").onclick = () => { atDismissed = true; renderAt(); $("input").focus(); };
-function select(v) { selected = v; renderStage(); }
+function renderPin() {
+  for (const p of document.querySelectorAll(".pin")) p.remove();
+  const a = S.at;
+  if (!a || a.x == null || a.v !== S.view) return;
+  const pin = document.createElement("div");
+  pin.className = "pin"; pin.style.left = a.x + "%"; pin.style.top = a.y + "%";
+  $("filmA").appendChild(pin);
+}
+$("atClear").onclick = () => { clearAt(); $("input").focus(); };
+$("hitA").addEventListener("click", (e) => {
+  if (src.playing) { src.pause(); return; }
+  if (!src.duration) return;
+  const r = $("filmA").getBoundingClientRect();
+  const x = Math.round(((e.clientX - r.left) / r.width) * 100), y = Math.round(((e.clientY - r.top) / r.height) * 100);
+  S.at = { v: S.view, t: src.time, x, y };
+  renderAt(); renderPin();
+  $("input").focus();
+});
+$("hitB").addEventListener("click", toggle);
 
-$("strip").onclick = (e) => { const b = e.target.closest(".thumb"); if (b) select(b.dataset.v); };
+// The marked frame as a picture for the agent: the version's frame with the spot circled.
+async function snapshot(a) {
+  if (a.v === "draft" || a.x == null || vidA.dataset.v !== a.v || !vidA.videoWidth) return null;
+  if (Math.abs(vidA.currentTime - a.t) > 0.05) { vidA.currentTime = a.t; await new Promise((ok) => vidA.addEventListener("seeked", ok, { once: true })); }
+  const w = vidA.videoWidth, h = vidA.videoHeight, c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  g.drawImage(vidA, 0, 0, w, h);
+  const x = (a.x / 100) * w, y = (a.y / 100) * h, r = Math.max(18, Math.round(Math.min(w, h) * 0.045));
+  g.lineWidth = Math.max(4, r / 5);
+  g.strokeStyle = "#000"; g.beginPath(); g.arc(x, y, r + g.lineWidth / 2, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = "#ff2d55"; g.lineWidth = Math.max(3, r / 6); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+  const blob = await new Promise((ok) => c.toBlob(ok, "image/png"));
+  const name = `${a.v}-${fmt(a.t).replace(":", "m")}s.png`;
+  const res = await fetch(`/upload?to=notes&name=${encodeURIComponent(name)}`, { method: "POST", body: blob });
+  return (await res.json()).path;
+}
+function goToNote(n) {
+  if (n.v !== "draft" && !versionOf(n.v)) return;
+  S.compareWith = null;
+  show(n.v, { at: n.t });
+  S.at = { v: n.v, t: n.t, x: n.x, y: n.y };
+  renderAt(); renderPin();
+}
 
-// ---------- chat ----------
-// Steps between two messages collapse into one row: the current step while it runs, "N steps" after.
-let group = null, inTurn = false;
+// ======================================================================================
+// Chat
+// ======================================================================================
+let group = null, inTurn = false, lastGroup = null, replaying = true;
 const tools = {};
-
+const log = $("log");
+const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
 function add(cls, html) {
-  document.querySelector(".hello")?.remove();
+  log.querySelector(".hello")?.remove();
+  const stick = replaying || nearBottom();
   const el = document.createElement("div");
   el.className = cls;
   if (html !== undefined) el.innerHTML = html;
-  $("log").appendChild(el);
-  $("log").scrollTop = $("log").scrollHeight;
+  log.appendChild(el);
+  if (stick) log.scrollTop = log.scrollHeight;
   return el;
 }
-
 function openGroup() {
-  group = add("steps", `<button class="steps-head"><span class="dot"></span>
-    <svg class="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
-    <span class="label">Thinking…</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><ol hidden></ol>`);
+  group = add("steps", `<button class="steps-head"><span class="dot"></span>${ICON.check}<span class="label">Thinking…</span>${ICON.chev}</button><ol hidden></ol>`);
   const el = group;
   el.querySelector(".steps-head").onclick = () => {
     if (!el.classList.contains("has-steps")) return;
@@ -259,7 +656,6 @@ function openGroup() {
     el.querySelector("ol").hidden = !el.classList.contains("open");
   };
 }
-
 function closeGroup() {
   if (!group) return;
   const n = group.querySelectorAll("li").length;
@@ -267,22 +663,30 @@ function closeGroup() {
   else { group.classList.add("done"); group.querySelector(".label").textContent = n === 1 ? "1 step" : `${n} steps`; }
   group = null;
 }
+function message(cls, html) { closeGroup(); const el = add(cls, html); if (inTurn) openGroup(); return el; }
 
-// Something other than a step shows up: close the steps above it, append it, keep a live row below while working.
-function message(cls, html) {
-  closeGroup();
-  const el = add(cls, html);
-  if (inTurn) openGroup();
-  return el;
-}
-
-let lastGroup = null;
-function show(ev) {
+function render(ev) {
   if (ev.kind === "user") {
     closeGroup();
-    const el = add("user"), m = ev.text.match(/^At (v\d+) ([\d:.]+): /);
-    if (m) { el.innerHTML = `<span class="when">${m[1]} · ${m[2]}</span>`; el.append(ev.text.slice(m[0].length)); }
-    else el.textContent = ev.text; inTurn = true; lastGroup = null; openGroup(); }
+    const ref = parseRef(ev.text);
+    const el = add("user");
+    let body = ev.text;
+    if (ref) {
+      S.notes.push({ v: ref.v, t: ref.t, x: ref.x, y: ref.y, text: firstLine(ev.text) });
+      const b = document.createElement("button");
+      b.className = "ref num";
+      b.innerHTML = (ref.image ? `<img src="/notes/${encodeURIComponent(ref.image.split("/").pop())}" alt="">` : "") +
+        `<span>${ref.v === "draft" ? "Draft" : ref.v} · ${fmt(ref.t)}${ref.x != null ? " · marked" : ""}</span>`;
+      b.onclick = () => goToNote(S.notes.find((n) => n.v === ref.v && n.t === ref.t) ?? ref);
+      el.appendChild(b);
+      body = ref.rest;
+    }
+    const files = body.match(/\n\nAttached: (.*)$/s);
+    el.append(files ? body.slice(0, files.index) : body);
+    if (files) { const f = document.createElement("div"); f.className = "keys"; f.textContent = files[1]; el.appendChild(f); }
+    inTurn = true; lastGroup = null; openGroup();
+    renderMarks();
+  }
   if (ev.kind === "text") message("text", md(ev.text));
   if (ev.kind === "tool") {
     if (!group) openGroup();
@@ -296,35 +700,58 @@ function show(ev) {
   }
   if (ev.kind === "toolResult" && ev.error) tools[ev.id]?.classList.add("err");
   if (ev.kind === "version") {
-    const card = message("vcard", `<img src="${media("poster", ev.v)}" alt=""><div><b>${ev.v}</b><span></span></div>`);
-    const v = versions.find((x) => x.version === ev.v);
-    card.querySelector("span").textContent = v ? titleOf(v) : "New version saved";
-    card.setAttribute("role", "button"); card.tabIndex = 0;
-    card.onclick = () => select(ev.v);
+    const v = versionOf(ev.v);
+    const card = message("vcard-wrap", `<button class="vcard"><img src="/poster/${ev.v}?k=${S.info.key}" alt="" loading="lazy"><div><b>${ev.v}</b><span></span></div></button>`);
+    card.querySelector("span").textContent = v ? titleOf(v) : "New version";
+    card.querySelector("button").onclick = () => { S.compareWith = null; show(ev.v); };
+    if (!replaying) loadVersions().then(() => { card.querySelector("span").textContent = titleOf(versionOf(ev.v)); S.compareWith = null; show(ev.v); });
   }
   if (ev.kind === "error") message("error").textContent = ev.text;
   if (ev.kind === "done") {
     inTurn = false;
     closeGroup();
-    if (lastGroup) lastGroup.title = `${ev.seconds}s · $${(ev.cost ?? 0).toFixed(2)}`;
+    const bits = [dur(ev.seconds ?? 0)];
+    if (ev.cost) bits.push(`$${ev.cost.toFixed(2)}`);
+    add("turn-meta num", esc(bits.join(" · ")));
     lastGroup = null;
   }
 }
 
 function hello() {
-  $("log").innerHTML = "";
-  add("hello", "<strong>What do you want to make?</strong>Each change becomes a new version on the left.");
+  log.innerHTML = "";
+  const ctx = S.info.context;
+  const starters = [
+    ctx ? `Make a 20-second launch video for ${ctx}, from its README: what it is, the one thing it does best, how to start.`
+      : "Make a 15-second launch video for a product called Orbit: a calendar that schedules your focus time for you.",
+    "Explain how a vaccine teaches the immune system, in 30 seconds, vertical for Reels.",
+    "An animated bar chart of these numbers: 2021 120, 2022 310, 2023 740, 2024 1,900 — the jump in 2024 is the story.",
+  ];
+  const el = add("hello", `<div><h2>What do you want to make?</h2><p>${esc(S.info.agent || "The agent")} writes the film in code. You watch it take shape here, then ask for changes. Every finished change is a new version.</p></div>
+    <div class="starters">${starters.map((s) => `<button class="starter">${esc(s)}</button>`).join("")}</div>
+    <div class="keys">Space play · ←/→ step · click the paused film to mark a spot · C compare</div>`);
+  el.querySelectorAll(".starter").forEach((b) => (b.onclick = () => { $("input").value = b.textContent; grow(); $("input").focus(); }));
 }
 
 function setBusy(on) {
-  busy = on;
-  $("send").innerHTML = on ? ICON_STOP : ICON_SEND;
-  $("send").classList.toggle("stop", on);
-  $("send").setAttribute("aria-label", on ? "Stop" : "Send");
+  const was = S.busy;
+  S.busy = on;
+  if (on) S.everBusy = true;
+  $("app").classList.toggle("busy", on);
+  updateSend();
   $("new").disabled = on;
+  if (on && !was && !replaying && !S.compareWith) show("draft");
+  if (!on && was) { inTurn = false; closeGroup(); loadVersions(); }
+  renderCaption(); renderEmpty(); renderBroken();
+  if (on && inTurn && !group) openGroup();
 }
-
-function grow() { const t = $("input"); t.style.height = "48px"; t.style.height = Math.min(t.scrollHeight, 180) + "px"; }
+function updateSend() {
+  const b = $("send");
+  b.innerHTML = S.busy ? ICON.stop : ICON.send;
+  b.classList.toggle("stop", S.busy);
+  b.setAttribute("aria-label", S.busy ? "Stop" : "Send");
+  b.disabled = !S.busy && !$("input").value.trim();
+}
+function grow() { const t = $("input"); t.style.height = "40px"; t.style.height = Math.min(t.scrollHeight, 200) + "px"; updateSend(); }
 
 // ---------- files: dropped, pasted or picked → assets/imported/, named in the next message ----------
 let attached = [];
@@ -333,7 +760,7 @@ function renderFiles() {
     const el = document.createElement("div");
     el.className = "file" + (f.path ? "" : " loading");
     el.innerHTML = (f.preview ? `<img src="${f.preview}" alt="">` : `<div class="kind">${esc(f.name.split(".").pop().slice(0, 4))}</div>`) +
-      `<span>${esc(f.name)}</span><button aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`;
+      `<span>${esc(f.name)}</span><button aria-label="Remove ${esc(f.name)}">${ICON.x}</button>`;
     el.querySelector("button").onclick = () => { attached = attached.filter((x) => x !== f); renderFiles(); };
     return el;
   }));
@@ -343,75 +770,89 @@ function attach(files) {
     const f = { name: file.name || "pasted.png", preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : "" };
     f.done = fetch(`/upload?name=${encodeURIComponent(f.name)}`, { method: "POST", body: file })
       .then((r) => r.json()).then((j) => { f.path = j.path; renderFiles(); })
-      .catch(() => { attached = attached.filter((x) => x !== f); renderFiles(); show({ kind: "error", text: `Couldn't add ${f.name}` }); });
+      .catch(() => { attached = attached.filter((x) => x !== f); renderFiles(); render({ kind: "error", text: `Couldn't add ${f.name}.` }); });
     attached.push(f);
   }
   renderFiles();
 }
 $("attach").onclick = () => $("picker").click();
 $("picker").onchange = () => { attach($("picker").files); $("picker").value = ""; };
-const aside = document.querySelector("aside");
+const aside = $("aside");
 aside.addEventListener("dragover", (e) => { e.preventDefault(); aside.classList.add("dragging"); });
 aside.addEventListener("dragleave", (e) => { if (!aside.contains(e.relatedTarget)) aside.classList.remove("dragging"); });
 aside.addEventListener("drop", (e) => { e.preventDefault(); aside.classList.remove("dragging"); attach(e.dataTransfer.files); });
 $("input").addEventListener("paste", (e) => { if (e.clipboardData.files.length) { e.preventDefault(); attach(e.clipboardData.files); } });
 
-async function run(prompt) {
-  if (!prompt.trim() || busy) return;
+async function send() {
+  let text = $("input").value.trim();
+  if (!text || S.busy) return;
+  $("send").disabled = true;
   await Promise.all(attached.map((f) => f.done));
   const paths = attached.filter((f) => f.path).map((f) => f.path);
-  if (paths.length) prompt += `\n\nAttached: ${paths.join(", ")}`;
-  attached = []; renderFiles();
-  if (!$("at").hidden) prompt = `At ${selected} ${fmt(video.currentTime)}: ${prompt}`;
-  atDismissed = true; renderAt();
-  show({ kind: "user", text: prompt });
-  $("input").value = ""; grow();
-  setBusy(true);
-  try {
-    const res = await fetch("/chat", { method: "POST", body: JSON.stringify({ prompt }) });
-    if (!res.ok) throw new Error(res.status === 409 ? "The last message is still running." : await res.text());
-    const reader = res.body.getReader(), dec = new TextDecoder();
-    let buf = "";
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      let i;
-      while ((i = buf.indexOf("\n")) >= 0) {
-        const line = buf.slice(0, i); buf = buf.slice(i + 1);
-        if (!line) continue;
-        const ev = JSON.parse(line);
-        if (ev.kind === "version") await loadVersions(true);
-        show(ev);
-      }
-    }
-  } catch (e) {
-    show({ kind: "error", text: String(e.message || e) });
+  let prefix = "";
+  if (S.at) {
+    const a = S.at, image = await snapshot(a).catch(() => null);
+    const mark = a.x != null ? ` (marked at x ${a.x}%, y ${a.y}%${image ? `: ${image}` : ""})` : "";
+    prefix = `At ${a.v === "draft" ? "the draft" : a.v} ${fmt(a.t)}${mark}: `;
   }
-  inTurn = false; closeGroup();
-  setBusy(false);
-  await loadVersions(false);
-  $("input").focus();
+  const prompt = prefix + text + (paths.length ? `\n\nAttached: ${paths.join(", ")}` : "");
+  const res = await fetch("/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt }) }).catch(() => null);
+  if (!res?.ok) { render({ kind: "error", text: res ? await res.text() : "iart-local isn't answering. Is it still running in the terminal?" }); updateSend(); return; }
+  attached = []; renderFiles();
+  clearAt();
+  $("input").value = ""; grow();
 }
-
-$("send").onclick = () => busy ? fetch("/stop", { method: "POST" }) : run($("input").value);
+$("send").onclick = () => (S.busy ? fetch("/stop", { method: "POST", headers: { "content-type": "application/json" } }) : send());
 $("input").addEventListener("input", grow);
 $("input").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); run($("input").value); }
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+  if (e.key === "Escape") { if (S.at) clearAt(); else $("input").blur(); }
 });
-$("new").onclick = async () => { if (busy) return; await fetch("/new", { method: "POST" }); hello(); };
+$("new").onclick = async () => { if (S.busy) return; await fetch("/new", { method: "POST", headers: { "content-type": "application/json" } }); };
+
+// ---------- keys ----------
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest?.("textarea, input, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
+  const step = e.shiftKey ? 1 : 1 / src.fps;
+  const order = ["draft", ...S.versions.map((v) => v.version).reverse()];
+  const i = order.indexOf(S.view);
+  const k = e.key.toLowerCase();
+  if (k === " " || k === "k") { e.preventDefault(); toggle(); }
+  else if (k === "arrowleft") { e.preventDefault(); src.pause(); seek(src.time - step); }
+  else if (k === "arrowright") { e.preventDefault(); src.pause(); seek(src.time + step); }
+  else if (k === "[") show(order[Math.max(0, i - 1)]);
+  else if (k === "]") show(order[Math.min(order.length - 1, i + 1)]);
+  else if (k === "c") toggleCompare();
+  else if (k === "m") $("mute").click();
+  else if (k === "f") $("full").click();
+  else if (k === "escape") { if (S.compareWith) toggleCompare(); else clearAt(); }
+  else if (k === "/" || k === "enter") { e.preventDefault(); $("input").focus(); }
+});
 
 // ---------- start ----------
 (async () => {
-  setBusy(false);
-  const s = await fetch("/state").then((r) => r.json());
-  projectKey = s.key;
-  $("title").textContent = s.title;
-  document.title = `${s.title} · iArt Local`;
-  await loadVersions(true);
-  if (s.events.length) s.events.forEach(show); else hello();
-  if (s.busy) { setBusy(true); inTurn = true; if (!group) openGroup(); group.querySelector(".label").textContent = "Still working… refresh when it's done"; }
-  else { inTurn = false; closeGroup(); }
+  updateSend();
+  try { S.info = await (await fetch("/state")).json(); } catch { $("offline").hidden = false; return; }
+  $("title").textContent = S.info.title;
+  document.title = `${S.info.title} · iArt Local`;
+  $("who").textContent = S.info.agent + (S.info.model ? ` · ${S.info.model}` : "");
+  await loadVersions();
+  show(S.versions.length ? S.versions.at(-1).version : "draft");
+  watchBuilds();
+  let any = false;
+  const es = new EventSource("/events?from=0");
+  es.onopen = () => { $("offline").hidden = true; };
+  es.onerror = () => { $("offline").hidden = false; }; // EventSource reconnects by itself and resumes from the last event
+  es.onmessage = (e) => {
+    const ev = JSON.parse(e.data);
+    if (ev.kind === "busy") {
+      if (replaying) { replaying = false; if (!any) hello(); }
+      return setBusy(ev.on);
+    }
+    if (ev.kind === "reset") { S.notes = []; inTurn = false; group = null; hello(); renderMarks(); return; }
+    any = true;
+    render(ev);
+  };
 })();
 </script>
 </body>

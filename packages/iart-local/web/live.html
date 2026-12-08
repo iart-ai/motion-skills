@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live draft</title>
+<link rel="stylesheet" href="/live/out/bundle.css" onerror="this.remove()">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  /* The film keeps its shape and fills the frame the page gives it. */
+  #stage { width: 100vw; height: 100vh; }
+  #broken { position: fixed; inset: auto 12px 12px 12px; max-height: 60vh; overflow: auto; margin: 0; padding: 12px 14px;
+    background: #1a0f12; color: #f2b8c2; border-radius: 8px; font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+</style>
+<script>
+  // staticFile("x.png") → /assets/x.png, the project's public folder (Config.setPublicDir("assets")).
+  window.remotion_staticBase = "/assets";
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<pre id="broken" hidden></pre>
+<script>
+  // Size the stage to the largest box of the film's shape that fits.
+  function fit() {
+    const m = window.iart?.meta, el = document.getElementById("stage");
+    if (!m) return;
+    const ar = m.width / m.height, w = Math.min(innerWidth, innerHeight * ar);
+    el.style.width = w + "px"; el.style.height = w / ar + "px";
+  }
+  addEventListener("resize", fit);
+  // Inside iart-local's page (?embed), that page swaps in a fresh frame after each build and shows errors itself.
+  const embedded = new URLSearchParams(location.search).has("embed");
+  if (embedded) document.documentElement.style.background = "transparent";
+  const show = (errors) => {
+    if (embedded) return;
+    const el = document.getElementById("broken");
+    el.hidden = !errors.length;
+    el.textContent = errors.join("\n\n");
+    try { window.parent.iartLiveEvent?.({ type: errors.length ? "broken" : "built", errors }); } catch {}
+  };
+  const events = embedded ? {} : new EventSource("/live/events");
+  let loadedAt = 0;
+  events.onmessage = (e) => {
+    const s = JSON.parse(e.data);
+    if (s.hello) { loadedAt = s.at; if (!s.ok) show(s.errors); return; }
+    if (!s.ok) return show(s.errors);
+    if (s.at > loadedAt) { window.iart?.keep?.(); location.reload(); }
+  };
+</script>
+<script type="module">
+  import("/live/out/bundle.js").then(() => {
+    const wait = setInterval(() => { if (window.iart?.meta || window.iart?.failed) { clearInterval(wait); fit(); if (window.iart.failed) show([window.iart.failed]); } }, 30);
+  }).catch((e) => show([String(e.message || e)]));
+</script>
+</body>
+</html>

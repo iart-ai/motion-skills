@@ -3,6 +3,9 @@
 // Usage: iart-save -m "<one-line summary>" --prompt "<the user's message>" [--prompt …] [--model <id>]
 // Renders the film if out/final.mp4 is older than the code, commits the folder to git with the tag vN,
 // and keeps the render and a poster in .iart-local/versions/.
+import { viaServer } from "../lib/remote.mjs";
+await viaServer("iart-save");
+
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -39,7 +42,24 @@ function newest(dir) {
   }
   return t;
 }
-const sourcesChanged = Math.max(newest("src"), newest("assets"));
+// Look before saving, whatever the agent: stills rendered after the last change to src/ must exist.
+function newestStill(dir) {
+  if (!existsSync(dir)) return 0;
+  let t = 0;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) t = Math.max(t, newestStill(p));
+    else if (/\.(png|jpe?g|webp)$/i.test(e.name)) t = Math.max(t, statSync(p).mtimeMs);
+  }
+  return t;
+}
+const codeChanged = newest("src");
+if (codeChanged && newestStill("assets/scratch") < codeChanged) fail(
+  "Not saved: no still has been rendered since your last change to src/. Render 3–4 stills at the moments that matter, " +
+  "e.g. `iart-render still 30 90 4.5s`, look at each, repair any defect, " +
+  "then run iart-save again.");
+
+const sourcesChanged = Math.max(codeChanged, newest("assets"));
 if (!existsSync(RENDER) || statSync(RENDER).mtimeMs < sourcesChanged) {
   console.error("Rendering …");
   run("npx", ["remotion", "render", "src/index.ts", "Main", RENDER], { stdio: ["ignore", "ignore", "pipe"] });

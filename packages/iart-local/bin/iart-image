@@ -2,6 +2,9 @@
 // iart-image: one generated picture for an iart-local project (Gemini, the model the online create_image uses).
 // Usage: iart-image <name> "<prompt>" [--aspect 9:16] [--ref assets/imported/photo.jpg ...]
 // Writes assets/generated/images/<name>.<ext>; use it with staticFile("generated/images/<name>.<ext>").
+import { viaServer } from "../lib/remote.mjs";
+await viaServer("iart-image");
+
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { extname } from "node:path";
 

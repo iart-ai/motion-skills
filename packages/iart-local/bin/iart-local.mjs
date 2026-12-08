@@ -1,22 +1,30 @@
 #!/usr/bin/env node
-// iart-local: make a video by chatting with Claude Code; every version is kept and plays next to the chat.
-// Usage: iart-local [folder] [--model sonnet] [--context <folder to read from>] [--port 5170] [--no-open]
+// iart-local: make a video by chatting with a coding agent (Claude Code or Codex); the film plays live next to the chat
+// and every saved version is kept.
 import { createServer } from "node:http";
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { pipeline } from "node:stream/promises";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { homedir } from "node:os";
-import { basename, delimiter, dirname, join, resolve } from "node:path";
+import { basename, delimiter, dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createLive, sendFile } from "../lib/live.mjs";
+import { AGENTS } from "../lib/agents.mjs";
+import { EXIT } from "../lib/remote.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const { version: VERSION } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const args = process.argv.slice(2);
+if (args.includes("--version") || args.includes("-v")) { console.log(VERSION); process.exit(0); }
 if (args.includes("--help") || args.includes("-h")) {
-  console.log(`iart-local [folder] [--model sonnet] [--context <folder>] [--port 5170] [--no-open]
+  console.log(`iart-local ${VERSION}: make a video by chatting with Claude Code or Codex.
+
+  iart-local [folder] [--agent claude|codex] [--model <model>] [--context <folder>] [--port 5170] [--no-open]
 
   folder     the video's folder: empty or new for a new video (default: this folder)
-  --model    the Claude model Claude Code runs (sonnet, opus, haiku or a full id)
+  --agent    the coding agent to run (default: Claude Code if installed, else Codex)
+  --model    the agent's model (Claude: sonnet, opus, haiku or a full id; Codex: its model names)
   --context  a folder the agent may read for material (notes, data, a repo), never write
 
 Voice and images need keys, read from the environment or ~/.iart-local/.env:
@@ -26,18 +34,22 @@ Without them the agent makes films in code only.`);
   process.exit(0);
 }
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
-const optValues = new Set(["--model", "--context", "--port"].map((n) => args.indexOf(n) + 1).filter((i) => i > 0));
+const optValues = new Set(["--model", "--context", "--port", "--agent"].map((n) => args.indexOf(n) + 1).filter((i) => i > 0));
 const project = resolve(args.find((a, i) => !a.startsWith("--") && !optValues.has(i)) ?? ".");
-const model = opt("--model") ?? "sonnet";
-// A folder the agent may read for material (plans, notes, data) but never writes to.
 const context = opt("--context") && resolve(opt("--context"));
 const fail = (msg) => { console.error(msg); process.exit(1); };
+const win = process.platform === "win32";
 
 // ---------- what this needs on the computer ----------
-const has = (cmd) => spawnSync(cmd, ["--version"], { stdio: "ignore", shell: process.platform === "win32" }).status === 0;
-if (!has("claude")) fail("iart-local runs Claude Code, which isn't installed.\n" +
-  "Install it (https://docs.claude.com/en/docs/claude-code/setup), run `claude` once to sign in, then try again.");
+const has = (cmd) => spawnSync(cmd, ["--version"], { stdio: "ignore", shell: win }).status === 0;
+const agentName = opt("--agent") ?? (has("claude") ? "claude" : has("codex") ? "codex" : "claude");
+if (!AGENTS[agentName]) fail(`--agent is claude or codex, not ${agentName}.`);
+const model = opt("--model") ?? (agentName === "claude" ? "sonnet" : undefined);
+if (!has(agentName)) fail(`iart-local runs ${agentName === "claude" ? "Claude Code" : "Codex"}, which isn't installed.\n` +
+  (agentName === "claude" ? "Install it (https://docs.claude.com/en/docs/claude-code/setup) and run `claude` once to sign in."
+    : "Install it (npm install -g @openai/codex) and run `codex` once to sign in.") + "\nThen try again.");
 if (!has("git")) fail("iart-local keeps versions with git, which isn't installed. Install git, then try again.");
+if (context && !existsSync(context)) fail(`--context ${context} doesn't exist.`);
 
 // Child processes find iart-save / iart-tts / iart-image here, and don't think they run inside another Claude Code.
 const env = { ...process.env, PATH: `${join(root, "bin")}${delimiter}${process.env.PATH}` };
@@ -59,10 +71,16 @@ for (const file of [process.env.IART_ENV, join(stateDir, ".env")]) {
 }
 if (env.GEMINI_API_KEY && !env.GEMINI_KEY) env.GEMINI_KEY = env.GEMINI_API_KEY;
 const voice = !!env.ELEVENLABS_API_KEY, images = !!env.GEMINI_KEY;
+// The iart-* tools run in this process's environment, with the keys. The agent gets none of them: its iart-* commands
+// hand their work back here (lib/remote.mjs), authenticated by a token that lives only as long as this server.
+const token = randomBytes(16).toString("hex");
+const toolEnv = { ...env, IART_LOCAL_DIRECT: "1" };
+const agentEnv = { ...env, IART_LOCAL_TOKEN: token };
+for (const k of ["ELEVENLABS_API_KEY", "GEMINI_KEY", "GEMINI_API_KEY"]) delete agentEnv[k];
 
 // ---------- set up the folder ----------
 function run(cmd, cmdArgs) {
-  const r = spawnSync(cmd, cmdArgs, { cwd: project, env, stdio: "inherit", shell: process.platform === "win32" });
+  const r = spawnSync(cmd, cmdArgs, { cwd: project, env, stdio: "inherit", shell: win });
   if (r.status !== 0) fail(`\n${cmd} ${cmdArgs.join(" ")} failed.`);
 }
 mkdirSync(project, { recursive: true });
@@ -73,22 +91,26 @@ if (!empty && !isRemotion) fail(`${project} isn't a video project (no Remotion i
   "Make the video in its own folder and read this one as material:\n" +
   `  iart-local ~/Videos/<name> --context ${project}`);
 if (empty) {
-  console.log(`New video in ${project} …`);
+  console.log(`New video in ${project}`);
   cpSync(join(root, "template"), project, { recursive: true });
   // npm drops files named .gitignore from packages, so the template carries it as "gitignore".
   renameSync(join(project, "gitignore"), join(project, ".gitignore"));
 }
 if (!existsSync(join(project, ".git"))) run("git", ["init", "-q"]);
 if (!existsSync(join(project, "node_modules"))) {
-  console.log("Installing packages …");
-  run("npm", ["install", "--no-audit", "--no-fund"]);
+  console.log("Installing packages (first run only) …");
+  run("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error"]);
 }
 
 // ---------- chat history, kept outside the project ----------
 mkdirSync(stateDir, { recursive: true });
 const key = createHash("sha1").update(project).digest("hex").slice(0, 12);
 const stateFile = join(stateDir, key + ".json");
-let state = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, "utf8")) : { project, sessionId: null, events: [] };
+let state = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, "utf8")) : {};
+state.project = project;
+state.events ??= [];
+// A session belongs to one agent: switching agents keeps the chat on screen and starts a new session.
+if (state.agent !== agentName) Object.assign(state, { agent: agentName, sessionId: null });
 const saveState = () => writeFileSync(stateFile, JSON.stringify(state));
 
 function title() {
@@ -101,42 +123,31 @@ function title() {
 
 // ---------- versions, written by iart-save ----------
 const versionsFile = join(project, ".iart-local/versions.json");
-const versions = () => (existsSync(versionsFile) ? JSON.parse(readFileSync(versionsFile, "utf8")) : []);
+const versions = () => { try { return JSON.parse(readFileSync(versionsFile, "utf8")); } catch { return []; } };
 
-// A saved render or poster, with Range support so the player can seek.
-function media(req, res, file, type) {
-  if (!existsSync(file)) { res.writeHead(404); return res.end(); }
-  const size = statSync(file).size;
-  const headers = { "Content-Type": type, "Accept-Ranges": "bytes", "Cache-Control": "no-store" };
-  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
-  if (!m) { res.writeHead(200, { ...headers, "Content-Length": size }); return createReadStream(file).pipe(res); }
-  const start = m[1] ? Number(m[1]) : size - Number(m[2]);
-  const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
-  if (start > end || start >= size) { res.writeHead(416, { "Content-Range": `bytes */${size}` }); return res.end(); }
-  res.writeHead(206, { ...headers, "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": end - start + 1 });
-  createReadStream(file, { start, end }).pipe(res);
-}
+// The live draft (the code as it is now) and the project's assets, served for the player.
+const live = createLive({ project, root });
 
-// ---------- Claude Code ----------
-// Unattended: nobody is there to click "allow". Auto mode lets Claude Code's classifier approve ordinary steps and
-// block risky ones; the everyday video commands below are pre-approved so they skip the check.
-const ALLOWED = ["Read", "Edit", "Write", "Glob", "Grep", "Bash(npx remotion:*)", "Bash(npm run:*)", "Bash(npm install:*)",
-  "Bash(iart-save:*)", "Bash(iart-tts:*)", "Bash(iart-image:*)", "Bash(git log:*)", "Bash(git checkout:*)", "Bash(git diff:*)",
-  "Bash(git show:*)", "Bash(ffmpeg:*)", "Bash(ffprobe:*)", "Bash(ls:*)", "Bash(mkdir:*)", "Bash(cp:*)", "Bash(mv:*)",
-  "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(python3:*)"];
+// ---------- the agent ----------
 // The craft guide and its technique examples, the same for every project.
 const CRAFT = readFileSync(join(root, "context/craft.md"), "utf8") +
   `\n\nThe examples are in ${join(root, "context/references")}; the template, with src/motion.tsx, is in ${join(root, "template")}.`;
-// `iart-save` is refused until the agent has looked at frames rendered after its last change (check-frames.mjs).
+// Claude Code also refuses `iart-save` until it has Read frames rendered after its last change (check-frames.mjs);
+// iart-save itself refuses until stills newer than the last change exist, for every agent.
 const HOOKS = JSON.stringify({ hooks: { PreToolUse: [{ matcher: "Bash",
   hooks: [{ type: "command", command: `node ${JSON.stringify(join(root, "lib/check-frames.mjs"))}` }] }] } });
+const look = agentName === "codex" ? "open each PNG with your image viewing tool" : "Read each PNG";
 const SYSTEM = "You are running inside iart-local, a chat next to a video player. This folder is the video the user " +
-  "is making: build and edit it here, never in a new folder. The user watches each saved version in the player; a message " +
-  "that starts with \"At v3 0:02.5:\" is about that moment of that version. Save each finished change with `iart-save` " +
-  "(section 4 of the guide below); the player shows it as the next version. Each version is a git tag: to go back to " +
-  "v2, run `git checkout v2 -- src assets`, then save. Never run `git commit`, `git reset` or `git stash` yourself. " +
-  "Write and change files with the Write and Edit tools, never with shell redirection, heredocs or `sed -i`: " +
-  "the safety check here blocks those. " +
+  "is making: build and edit it here, never in a new folder. The player shows the code live as you edit it, and each " +
+  "saved version. A message that starts with \"At v3 0:02.5:\" is about that moment of version 3; \"At the draft 0:02.5:\" " +
+  "is about that moment of the code as it is now. \"(marked at x 40%, y 62%: .iart-local/notes/<file>.png)\" means the user " +
+  `marked that spot on that frame; the PNG is the frame with the spot circled: ${look} before you change anything. ` +
+  "Save each finished change with `iart-save` (section 4 of the guide below); the player shows it as the next version. " +
+  "Each version is a git tag: to go back to v2, run `git checkout v2 -- src assets`, then save. Never run `git commit`, " +
+  "`git reset` or `git stash` yourself. " +
+  (agentName === "claude" ? "Write and change files with the Write and Edit tools, never with shell redirection, heredocs " +
+    "or `sed -i`: the safety check here blocks those. " : "") +
+  `To look at a picture (a still you rendered, the user's file), ${look}. ` +
   (voice ? "Narration is recorded with `iart-tts` (section 3 of the guide says how); never use macOS `say` or another voice. "
     : "Narration is off: no ElevenLabs key is set. Make the film without a voice, and if the user asks for one, tell them " +
       "to put ELEVENLABS_API_KEY=… in ~/.iart-local/.env and restart iart-local. Never use macOS `say` or another voice. ") +
@@ -146,155 +157,167 @@ const SYSTEM = "You are running inside iart-local, a chat next to a video player
   "Reply in the user's language, briefly." +
   (context ? ` The user's own material (plans, notes, data) is in ${context}: read it for facts, numbers and wording, ` +
     "but never write, move or delete anything there." : "");
+const agent = AGENTS[agentName]({ project, model, system: SYSTEM + "\n\n" + CRAFT, hooks: HOOKS,
+  addDirs: [join(root, "context/references"), join(root, "template"), ...(context ? [context] : [])] });
 
+// ---------- chat events, streamed to every open page ----------
+const listeners = new Set();
+const broadcast = (ev, id) => { for (const res of listeners) res.write(`${id != null ? `id: ${id}\n` : ""}data: ${JSON.stringify(ev)}\n\n`); };
+const record = (ev) => { state.events.push(ev); broadcast(ev, state.events.length - 1); };
 let running = null;
-const record = (ev) => { state.events.push(ev); return ev; };
 
 async function chat(req, res) {
-  if (running) { res.writeHead(409); return res.end("busy"); }
+  if (running) { res.writeHead(409); return res.end("The last message is still running."); }
   let body = "";
   for await (const chunk of req) body += chunk;
-  const { prompt } = JSON.parse(body);
-  record({ kind: "user", text: prompt });
+  let prompt;
+  try { prompt = String(JSON.parse(body).prompt ?? "").trim(); } catch { /* bad body */ }
+  if (!prompt) { res.writeHead(400); return res.end("Empty message."); }
 
-  const cliArgs = ["-p", prompt, "--output-format", "stream-json", "--verbose", "--model", model,
-    "--permission-mode", "auto", "--allowedTools", ...ALLOWED, "--disallowedTools", "Bash(say:*)", "--strict-mcp-config",
-    "--append-system-prompt", SYSTEM + "\n\n" + CRAFT, "--add-dir", join(root, "context/references"), "--settings", HOOKS];
-  if (context) cliArgs.push("--add-dir", context);
-  if (state.sessionId) cliArgs.push("--resume", state.sessionId);
-  const child = spawn("claude", cliArgs, { cwd: project, env, stdio: ["ignore", "pipe", "pipe"], shell: process.platform === "win32" });
+  const turn = { started: Date.now(), session: state.sessionId, finished: false };
+  record({ kind: "user", text: prompt, at: turn.started });
+  const child = spawn(agent.command, agent.args(prompt, state.sessionId), { cwd: project, env: agentEnv, stdio: ["ignore", "pipe", "pipe"], shell: win });
   running = child;
+  broadcast({ kind: "busy", on: true });
+  res.writeHead(202, { "Content-Type": "application/json" });
+  res.end(JSON.stringify({ ok: true }));
 
-  res.writeHead(200, { "Content-Type": "application/x-ndjson", "Cache-Control": "no-cache" });
-  const send = (ev) => res.write(JSON.stringify(ev) + "\n");
-  let buf = "", err = "";
+  let buf = "", err = "", stopped = false;
   child.stdout.on("data", (d) => {
     buf += d;
     let i;
     while ((i = buf.indexOf("\n")) >= 0) {
       const line = buf.slice(0, i).trim();
       buf = buf.slice(i + 1);
-      if (!line) continue;
+      if (!line.startsWith("{")) continue;
       let ev;
       try { ev = JSON.parse(line); } catch { continue; }
-      if (ev.session_id) state.sessionId = ev.session_id;
-      for (const out of simplify(ev)) send(record(out));
+      for (const out of agent.parse(ev, turn)) record(out);
+      if (turn.session) state.sessionId = turn.session;
+      // Codex can stay up after its turn ends; nothing more is coming.
+      if (turn.finished) setTimeout(() => child.exitCode == null && child.kill("SIGTERM"), 1500);
     }
   });
   child.stderr.on("data", (d) => { err += d; });
-  child.on("close", (code, signal) => {
+  child.on("error", (e) => { err += String(e.message); });
+  child.stop = () => { stopped = true; child.kill("SIGTERM"); };
+  child.on("close", (code) => {
     running = null;
-    if (signal) send(record({ kind: "error", text: "Stopped" }));
-    else if (code && err) send(record({ kind: "error", text: err.slice(-600) }));
+    if (stopped) record({ kind: "error", text: "Stopped." });
+    else if (!turn.finished) record({ kind: "error", text: (err.trim() || `${agent.name} stopped (exit ${code}).`).slice(-800) });
+    if (!turn.finished) record({ kind: "done", seconds: Math.round((Date.now() - turn.started) / 1000) });
     saveState();
-    res.end(JSON.stringify({ kind: "end" }) + "\n");
+    broadcast({ kind: "busy", on: false });
   });
 }
 
-// Claude Code's stream-json events → what the chat shows.
-function simplify(ev) {
-  const out = [];
-  if (ev.type === "assistant") {
-    for (const c of ev.message?.content ?? []) {
-      if (c.type === "text" && c.text.trim()) out.push({ kind: "text", text: c.text });
-      if (c.type === "tool_use") out.push({ kind: "tool", id: c.id, label: toolLabel(c.name, c.input), step: stepName(c.name, c.input) });
-    }
-  } else if (ev.type === "user") {
-    for (const c of ev.message?.content ?? []) {
-      if (c.type !== "tool_result") continue;
-      const text = Array.isArray(c.content) ? c.content.map((x) => x.text ?? "").join("") : String(c.content ?? "");
-      out.push({ kind: "toolResult", id: c.tool_use_id, error: !!c.is_error });
-      const saved = text.match(/^saved (v\d+)/m);
-      if (saved && !c.is_error) out.push({ kind: "version", v: saved[1] });
-    }
-  } else if (ev.type === "result") {
-    const denied = (ev.permission_denials ?? []).map((d) => toolLabel(d.tool_name, d.tool_input));
-    if (denied.length) out.push({ kind: "error", text: "Blocked by the safety check:\n" + [...new Set(denied)].join("\n") });
-    // A resumed session reports its running total; show this turn's share.
-    const total = ev.total_cost_usd ?? 0;
-    const cost = total >= (state.costSoFar ?? 0) ? total - (state.costSoFar ?? 0) : total;
-    state.costSoFar = total;
-    out.push({ kind: "done", cost, seconds: Math.round((ev.duration_ms ?? 0) / 1000) });
-  }
-  return out;
+function events(req, res) {
+  // A reconnecting EventSource sends the last id it got; a fresh page asks from=0.
+  const last = req.headers["last-event-id"];
+  const from = last != null ? Number(last) + 1 : Number(new URL(req.url, "http://x").searchParams.get("from") ?? 0);
+  res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
+  for (let i = Math.max(0, from); i < state.events.length; i++) res.write(`id: ${i}\ndata: ${JSON.stringify(state.events[i])}\n\n`);
+  res.write(`data: ${JSON.stringify({ kind: "busy", on: !!running })}\n\n`);
+  listeners.add(res);
+  const ping = setInterval(() => res.write(": ping\n\n"), 25_000);
+  req.on("close", () => { listeners.delete(res); clearInterval(ping); });
 }
 
-// What a step is doing, in a few words, for the collapsed row.
-function stepName(name, input = {}) {
-  const cmd = input.command ?? "";
-  if (name === "Bash") {
-    if (/iart-save/.test(cmd)) return "Saving the version";
-    if (/remotion render|npm run render/.test(cmd)) return "Rendering";
-    if (/remotion still|ffmpeg/.test(cmd)) return "Grabbing frames";
-    if (/npm install/.test(cmd)) return "Installing packages";
-    if (/iart-tts/.test(cmd)) return "Recording the voice";
-    if (/iart-image/.test(cmd)) return "Making an image";
-    return "Running a command";
-  }
-  if (name === "Read" && /\.(png|jpe?g)$/.test(input.file_path ?? "")) return "Looking at a frame";
-  if (name === "Edit" || name === "Write") return `Editing ${basename(input.file_path ?? "")}`;
-  return "Reading the project";
-}
-
-function toolLabel(name, input = {}) {
-  if (name === "Bash") return input.command?.split("\n")[0].slice(0, 140) ?? "Bash";
-  if (input.file_path) return `${name} ${input.file_path.replace(project + "/", "")}`;
-  return name;
-}
-
-// ---------- files the user drops into the chat → assets/imported/ ----------
+// ---------- files the user drops into the chat → assets/imported/; marked frames → .iart-local/notes/ ----------
 async function upload(req, res) {
-  const raw = new URL(req.url, "http://x").searchParams.get("name") ?? "file";
+  const q = new URL(req.url, "http://x").searchParams;
+  const raw = q.get("name") ?? "file";
+  const notes = q.get("to") === "notes";
   const dot = raw.lastIndexOf(".");
-  const stem = (dot > 0 ? raw.slice(0, dot) : raw).replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "") || "file";
+  const stem = (dot > 0 ? raw.slice(0, dot) : raw).replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "file";
   const ext = dot > 0 ? raw.slice(dot).toLowerCase().replace(/[^.a-z0-9]/g, "") : "";
-  const dir = join(project, "assets/imported");
+  const rel = notes ? ".iart-local/notes" : "assets/imported";
+  const dir = join(project, rel);
   mkdirSync(dir, { recursive: true });
   let name = stem + ext;
   for (let i = 2; existsSync(join(dir, name)); i++) name = `${stem}-${i}${ext}`;
   await pipeline(req, createWriteStream(join(dir, name)));
   res.writeHead(200, { "Content-Type": "application/json" });
-  res.end(JSON.stringify({ path: `assets/imported/${name}` }));
+  res.end(JSON.stringify({ path: `${rel}/${name}` }));
+}
+
+// ---------- the iart-* tools, run here for the agent ----------
+const TOOLS = new Set(["iart-save", "iart-render", "iart-tts", "iart-image"]);
+async function tool(req, res) {
+  if (req.headers["x-iart-token"] !== token) { res.writeHead(403); return res.end("Not started by this iart-local."); }
+  let body = "";
+  for await (const chunk of req) body += chunk;
+  const { tool: name, args = [], cwd } = JSON.parse(body || "{}");
+  if (!TOOLS.has(name) || !Array.isArray(args)) { res.writeHead(400); return res.end(`Unknown tool ${name}.`); }
+  const dir = cwd && resolve(cwd).startsWith(project) ? resolve(cwd) : project;
+  res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+  const child = spawn(process.execPath, [join(root, "bin", name), ...args.map(String)], { cwd: dir, env: toolEnv, stdio: ["ignore", "pipe", "pipe"] });
+  child.stdout.on("data", (d) => res.write(d));
+  child.stderr.on("data", (d) => res.write(d));
+  child.on("close", (code) => res.end(`${EXIT}${code ?? 1}\n`));
+  req.on("close", () => { if (child.exitCode == null && !res.writableEnded) child.kill("SIGTERM"); });
 }
 
 // ---------- HTTP ----------
+// Only this machine's browser tab and the agent's tools may talk to the server: the Host must be ours (no DNS
+// rebinding) and a browser request must come from our own page (no other site can drive the agent).
+const ours = (host) => host === `127.0.0.1:${port}` || host === `localhost:${port}`;
 const server = createServer(async (req, res) => {
   const path = req.url.split("?")[0];
-  if (req.method === "GET" && path === "/") {
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    return res.end(readFileSync(join(root, "web/index.html")));
+  const origin = req.headers.origin;
+  if (!ours(req.headers.host) || (origin && !ours(origin.replace(/^https?:\/\//, "")))) { res.writeHead(403); return res.end(); }
+  if (req.method === "POST" && path !== "/upload" && path !== "/tool" && !/json/.test(req.headers["content-type"] ?? "")) { res.writeHead(415); return res.end(); }
+  try {
+    if (req.method === "POST" && path === "/tool") return await tool(req, res);
+    if (req.method === "GET" && path === "/") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(readFileSync(join(root, "web/index.html")));
+    }
+    if (req.method === "GET" && path === "/state") {
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      return res.end(JSON.stringify({ title: title(), agent: agent.name, model: model ?? null, busy: !!running, key, voice, images,
+        context: context ? basename(context) : null, version: VERSION }));
+    }
+    if (req.method === "GET" && path === "/events") return events(req, res);
+    if (req.method === "GET" && path === "/api/versions") {
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      return res.end(JSON.stringify({ versions: versions() }));
+    }
+    const m = path.match(/^\/(video|poster)\/(v\d+)$/);
+    if (req.method === "GET" && m) return sendFile(req, res, join(project, ".iart-local/versions", `${m[2]}.${m[1] === "video" ? "mp4" : "jpg"}`));
+    if (req.method === "GET" && path.startsWith("/notes/")) {
+      const base = join(project, ".iart-local/notes");
+      const file = join(base, decodeURIComponent(path.slice("/notes/".length)));
+      if (!file.startsWith(base + sep)) { res.writeHead(403); return res.end(); }
+      return sendFile(req, res, file);
+    }
+    if (req.method === "GET" && (path === "/live" || path.startsWith("/live/") || path.startsWith("/assets/"))) return await live.handle(req, res, path);
+    if (req.method === "POST" && path === "/chat") return await chat(req, res);
+    if (req.method === "POST" && path === "/stop") { running?.stop(); return res.end("ok"); }
+    if (req.method === "POST" && path === "/new") {
+      if (running) { res.writeHead(409); return res.end("busy"); }
+      state = { project, agent: agentName, sessionId: null, events: [] };
+      saveState();
+      broadcast({ kind: "reset" });
+      return res.end("ok");
+    }
+    if (req.method === "POST" && path === "/upload") return await upload(req, res);
+    res.writeHead(404);
+    res.end();
+  } catch (e) {
+    console.error(e);
+    if (!res.headersSent) res.writeHead(500);
+    res.end(String(e.message || e));
   }
-  if (req.method === "GET" && path === "/state") {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    return res.end(JSON.stringify({ title: title(), model, busy: !!running, events: state.events, key, voice, images }));
-  }
-  if (req.method === "GET" && path === "/api/versions") {
-    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-    return res.end(JSON.stringify({ versions: versions() }));
-  }
-  const m = path.match(/^\/(video|poster)\/(v\d+)$/);
-  if (req.method === "GET" && m) {
-    const store = join(project, ".iart-local/versions");
-    return m[1] === "video" ? media(req, res, join(store, `${m[2]}.mp4`), "video/mp4") : media(req, res, join(store, `${m[2]}.jpg`), "image/jpeg");
-  }
-  if (req.method === "POST" && path === "/chat") return chat(req, res);
-  if (req.method === "POST" && path === "/stop") { running?.kill("SIGTERM"); return res.end("ok"); }
-  if (req.method === "POST" && path === "/new") {
-    if (!running) { state = { project, sessionId: null, events: [] }; saveState(); }
-    return res.end("ok");
-  }
-  if (req.method === "POST" && path === "/upload") return upload(req, res);
-  res.writeHead(404);
-  res.end();
 });
 
-const quit = () => { running?.kill("SIGTERM"); process.exit(0); };
+const quit = () => { running?.kill("SIGTERM"); live.dispose(); process.exit(0); };
 process.on("SIGINT", quit);
 process.on("SIGTERM", quit);
 
 function openBrowser(url) {
   const [cmd, cmdArgs] = process.platform === "darwin" ? ["open", [url]]
-    : process.platform === "win32" ? ["cmd", ["/c", "start", "", url]] : ["xdg-open", [url]];
+    : win ? ["cmd", ["/c", "start", "", url]] : ["xdg-open", [url]];
   spawn(cmd, cmdArgs, { stdio: "ignore", detached: true }).on("error", () => {}).unref();
 }
 
@@ -305,9 +328,11 @@ server.on("error", (e) => {
 });
 server.once("listening", () => {
   const url = `http://127.0.0.1:${port}/`;
-  console.log(`\n${title()} — ${url}  (model ${model}, Ctrl-C to stop)`);
-  if (!voice || !images) console.log(`No ${[!voice && "ElevenLabs", !images && "Gemini"].filter(Boolean).join(" or ")} key: ` +
-    `${[!voice && "narration", !images && "generated pictures"].filter(Boolean).join(" and ")} off. See iart-local --help.`);
+  agentEnv.IART_LOCAL_URL = `http://127.0.0.1:${port}`;
+  console.log(`\n  ${title()}  →  ${url}\n  ${agent.name}${model ? ` (${model})` : ""} · Ctrl-C to stop`);
+  if (!voice || !images) console.log(`  No ${[!voice && "ElevenLabs", !images && "Gemini"].filter(Boolean).join(" or ")} key: ` +
+    `${[!voice && "narration", !images && "generated pictures"].filter(Boolean).join(" and ")} off (see iart-local --help).`);
   if (!args.includes("--no-open")) openBrowser(url);
+  live.warm(); // build the draft now, so it is ready when the page asks
 });
 server.listen(port, "127.0.0.1");

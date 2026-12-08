@@ -3,6 +3,9 @@
 // Usage: iart-tts <name> "<words to speak>" [--voice male|female|<ElevenLabs voice id>]
 // ElevenLabs speaks every language and returns the timings.
 // Writes assets/generated/voice/<name>.mp3 and src/data/voice/<name>.ts (src, duration, words, at).
+import { viaServer } from "../lib/remote.mjs";
+await viaServer("iart-tts");
+
 import { mkdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 

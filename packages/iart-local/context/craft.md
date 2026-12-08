@@ -78,7 +78,7 @@ A cut is one Shot ending where the next starts. Any other transition is two over
 
 ## 4. Check, save, deliver
 
-1. Render: `npx remotion render src/index.ts Main out/final.mp4`.
-2. **Look once before saving.** Render 3–4 stills at the moments that matter (the before, change and result of the main action), e.g. `npx remotion still src/index.ts Main assets/scratch/check-90.png --frame=90`, then Read each PNG. `iart-save` is refused until you have looked at frames rendered after your last change to `src/`.
+1. **Look once before saving.** Render 3–4 stills at the moments that matter (the before, change and result of the main action) in one call, by frame or by second: `iart-render still 30 90 4.5s`. It writes `assets/scratch/still-<frame>.png`; look at each. `iart-save` is refused until stills newer than your last change to `src/` exist.
+2. `iart-render film` renders the whole film to `out/final.mp4` when you want to check timing end to end; `iart-save` renders it anyway if it is out of date.
 3. Only these are defects, as in a studio's QC pass: the picture is broken (wrong, missing, cut off), text fails legibility (too small, too little contrast), or it is a slide deck (section 2). Taste is not a defect. Repair defects in one edit, render again, look again only where the code cannot tell you.
 4. Save with `iart-save -m "<one-line summary>" --prompt "<the user's message, word for word>" --model <your model id>` (one `--prompt` per message that asked for this version), then reply in 1–3 sentences: what the film shows, its length and format, and any number you assumed.

@@ -30,7 +30,6 @@ if (calls.slice(lastChange + 1).some(looksAtFrame)) process.exit(0);
 
 console.error(
   "Not saved: you have not looked at the picture since your last change to src/. " +
-  "Render 3–4 stills at the moments that matter, e.g. " +
-  "`npx remotion still src/index.ts Main assets/scratch/check-90.png --frame=90`, " +
+  "Render 3–4 stills at the moments that matter (`iart-render still 30 90 4.5s`), " +
   "Read each PNG, repair any defect, then run iart-save again.");
 process.exit(2);
