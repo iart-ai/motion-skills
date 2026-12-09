@@ -1,6 +1,6 @@
 # Motion Graphics Skills for AI Coding Agents
 
-> **Open-source skills that teach your AI coding agent to make motion graphics, animation and video**: explainers, animated charts, b-roll for talking-head videos, launch videos, transparent lower thirds, Remotion video and code-drawn canvas animation.
+> **Open-source skills that teach your AI coding agent to make motion graphics, animation and video**: explainers, animated charts, TikTok / Reels & YouTube videos, b-roll for talking-head recordings, launch videos, transparent lower thirds, Remotion video and code-drawn canvas animation.
 
 ![Made in iArt with DeepSeek: four films from one-line prompts](./iart-showcase.gif)
 
@@ -96,10 +96,9 @@ Code-only films need no API keys; optional ElevenLabs and Gemini keys add narrat
 
 Each skill is a folder with `SKILL.md`, `references/` and a small `scripts/` toolkit (freeze a frame, tile a contact sheet, probe the MP4), so the agent checks its own output before it hands it over. These folders are synced daily from the pack repos below, which stay the source of truth.
 
-<details>
-<summary><b>All 19 packs</b>: TikTok, YouTube, ads, e-commerce, maps, Manim, WebGL, kinetic type and more</summary>
+## All 19 packs
 
-Each pack is its own repo, aimed at one audience: `npx skills add iart-ai/<pack>`, or `/plugin install <pack>@motion-skills` after adding this marketplace.
+Each pack is its own repo, aimed at one audience (TikTok, YouTube, ads, e-commerce, maps, Manim, WebGL, kinetic type and more): `npx skills add iart-ai/<pack>`, or `/plugin install <pack>@motion-skills` after adding this marketplace.
 
 | Pack | For | Skills |
 |---|---|---|
@@ -124,8 +123,6 @@ Each pack is its own repo, aimed at one audience: `npx skills add iart-ai/<pack>
 | **[talking-head-skills](https://github.com/iart-ai/talking-head-skills)** | Talking-head footage from photos and a voice, with narration and motion graphics | 1 |
 
 Browse every pack and skill at **[iart.ai/skills](https://www.iart.ai/skills?utm_source=github&utm_medium=readme&utm_campaign=motion-skills-v2&utm_content=packs)**.
-
-</details>
 
 ## License
 
