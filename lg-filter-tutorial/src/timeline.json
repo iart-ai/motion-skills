@@ -3,28 +3,323 @@
  "total": 49,
  "off": 0.4,
  "scenes": {
-  "s1": [0, 6.3], "s2": [6.3, 11.8], "s3": [11.8, 15.4], "s4": [15.4, 20.9],
-  "s5": [20.9, 28.7], "s6": [28.7, 35.4], "s7": [35.4, 40.3], "s8": [40.3, 49]
+  "s1": [
+   0,
+   8.0
+  ],
+  "s2": [
+   8.0,
+   12.6
+  ],
+  "s3": [
+   12.6,
+   15.6
+  ],
+  "s4": [
+   15.6,
+   20.8
+  ],
+  "s5": [
+   20.8,
+   28.4
+  ],
+  "s6": [
+   28.4,
+   34.1
+  ],
+  "s7": [
+   34.1,
+   40.7
+  ],
+  "s8": [
+   40.7,
+   49
+  ]
  },
  "cap": [
-  [0.0, 1.75, "IKON TITISAN AIR/DAH ORENG?", "ORENG"],
-  [2.1, 2.95, "JANGAN/PANIK!", "PANIK"],
-  [3.6, 5.7, "TUKAR PENAPIS,/SENANG JE", "PENAPIS"],
-  [7.25, 9.0, "TARIK DULANG/AIR KE DEPAN", "DULANG"],
-  [9.35, 11.1, "LEPAS TU/PUSING PAIP", "PAIP"],
-  [12.6, 14.6, "TARIK KELUAR/PENUTUP PENAPIS", "PENUTUP"],
-  [16.2, 17.9, "PEGANG/PENAPIS LAMA", "LAMA"],
-  [17.9, 19.2, "PUSING/LAWAN JAM", "LAWAN JAM"],
-  [19.35, 20.6, "TARIK KELUAR", "TARIK"],
-  [22.1, 24.85, "PASANG BAHARU/IKUT TEMPAT", "BAHARU"],
-  [25.2, 26.6, "PUSING/IKUT JAM", "IKUT JAM"],
-  [26.7, 28.3, "TOLAK/SAMPAI PADAT", "PADAT"],
-  [29.45, 32.3, "PASANG BALIK/PENUTUP & DULANG", "PENUTUP"],
-  [32.65, 35.1, "MESIN BILAS/SENDIRI 7 MINIT", "7 MINIT"],
-  [36.3, 37.6, "LEPAS BILAS/SIAP", "SIAP"],
-  [37.65, 39.9, "TEKAN LAMA/BUTANG SEJUK", "SEJUK"],
-  [39.95, 41.9, "IKON DAH BIRU,/SIAP!", "BIRU,"],
-  [42.1, 44.0, "AIR BERSIH/HATI TENANG", "BERSIH"],
-  [44.1, 46.1, "SIMPAN/VIDEO NI!", "SIMPAN"]
+  [
+   0,
+   2.8,
+   "EH! IKON TITISAN AIR/DAH ORENG?!",
+   "ORENG?!"
+  ],
+  [
+   3.95,
+   4.65,
+   "JANGAN/PANIK!",
+   "PANIK!"
+  ],
+  [
+   4.65,
+   6.15,
+   "MASA TUKAR/PENAPIS JE!",
+   "PENAPIS"
+  ],
+  [
+   6.2,
+   7.5,
+   "JOM,/SENANG JE!",
+   "SENANG"
+  ],
+  [
+   9.0,
+   10.5,
+   "TARIK DULANG/AIR KE DEPAN",
+   "DULANG"
+  ],
+  [
+   10.5,
+   11.95,
+   "LEPAS TU/PUSING PAIP!",
+   "PAIP!"
+  ],
+  [
+   13.15,
+   15.1,
+   "TARIK KELUAR/PENUTUP PENAPIS",
+   "PENUTUP"
+  ],
+  [
+   16.45,
+   17.9,
+   "PEGANG/PENAPIS LAMA",
+   "LAMA"
+  ],
+  [
+   17.95,
+   19.2,
+   "PUSING/LAWAN JAM",
+   "LAWAN JAM"
+  ],
+  [
+   19.3,
+   20.4,
+   "TARIK KELUAR!",
+   "TARIK"
+  ],
+  [
+   21.7,
+   24.4,
+   "PASANG BAHARU/IKUT TEMPAT",
+   "BAHARU"
+  ],
+  [
+   24.5,
+   26.0,
+   "PUSING/IKUT JAM",
+   "IKUT JAM"
+  ],
+  [
+   26.1,
+   27.75,
+   "TOLAK/SAMPAI PADAT!",
+   "PADAT!"
+  ],
+  [
+   29.1,
+   31.1,
+   "PASANG BALIK/PENUTUP & DULANG",
+   "PENUTUP"
+  ],
+  [
+   31.35,
+   33.6,
+   "MESIN BILAS/SENDIRI 7 MINIT",
+   "7 MINIT"
+  ],
+  [
+   35.0,
+   36.2,
+   "LEPAS BILAS/SIAP",
+   "SIAP"
+  ],
+  [
+   36.3,
+   38.5,
+   "TEKAN LAMA/BUTANG SEJUK",
+   "SEJUK"
+  ],
+  [
+   38.55,
+   39.3,
+   "TENGOK!",
+   "TENGOK!"
+  ],
+  [
+   39.3,
+   41.0,
+   "IKON DAH BIRU,/SIAP!",
+   "BIRU,"
+  ],
+  [
+   41.7,
+   43.95,
+   "AIR BERSIH/HATI TENANG!",
+   "BERSIH"
+  ],
+  [
+   44.05,
+   46.1,
+   "SIMPAN/VIDEO NI!",
+   "SIMPAN"
+  ]
+ ],
+ "warp": [
+  [
+   0,
+   0.731
+  ],
+  [
+   1.672,
+   2.682
+  ],
+  [
+   2.113,
+   3.982
+  ],
+  [
+   2.914,
+   4.621
+  ],
+  [
+   3.611,
+   4.656
+  ],
+  [
+   3.913,
+   5.178
+  ],
+  [
+   5.619,
+   7.442
+  ],
+  [
+   6.002,
+   7.686
+  ],
+  [
+   7.279,
+   9.114
+  ],
+  [
+   10.124,
+   10.948
+  ],
+  [
+   11.029,
+   11.854
+  ],
+  [
+   11.471,
+   12.295
+  ],
+  [
+   12.62,
+   13.189
+  ],
+  [
+   14.582,
+   14.965
+  ],
+  [
+   15.093,
+   15.29
+  ],
+  [
+   16.266,
+   16.498
+  ],
+  [
+   17.914,
+   17.972
+  ],
+  [
+   19.621,
+   19.447
+  ],
+  [
+   20.515,
+   20.306
+  ],
+  [
+   20.596,
+   20.48
+  ],
+  [
+   22.164,
+   21.722
+  ],
+  [
+   23.789,
+   23.324
+  ],
+  [
+   25.229,
+   24.52
+  ],
+  [
+   26.97,
+   26.25
+  ],
+  [
+   28.178,
+   27.62
+  ],
+  [
+   28.352,
+   28.061
+  ],
+  [
+   29.489,
+   29.106
+  ],
+  [
+   32.682,
+   31.393
+  ],
+  [
+   35.051,
+   33.495
+  ],
+  [
+   35.109,
+   33.773
+  ],
+  [
+   36.339,
+   35.039
+  ],
+  [
+   37.698,
+   36.304
+  ],
+  [
+   39.822,
+   38.406
+  ],
+  [
+   39.973,
+   39.335
+  ],
+  [
+   40.484,
+   39.787
+  ],
+  [
+   41.773,
+   40.96
+  ],
+  [
+   42.156,
+   41.773
+  ],
+  [
+   44.106,
+   44.095
+  ],
+  [
+   46.068,
+   45.836
+  ]
  ]
 }
