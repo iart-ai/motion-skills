@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, random, useCurrentFrame } from "remotion";
-import { CAPS, FONT, INK, ORANGE, back, eo, ip, v } from "./lib";
+import { CAPS, FONT, INK, ORANGE, back, eo, ip, vn } from "./lib";
 
 /* flat background + slow drifting dots */
 export const BG: React.FC<{ c: string; dot?: string }> = ({ c, dot = "rgba(255,255,255,.35)" }) => {
@@ -41,10 +41,10 @@ const HI = ["#ffe14d", "#ff5ea0", "#5ef2c0"];
 export const CaptionBar: React.FC<{ from: number }> = ({ from }) => {
   const f = useCurrentFrame() + from; // global frame
   const t = f / 30;
-  const idx = CAPS.findIndex(([a, b], i) => t >= v(a) && t < Math.max(v(b) + 0.25, i + 1 < CAPS.length ? v(CAPS[i + 1][0]) : 99));
+  const idx = CAPS.findIndex(([a, b], i) => t >= vn(a) && t < Math.max(vn(b) + 0.25, i + 1 < CAPS.length ? vn(CAPS[i + 1][0]) : 99));
   if (idx < 0) return null;
   const [a, , text, hi] = CAPS[idx];
-  const p = ip(t, [v(a), v(a) + 0.18], [0, 1], back);
+  const p = ip(t, [vn(a), vn(a) + 0.18], [0, 1], back);
   const col = HI[idx % HI.length];
   return (
     <div style={{ position: "absolute", left: 40, right: 40, top: 1330, height: 270, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", transform: `scale(${0.7 + 0.3 * p})`, opacity: Math.min(1, p * 2) }}>

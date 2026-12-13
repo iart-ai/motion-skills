@@ -1,7 +1,11 @@
 """Original procedural SFX + music bed (no third-party assets). Writes public/audio/{sfx,music}.wav. numpy only."""
 import json, wave, os, numpy as np
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-T = json.load(open(f"{R}/src/timeline.json")); OFF = T["off"]; V = lambda t: t + OFF
+T = json.load(open(f"{R}/src/timeline.json")); OFF = T["off"]; Wp = T["warp"]
+def V(t):  # first-take VO time -> absolute seconds on the current take (piecewise linear, same as lib.ts)
+    for i in range(1, len(Wp)):
+        if t <= Wp[i][0]: return Wp[i-1][1] + (t - Wp[i-1][0]) / (Wp[i][0] - Wp[i-1][0]) * (Wp[i][1] - Wp[i-1][1]) + OFF
+    return t - Wp[-1][0] + Wp[-1][1] + OFF
 sr = 44100; N = T["total"] * sr; rng = np.random.default_rng(7)
 tt = lambda d: np.arange(int(d * sr)) / sr
 noise = lambda d: rng.standard_normal(int(d * sr))
@@ -50,7 +54,7 @@ for b in range(int(T["total"] / beat)):
     add(mus, t + beat / 2, lp(saw(c[0] / 2, 0.3), 260) * ex(0.3, 6), 0.4)
     for k in range(4): add(mus, t + k * beat / 4, lp(saw(c[[0, 1, 2, 1][k]] * 2, 0.15), 3500) * ex(0.15, 14), 0.1)
 duck = np.ones(N)
-for a, b, *_ in T["cap"]: duck[int(V(a) * sr): int(V(b) * sr)] = 0.4
+for a, b, *_ in T["cap"]: duck[int((a + OFF) * sr): int((b + OFF) * sr)] = 0.4
 duck = lp(duck, 6)
 mus *= duck
 fade = np.minimum(1, np.minimum(tt(T["total"]) , T["total"] - tt(T["total"])) * 1.0)

@@ -160,7 +160,7 @@ export const S7: React.FC = () => {
   const f = useCurrentFrame(), k = "s7" as const;
   const fy = ip(f, [LV(k, 36.9), LV(k, 37.6)], [160, 0], eo) + (f > LV(k, 37.7) && f < LV(k, 37.85) ? 8 : 0);
   const prog = ip(f, [LV(k, 37.7), LV(k, 39.8)], [0, 1], (t) => t);
-  const blue = ip(f, [LV(k, 39.75), LV(k, 40.1)], [0, 1]);
+  const blue = ip(f, [LV(k, 40.4), LV(k, 40.9)], [0, 1]);
   const C = 2 * Math.PI * 26, n = Math.min(3, Math.ceil(prog * 3));
   const pulse = ((f - LV(k, 37.7)) % 20) / 20;
   return (
