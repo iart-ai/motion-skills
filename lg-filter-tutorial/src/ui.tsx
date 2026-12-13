@@ -49,7 +49,7 @@ export const CaptionBar: React.FC<{ from: number }> = ({ from }) => {
   return (
     <div style={{ position: "absolute", left: 40, right: 40, top: 1330, height: 270, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", transform: `scale(${0.7 + 0.3 * p})`, opacity: Math.min(1, p * 2) }}>
       {text.split("/").map((line, li) => (
-        <div key={li} style={{ fontFamily: FONT, fontWeight: 900, fontSize: Math.max(...text.split("/").map((l) => l.length)) > 13 ? 96 : 128, lineHeight: 1.04, textAlign: "center", letterSpacing: -3, color: "#fff", WebkitTextStroke: `18px ${INK}`, paintOrder: "stroke fill", textShadow: `0 10px 0 ${INK}` }}>
+        <div key={li} style={{ fontFamily: FONT, fontWeight: 900, fontSize: Math.max(...text.split("/").map((l) => l.length)) > 11 ? 96 : 128, lineHeight: 1.04, textAlign: "center", letterSpacing: -3, color: "#fff", WebkitTextStroke: `18px ${INK}`, paintOrder: "stroke fill", textShadow: `0 10px 0 ${INK}` }}>
           {line.split(" ").map((w, wi) => (
             <span key={wi} style={{ color: hi.split(" ").includes(w) ? col : "#fff" }}>{w}{" "}</span>
           ))}
@@ -70,67 +70,82 @@ export const Drop: React.FC<{ x: number; y: number; s?: number; color: string }>
 );
 
 export type FilterSpec = { kind: "pre" | "sp"; dy?: number; dirty?: boolean; op?: number; rot?: number; sc?: number };
-const SLOT = { pre: 151, sp: 255 } as const;
+const SLOT = { pre: 235, sp: 335 } as const; // left x of each 70px-wide filter slot
+const FY = 508; // top of filter body
 const Filter: React.FC<FilterSpec> = ({ kind, dy = 0, dirty, op = 1, rot = 0, sc = 1 }) => {
-  const x = SLOT[kind], y = 300 + dy, lab = kind === "pre" ? "#6a4fd1" : "#d6001c";
+  const x = SLOT[kind], y = FY + dy, lab = kind === "pre" ? "#6a4fd1" : "#d6001c";
   return (
-    <g opacity={op} transform={`translate(${x + 42} ${y + 160}) rotate(${rot}) scale(${sc}) translate(${-42} ${-160})`}>
-      <rect x={0} y={0} width={84} height={320} rx={16} fill={dirty ? "#c99a62" : "#fafafa"} {...sw} strokeWidth={8} />
-      <rect x={-6} y={-14} width={96} height={30} rx={10} fill="#3a3d46" {...sw} strokeWidth={8} />
-      <rect x={8} y={84} width={68} height={170} rx={8} fill={dirty ? "#8a6a45" : lab} {...sw} strokeWidth={6} />
-      <text x={42} y={160} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={28} fill="#fff">{kind === "pre" ? "PRE" : "SP"}</text>
-      <rect x={16} y={14} width={9} height={60} rx={4} fill="#fff" opacity={0.55} />
-      {dirty && [[22, 40], [58, 66], [30, 270], [60, 296], [20, 200]].map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r={6} fill="#6b4a2b" opacity={0.7} />)}
+    <g opacity={op} transform={`translate(${x + 35} ${y + 110}) rotate(${rot}) scale(${sc}) translate(-35 -110)`}>
+      <rect x={0} y={0} width={70} height={220} rx={14} fill={dirty ? "#c99a62" : "#fafafa"} {...sw} strokeWidth={7} />
+      <rect x={-5} y={-12} width={80} height={24} rx={9} fill="#3a3d46" {...sw} strokeWidth={7} />
+      <rect x={7} y={62} width={56} height={118} rx={7} fill={dirty ? "#8a6a45" : lab} {...sw} strokeWidth={5} />
+      <text x={35} y={128} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={24} fill="#fff">{kind === "pre" ? "PRE" : "SP"}</text>
+      <rect x={12} y={12} width={8} height={40} rx={4} fill="#fff" opacity={0.55} />
+      {dirty && [[20, 30], [50, 48], [24, 196], [48, 208], [16, 150]].map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r={5} fill="#6b4a2b" opacity={0.7} />)}
     </g>
   );
 };
 
+/* LG PuriCare WD516AN, front view (white): black top cap + touch panel, dispenser arm with the drop button,
+   translucent band, lower front cover hiding the PRE / SP filters, flat drip tray. Coordinates: viewBox 0 0 640 820. */
 export const Purifier: React.FC<{
-  icon?: string; glow?: number; open?: number; filters?: FilterSpec[]; chipHi?: { pre?: number; sp?: number; show?: number };
+  icon?: string; glow?: number; open?: number; tray?: number; tap?: number; cold?: number; filters?: FilterSpec[]; chipHi?: { pre?: number; sp?: number };
   children?: React.ReactNode;
-}> = ({ icon = "#fff", glow = 0, open = 0, filters = [], chipHi = {}, children }) => (
-  <svg viewBox="0 0 640 820" width="100%" height="100%" style={{ overflow: "visible" }}>
-    <rect x={60} y={742} width={420} height={40} rx={14} fill="#c9ced6" {...sw} />
-    {[0, 1, 2, 3, 4, 5, 6].map((i) => <rect key={i} x={86 + i * 52} y={752} width={30} height={8} rx={4} fill="#9aa1ad" />)}
-    <rect x={80} y={150} width={340} height={600} rx={28} fill="#f4f5f7" {...sw} />
-    <rect x={64} y={88} width={372} height={86} rx={32} fill="#4a4e57" {...sw} />
-    <rect x={110} y={120} width={280} height={14} rx={7} fill="#2c2f36" />
-    {/* cavity + chips + filters */}
-    <rect x={110} y={230} width={270} height={470} rx={20} fill="#2b2e36" {...sw} />
+}> = ({ icon = "#fff", glow = 0, open = 0, tray = 0, tap = 0, cold = 0, filters = [], chipHi = {}, children }) => (
+  <g>
+    <g transform={`translate(0 ${tray * 46})`}>
+      <rect x={140} y={735} width={360} height={56} rx={20} fill="#f4f5f7" {...sw} />
+      {[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={184 + i * 46} y={752} width={30} height={7} rx={3.5} fill="#9aa1ad" />)}
+      <circle cx={320} cy={773} r={9} fill="#9aa1ad" stroke={INK} strokeWidth={4} />
+    </g>
+    <rect x={200} y={150} width={240} height={590} rx={44} fill="#f4f5f7" {...sw} />
+    <rect x={198} y={215} width={244} height={70} rx={16} fill="#dfe6ee" {...sw} />
+    <rect x={214} y={228} width={212} height={8} rx={4} fill="#fff" opacity={0.7} />
+    {/* cavity, chips, filters */}
+    <rect x={215} y={462} width={210} height={271} rx={18} fill="#2b2e36" {...sw} />
     {open > 0.5 && (
       <g opacity={ip(open, [0.5, 1], [0, 1])}>
         {(["pre", "sp"] as const).map((k) => {
           const hi = chipHi[k] ?? 0;
           return (
-            <g key={k} transform={`translate(${SLOT[k] + 42} 262) scale(${1 + hi * 0.18}) translate(${-42} ${-17})`}>
-              <rect width={84} height={34} rx={10} fill={k === "pre" ? "#2a5bd7" : "#d6001c"} {...sw} strokeWidth={6} />
-              <text x={42} y={25} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={24} fill="#fff">{k === "pre" ? "PRE" : "SP"}</text>
+            <g key={k} transform={`translate(${SLOT[k] + 35} 487) scale(${1 + hi * 0.2}) translate(-35 -12)`}>
+              <rect width={70} height={24} rx={8} fill={k === "pre" ? "#2a5bd7" : "#d6001c"} {...sw} strokeWidth={5} />
+              <text x={35} y={18} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={17} fill="#fff">{k === "pre" ? "PRE" : "SP"}</text>
             </g>
           );
         })}
       </g>
     )}
     {filters.map((s, i) => <Filter key={i} {...s} />)}
-    {/* front cover hinges open from the left edge */}
-    <g transform={`translate(110 0) scale(${Math.max(0.06, 1 - open * 0.94)} 1) translate(-110 0)`} opacity={ip(open, [0.85, 1], [1, 0])}>
-      <rect x={110} y={230} width={270} height={470} rx={20} fill="#e9ebef" {...sw} />
-      <rect x={338} y={430} width={14} height={90} rx={7} fill="#b3b8c2" stroke={INK} strokeWidth={5} />
+    {/* lower front cover, hinged at its left edge */}
+    <g transform={`translate(205 0) scale(${Math.max(0.06, 1 - open * 0.94)} 1) translate(-205 0)`} opacity={ip(open, [0.85, 1], [1, 0])}>
+      <rect x={205} y={462} width={230} height={273} rx={20} fill="#eef0f3" {...sw} />
+      <rect x={412} y={570} width={12} height={70} rx={6} fill="#b3b8c2" stroke={INK} strokeWidth={4} />
     </g>
-    {/* dispenser head */}
-    <rect x={390} y={190} width={170} height={200} rx={24} fill="#f4f5f7" {...sw} />
-    <circle cx={475} cy={258} r={46} fill="#15151b" {...sw} />
-    {glow > 0 && <circle cx={475} cy={258} r={46 + glow * 14} fill="none" stroke={icon} strokeWidth={6} opacity={1 - glow} />}
-    <Drop x={470} y={262} s={1.1} color={icon} />
-    <circle cx={475} cy={340} r={22} fill="#a50034" stroke={INK} strokeWidth={6} />
-    <text x={475} y={348} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={20} fill="#fff">LG</text>
-    <rect x={462} y={390} width={26} height={34} rx={8} fill="#3a3d46" {...sw} strokeWidth={6} />
+    {/* black cap + touch panel */}
+    <rect x={178} y={96} width={284} height={128} rx={40} fill="#15151b" {...sw} />
+    <rect x={285} y={120} width={70} height={12} rx={4} fill="#ff6b6b" opacity={0.85} />
+    {[240, 400].map((x) => <circle key={x} cx={x} cy={156} r={11} fill="none" stroke="#8b8f99" strokeWidth={3} />)}
+    <circle cx={400} cy={188} r={15} fill="none" stroke="#8b8f99" strokeWidth={3} />
+    <circle cx={240} cy={188} r={15} fill="#3ea6ff" stroke="#fff" strokeWidth={3} />
+    <g transform="translate(240 188)" stroke="#fff" strokeWidth={3.5} strokeLinecap="round">{[0, 60, 120].map((a) => <line key={a} x1={0} y1={-9} x2={0} y2={9} transform={`rotate(${a})`} />)}</g>
+    {cold > 0 && <circle cx={240} cy={188} r={15 + cold * 16} fill="none" stroke="#3ea6ff" strokeWidth={5} opacity={1 - cold} />}
+    {/* dispenser arm with the drop button */}
+    <rect x={285} y={175} width={70} height={255} rx={16} fill="#f4f5f7" {...sw} />
+    <rect x={285} y={170} width={70} height={72} rx={22} fill="#15151b" {...sw} />
+    <circle cx={320} cy={205} r={24} fill="#0f0f14" stroke="#3a3d46" strokeWidth={4} />
+    {glow > 0 && <circle cx={320} cy={205} r={24 + glow * 16} fill="none" stroke={icon} strokeWidth={5} opacity={1 - glow} />}
+    <Drop x={318} y={208} s={0.72} color={icon} />
+    <g transform={`rotate(${tap} 320 430)`}><rect x={311} y={430} width={18} height={28} rx={5} fill="#c9ced6" {...sw} strokeWidth={5} /></g>
     {children}
-  </svg>
+  </g>
 );
 
-/* wrapper that places the 640x820 SVG on the 1080x1920 canvas */
-export const Machine: React.FC<{ cx?: number; top?: number; s?: number; children: React.ReactNode }> = ({ cx = 540, top = 330, s = 1.2, children }) => (
-  <div style={{ position: "absolute", left: cx - 310 * s, top, width: 640 * s, height: 820 * s }}>{children}</div>
+/* places an SVG window (vb = x,y,w,h in the 640x820 drawing) on the 1080x1920 canvas */
+export const Machine: React.FC<{ cx?: number; top?: number; s?: number; vb?: [number, number, number, number]; clip?: boolean; children: React.ReactNode }> = ({ cx = 540, top = 330, s = 1.2, vb = [0, 0, 640, 820], clip, children }) => (
+  <div style={{ position: "absolute", left: cx - (vb[2] * s) / 2, top, width: vb[2] * s, height: vb[3] * s }}>
+    <svg viewBox={vb.join(" ")} width="100%" height="100%" style={{ overflow: clip ? "hidden" : "visible" }}>{children}</svg>
+  </div>
 );
 
 export const Sparkle: React.FC<{ x: number; y: number; s: number; c?: string }> = ({ x, y, s, c = "#fff" }) => (

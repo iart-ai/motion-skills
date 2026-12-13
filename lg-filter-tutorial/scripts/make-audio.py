@@ -26,19 +26,21 @@ sfx = np.zeros(N)
 for s in T["scenes"].values():
     if s[0] > 0: add(sfx, s[0] - 0.12, whoosh(0.45), 0.35)
 add(sfx, 0.15, bell(1318, 0.6), 0.3); add(sfx, 0.15, bell(1760, 0.5), 0.3); add(sfx, 0.5, bell(1760, 0.5), 0.3)       # alert beeps (hook)
-add(sfx, V(8.4), click(), 0.9); add(sfx, V(8.45), thump(180, 0.12), 0.5)                                         # plug out
-add(sfx, V(13.4), thump(95, 0.3), 0.9); add(sfx, V(13.45), whoosh(0.7, True, 400, 3000), 0.3)                    # cover opens
-for t in (V(16.4), V(17.3)): [add(sfx, t + j * 0.12, click(), 0.5) for j in range(4)]                            # twist
-for t in (V(17.0), V(17.9)): add(sfx, t, whoosh(0.8, False, 300, 3500), 0.45)                                   # old filter out
-for t in (V(20.9), V(21.6)): add(sfx, t, whoosh(0.7, True, 300, 3000), 0.4); add(sfx, t + 0.75, thump(100, 0.25), 0.9)  # new in
-for t in (V(24.2), V(25.4)): add(sfx, t, pop(700), 0.5)
-add(sfx, V(26.8), bell(1046, 0.8), 0.3); add(sfx, V(28.9), thump(90, 0.3), 0.9)                                  # cover closes
-add(sfx, V(32.35), click(), 0.9); add(sfx, V(32.4), thump(160, 0.12), 0.5)                                        # plug in
-add(sfx, V(33.8), click(), 1.0)                                                                                  # reset press
-add(sfx, V(33.8), 0.12 * sweep(1.2, 500, 1500) * np.minimum(tt(1.2) * 5, 1) * np.minimum((1.2 - tt(1.2)) * 8, 1), 0.7)
-for i, f in enumerate((523, 659, 784, 1046)): add(sfx, V(35.3) + i * 0.09, bell(f, 1.2), 0.4)                    # success chime
-add(sfx, V(37.0), lp(noise(2.6), 3500) * 0.25 * np.minimum(tt(2.6) * 6, 1) * np.minimum((2.6 - tt(2.6)) * 4, 1), 0.5)  # water
-add(sfx, V(40.3), pop(900), 0.5)
+add(sfx, V(7.4), whoosh(0.7, True, 300, 2500), 0.4); add(sfx, V(8.4), thump(120, 0.2), 0.7)                      # tray out
+for t in (V(10.1), V(10.35), V(10.6)): add(sfx, t, click(), 0.6)                                                  # tap turns
+add(sfx, V(12.8), thump(95, 0.3), 0.9); add(sfx, V(12.85), whoosh(0.7, True, 400, 3000), 0.3)                    # cover out
+for t in (V(17.9), V(18.4)): [add(sfx, t + j * 0.12, click(), 0.5) for j in range(5)]                            # twist ccw
+for t in (V(19.4), V(19.8)): add(sfx, t, whoosh(0.8, False, 300, 3500), 0.45)                                   # old filter out
+for t in (V(22.2), V(22.9)): add(sfx, t, whoosh(0.7, True, 300, 3000), 0.4); add(sfx, t + 0.75, thump(100, 0.25), 0.9)  # new in
+[add(sfx, V(25.2) + j * 0.15, click(), 0.5) for j in range(6)]                                                   # twist cw
+add(sfx, V(27.0), thump(90, 0.25), 0.9); add(sfx, V(27.8), bell(1046, 0.8), 0.3)                                 # push + ok
+add(sfx, V(30.2), thump(90, 0.3), 0.9); add(sfx, V(31.9), thump(120, 0.2), 0.7)                                  # cover + tray back
+[add(sfx, V(32.8) + j * 0.5, tick, 0.0) if False else add(sfx, V(32.8) + j * 0.5, click(), 0.25) for j in range(5)]  # rinse clock ticks
+add(sfx, V(37.7), click(), 1.0)                                                                                  # cold press
+for j, t in enumerate((V(38.2), V(38.9), V(39.6))): add(sfx, t, pop(600 + 150 * j), 0.5)                         # 1 2 3
+for i, f in enumerate((523, 659, 784, 1046)): add(sfx, V(39.9) + i * 0.09, bell(f, 1.2), 0.4)                    # success chime
+add(sfx, V(41.6), lp(noise(2.9), 3500) * 0.25 * np.minimum(tt(2.9) * 6, 1) * np.minimum((2.9 - tt(2.9)) * 4, 1), 0.5)  # water
+add(sfx, V(44.1), pop(900), 0.5)
 # music: 108 bpm, soft, ducked under the voice
 bpm = 108; beat = 60 / bpm; mus = np.zeros(N); ch = [(110, 130.8, 164.8), (87.3, 130.8, 174.6), (98, 123.5, 146.8), (82.4, 123.5, 164.8)]
 for b in range(int(T["total"] / beat)):

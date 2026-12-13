@@ -1,4 +1,4 @@
-# LG WD518AN / WD516AN – tukar penapis (Remotion, 1080×1920, 30fps, 46s)
+# LG WD516AN / WD518AN – tukar penapis (Remotion, 1080×1920, 30fps, 49s)
 
 ```bash
 npm install
@@ -8,4 +8,4 @@ npm run render   # -> out/lg-filter-tutorial.mp4
 ```
 - `src/timeline.json`: sempadan babak + kapsyen (masa relatif VO; VO mula 0.4s).
 - `public/audio/vo.mp3`: ElevenLabs "Ashraf", satu take.
-- Ilustrasi vektor lukisan semula (bukan gambar produk asal). Tertib langkah belum disahkan dengan manual/video rujukan LG.
+- Mesin dilukis semula sebagai vektor ikut rupa sebenar LG PuriCare WD516AN (depan, putih). Langkah ikut panduan rasmi LG Malaysia (help library "How to replace the filter" + "water droplet lamp turned orange"): tarik dulang, pusing paip, tarik penutup, putar penapis lama lawan jam, pasang baharu ikut jam, penutup + dulang, bilas ~7 minit, tekan lama butang sejuk 3 saat -> ikon biru.
