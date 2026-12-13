@@ -12,7 +12,7 @@ const Scene: React.FC<{ k: SceneKey; bg: string; dot?: string; children: React.R
   </AbsoluteFill>
 );
 
-const mix = (p: number) => `rgb(255,${Math.round(122 + 133 * p)},${Math.round(26 + 229 * p)})`; // orange -> white
+const mix = (p: number) => `rgb(${Math.round(255 - 193 * p)},${Math.round(122 + 44 * p)},${Math.round(26 + 229 * p)})`; // orange -> LG blue
 const Check: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     <circle r={30} fill="#27c46b" stroke={INK} strokeWidth={6} />
@@ -25,6 +25,16 @@ const Arrow: React.FC<{ x: number; y: number; rot?: number; s?: number; c?: stri
   </g>
 );
 const OLD: FilterSpec[] = [{ kind: "pre", dirty: true }, { kind: "sp", dirty: true }];
+const LOW: [number, number, number, number] = [130, 400, 380, 440]; // lower half: filter bay + tray
+const LOWP = { vb: LOW, s: 2.3, top: 310, clip: true } as const;
+const WHOLE = { vb: [60, 60, 520, 740] as [number, number, number, number], s: 1.35, top: 300, clip: true } as const;
+const Spin: React.FC<{ t: number; x: number; y: number; ccw?: boolean; c: string }> = ({ t, x, y, ccw, c }) =>
+  t > 0 && t < 1 ? (
+    <g transform={`translate(${x} ${y}) scale(${ccw ? -1 : 1} 1) rotate(${t * 360})`}>
+      <path d="M-26,0 A26,26 0 1 1 0,26" fill="none" stroke={c} strokeWidth={8} strokeLinecap="round" />
+      <path d="M-40,5 L-26,-11 L-12,5Z" fill={c} stroke={INK} strokeWidth={3} />
+    </g>
+  ) : null;
 
 /* S1 hook: orange icon + callout bubble */
 export const S1: React.FC = () => {
@@ -34,10 +44,10 @@ export const S1: React.FC = () => {
   return (
     <Scene k="s1" bg="#14213d" dot="rgba(255,255,255,.12)">
       <Chip text="⚠ PENAPIS PERLU DITUKAR" bg={ORANGE} color={INK} />
-      <Machine cx={680} s={1.2}><Purifier icon={ORANGE} glow={g} /></Machine>
+      <Machine cx={700}><Purifier icon={ORANGE} glow={g} /></Machine>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <line x1={470} y1={760} x2={868} y2={648} stroke="#d6001c" strokeWidth={14} strokeLinecap="round" opacity={pop} />
-        <g transform={`translate(300 860) scale(${pop})`}>
+        <line x1={470} y1={780} x2={692} y2={590} stroke="#d6001c" strokeWidth={14} strokeLinecap="round" opacity={pop} />
+        <g transform={`translate(290 900) scale(${pop})`}>
           <circle r={236} fill="#d6001c" />
           <circle r={208} fill="#0e0e14" />
           <circle r={104} fill="none" stroke={ORANGE} strokeWidth={6} opacity={flash * 0.8} />
@@ -48,151 +58,142 @@ export const S1: React.FC = () => {
   );
 };
 
-/* S2 langkah 1: cabut plag */
+/* S2 langkah 1: tarik dulang, pusing paip */
 export const S2: React.FC = () => {
-  const f = useCurrentFrame();
-  const px = ip(f, [LV("s2", 8.2), LV("s2", 9.0)], [640, 130], eio);
-  const pulled = ip(f, [LV("s2", 8.9), LV("s2", 9.1)], [0, 1]);
-  const ok = ip(f, [LV("s2", 10.9), LV("s2", 11.3)], [0, 1], back);
-  const shake = f > LV("s2", 8.0) && f < LV("s2", 8.3) ? Math.sin(f * 3) * 4 : 0;
+  const f = useCurrentFrame(), k = "s2" as const;
+  const tray = ip(f, [LV(k, 7.3), LV(k, 8.5)], [0, 1], eo);
+  const tap = ip(f, [LV(k, 10.1), LV(k, 10.9)], [0, 80], eio);
+  const bob = Math.sin(f / 4) * 12;
   return (
     <Scene k="s2" bg="#ffe066" dot="rgba(255,255,255,.4)">
       <Badge n={1} />
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        {/* socket */}
-        <rect x={720} y={690} width={270} height={270} rx={48} fill="#fff" stroke={INK} strokeWidth={10} />
-        <rect x={792} y={766} width={26} height={72} rx={9} fill={INK} /><rect x={892} y={766} width={26} height={72} rx={9} fill={INK} />
-        {/* cable + plug */}
-        <path d={`M${px + shake - 10},820 C${px - 200},820 ${px - 240},1110 -60,1030`} fill="none" stroke={INK} strokeWidth={30} strokeLinecap="round" />
-        <path d={`M${px + shake - 10},820 C${px - 200},820 ${px - 240},1110 -60,1030`} fill="none" stroke="#3b3f4a" strokeWidth={16} strokeLinecap="round" />
-        <rect x={px + shake} y={776} width={110} height={88} rx={22} fill="#3b3f4a" stroke={INK} strokeWidth={10} />
-        <rect x={px + shake + 110} y={791} width={50} height={18} rx={6} fill="#c9ced6" stroke={INK} strokeWidth={6} />
-        <rect x={px + shake + 110} y={831} width={50} height={18} rx={6} fill="#c9ced6" stroke={INK} strokeWidth={6} />
-        {pulled > 0 && pulled < 1 && <><Sparkle x={810} y={730} s={1.6 * (1 - pulled) + 0.4} c="#ffe14d" /><Sparkle x={900} y={940} s={1.2 * (1 - pulled) + 0.3} c="#fff" /></>}
-        {/* power-off status */}
-        <g transform="translate(240 560)"><circle r={70} fill="#fff" stroke={INK} strokeWidth={10} /><path d="M0,-34 L0,-6 M-26,-22 A36,36 0 1 0 26,-22" fill="none" stroke={INK} strokeWidth={10} strokeLinecap="round" /></g>
-        <g transform={`translate(540 1130) scale(${ok})`}><circle r={95} fill="#27c46b" stroke={INK} strokeWidth={10} /><path d="M-42,4 L-12,36 L46,-30" fill="none" stroke="#fff" strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" /></g>
-      </svg>
-    </Scene>
-  );
-};
-
-/* S3 langkah 2: buka penutup */
-export const S3: React.FC = () => {
-  const f = useCurrentFrame();
-  const open = ip(f, [LV("s3", 13.4), LV("s3", 14.3)], [0, 1], eo);
-  const bob = Math.sin(f / 4) * 14;
-  return (
-    <Scene k="s3" bg="#b8f2e6" dot="rgba(255,255,255,.5)">
-      <Badge n={2} />
-      <Machine><Purifier open={open} icon={ORANGE} filters={open > 0.4 ? OLD : []}>
-        {open < 0.5 && <Arrow x={-10 + bob} y={470} s={1.4} />}
+      <Machine {...WHOLE}><Purifier icon={ORANGE} tray={tray} tap={tap}>
+        {f < LV(k, 9) && <Arrow x={70 + bob} y={765} s={1.1} />}
+        {f >= LV(k, 9.9) && f < LV(k, 11.2) && <g transform="translate(320 478)"><path d="M-50,0 A50,50 0 0 0 50,0" fill="none" stroke="#ff5ea0" strokeWidth={10} strokeLinecap="round" /><path d="M60,-12 L44,16 L76,16Z" fill="#ff5ea0" stroke={INK} strokeWidth={4} /></g>}
       </Purifier></Machine>
     </Scene>
   );
 };
 
-/* S4 langkah 3: pusing & tarik penapis lama */
+/* S3 langkah 2: tarik keluar penutup penapis */
+export const S3: React.FC = () => {
+  const f = useCurrentFrame(), k = "s3" as const;
+  const open = ip(f, [LV(k, 12.7), LV(k, 13.8)], [0, 1], eo);
+  const bob = Math.sin(f / 4) * 12;
+  return (
+    <Scene k="s3" bg="#b8f2e6" dot="rgba(255,255,255,.5)">
+      <Badge n={2} />
+      <Machine {...LOWP}><Purifier open={open} icon={ORANGE} tray={1} filters={open > 0.4 ? OLD : []}>
+        {open < 0.5 && <Arrow x={140 + bob} y={640} s={1} />}
+      </Purifier></Machine>
+    </Scene>
+  );
+};
+
+/* S4 langkah 3: pegang, pusing lawan jam, tarik */
 const slide = (f: number, a: number, b: number) => ip(f, [a, b], [0, 1], eio);
 export const S4: React.FC = () => {
   const f = useCurrentFrame(), k = "s4" as const;
   const spec = (kind: "pre" | "sp", tw: number, out: number): FilterSpec => {
-    const o = slide(f, LV(k, out), LV(k, out + 0.9)), t = ip(f, [LV(k, tw), LV(k, tw + 0.6)], [0, 1]);
-    return { kind, dirty: true, dy: o * 190, sc: 1 + o * 0.35, op: 1 - ip(f, [LV(k, out + 0.2), LV(k, out + 0.8)], [0, 1]), rot: Math.sin(t * Math.PI * 2) * 10 * (1 - o) };
+    const o = slide(f, LV(k, out), LV(k, out + 0.8)), t = ip(f, [LV(k, tw), LV(k, tw + 0.7)], [0, 1]);
+    return { kind, dirty: true, dy: o * 50, sc: 1 + o * 0.5, op: 1 - ip(f, [LV(k, out + 0.2), LV(k, out + 0.8)], [0, 1]), rot: -Math.sin(t * Math.PI) * 14 * (1 - o) };
   };
-  const spin = (tw: number, cx: number) => {
-    const t = ip(f, [LV(k, tw), LV(k, tw + 0.7)], [0, 1]);
-    return t > 0 && t < 1 ? <g transform={`translate(${cx} 250) rotate(${t * 360})`}><path d="M-34,0 A34,34 0 1 1 0,34" fill="none" stroke="#ffe14d" strokeWidth={10} strokeLinecap="round" /><path d="M-52,6 L-34,-14 L-16,6Z" fill="#ffe14d" stroke={INK} strokeWidth={4} /></g> : null;
-  };
+  const t = (a: number) => ip(f, [LV(k, a), LV(k, a + 0.8)], [0, 1]);
   return (
     <Scene k="s4" bg="#ffcdb2" dot="rgba(255,255,255,.45)">
       <Badge n={3} />
-      <Machine><Purifier open={1} icon={ORANGE} filters={[spec("pre", 16.4, 17.0), spec("sp", 17.3, 17.9)]}>{spin(16.4, 193)}{spin(17.3, 297)}</Purifier></Machine>
+      <Machine {...LOWP}><Purifier open={1} icon={ORANGE} tray={1} filters={[spec("pre", 17.9, 19.4), spec("sp", 18.4, 19.8)]}>
+        <Spin t={t(17.9)} x={270} y={470} ccw c="#ffe14d" /><Spin t={t(18.4)} x={370} y={470} ccw c="#ffe14d" />
+      </Purifier></Machine>
     </Scene>
   );
 };
 
-/* S5 langkah 4: pasang baharu, padan label PRE / SP */
+/* S5 langkah 4: pasang baharu, pusing ikut jam, tolak padat */
 export const S5: React.FC = () => {
   const f = useCurrentFrame(), k = "s5" as const;
   const inn = (kind: "pre" | "sp", a: number): FilterSpec => {
-    const p = slide(f, LV(k, a), LV(k, a + 0.8));
-    return { kind, dy: (1 - p) * 620, op: ip(f, [LV(k, a), LV(k, a + 0.25)], [0, 1]), sc: 1 + (1 - p) * 0.25 };
+    const p = slide(f, LV(k, a), LV(k, a + 0.8)), push = slide(f, LV(k, 26.8), LV(k, 27.5)), tw = ip(f, [LV(k, 25.2), LV(k, 26.2)], [0, 1]);
+    return { kind, dy: (1 - p) * 50 + (1 - push) * 10 * p, op: ip(f, [LV(k, a), LV(k, a + 0.25)], [0, 1]), sc: 1 + (1 - p) * 0.5, rot: Math.sin(tw * Math.PI) * 12 };
   };
   const hi = (a: number, b: number) => (f > LV(k, a) && f < LV(k, b) ? 0.5 + 0.5 * Math.sin(f / 2.5) : 0);
   const ck = (a: number) => ip(f, [LV(k, a), LV(k, a + 0.3)], [0, 1], back);
+  const t = ip(f, [LV(k, 25.2), LV(k, 26.2)], [0, 1]);
   return (
     <Scene k="s5" bg="#bde0fe" dot="rgba(255,255,255,.55)">
       <Badge n={4} />
-      <Machine><Purifier open={1} icon={ORANGE} filters={[inn("pre", 20.9), inn("sp", 21.6)]} chipHi={{ pre: hi(23.5, 24.8), sp: hi(24.9, 25.7) }}>
-        <Check x={223} y={232} s={ck(24.5)} /><Check x={327} y={232} s={ck(25.7)} />
+      <Machine {...LOWP}><Purifier open={1} icon={ORANGE} tray={1} filters={[inn("pre", 22.2), inn("sp", 22.9)]} chipHi={{ pre: hi(23.7, 24.8), sp: hi(23.9, 24.9) }}>
+        <Spin t={t} x={270} y={470} c="#27c46b" /><Spin t={t} x={370} y={470} c="#27c46b" />
+        <Check x={310} y={480} s={ck(27.8) * 0.6} /><Check x={410} y={480} s={ck(27.95) * 0.6} />
       </Purifier></Machine>
     </Scene>
   );
 };
 
-/* S6 langkah 5: tutup penutup */
+/* S6 langkah 5: tutup penutup + dulang, mesin bilas 7 minit */
 export const S6: React.FC = () => {
   const f = useCurrentFrame(), k = "s6" as const;
-  const open = 1 - ip(f, [LV(k, 28.7), LV(k, 29.6)], [0, 1], eo);
-  const sp = ip(f, [LV(k, 29.5), LV(k, 29.8)], [0, 1], back);
+  const open = 1 - ip(f, [LV(k, 29.5), LV(k, 30.4)], [0, 1], eo);
+  const tray = 1 - ip(f, [LV(k, 31.4), LV(k, 32.1)], [0, 1], eo);
+  const sp = ip(f, [LV(k, 30.3), LV(k, 30.6)], [0, 1], back);
+  const clk = ip(f, [LV(k, 32.7), LV(k, 33.1)], [0, 1], back), hand = ip(f, [LV(k, 32.8), LV(k, 35.0)], [0, 1080], (t) => t);
   return (
     <Scene k="s6" bg="#e0c3fc" dot="rgba(255,255,255,.5)">
       <Badge n={5} />
-      <Machine><Purifier open={open} icon={ORANGE} filters={[{ kind: "pre" }, { kind: "sp" }]}>
-        <Sparkle x={380} y={300} s={1.4 * sp} c="#ffe14d" /><Sparkle x={130} y={640} s={1 * sp} c="#fff" />
+      <Machine {...LOWP}><Purifier open={open} icon={ORANGE} tray={tray} filters={[{ kind: "pre" }, { kind: "sp" }]}>
+        {open === 0 && clk === 0 && <><Sparkle x={440} y={500} s={1.4 * sp} c="#ffe14d" /><Sparkle x={200} y={700} s={sp} c="#fff" /></>}
+        {clk > 0 && (
+          <g transform={`translate(320 600) scale(${clk * 1.7})`}>
+            <circle r={44} fill="#fff" stroke={INK} strokeWidth={6} />
+            {[0, 90, 180, 270].map((a) => <line key={a} x1={0} y1={-36} x2={0} y2={-30} stroke={INK} strokeWidth={4} transform={`rotate(${a})`} />)}
+            <line x1={0} y1={0} x2={0} y2={-30} stroke={INK} strokeWidth={5} strokeLinecap="round" transform={`rotate(${hand})`} />
+            <line x1={0} y1={0} x2={0} y2={-18} stroke="#d6001c" strokeWidth={6} strokeLinecap="round" transform={`rotate(${hand / 12})`} />
+          </g>
+        )}
       </Purifier></Machine>
     </Scene>
   );
 };
 
-/* S7 langkah akhir: pasang plag + reset */
+/* S7 langkah akhir: tekan lama butang sejuk 3 saat */
 export const S7: React.FC = () => {
   const f = useCurrentFrame(), k = "s7" as const;
-  const plug = ip(f, [LV(k, 31.6), LV(k, 32.4)], [0, 1], eio);
-  const fy = ip(f, [LV(k, 33.0), LV(k, 33.7)], [160, 0], eo) + (f > LV(k, 33.8) && f < LV(k, 33.95) ? 10 : 0);
-  const prog = ip(f, [LV(k, 33.8), LV(k, 35.0)], [0, 1], (t) => t);
-  const white = ip(f, [LV(k, 34.9), LV(k, 35.3)], [0, 1]);
-  const C = 2 * Math.PI * 62;
+  const fy = ip(f, [LV(k, 36.9), LV(k, 37.6)], [160, 0], eo) + (f > LV(k, 37.7) && f < LV(k, 37.85) ? 8 : 0);
+  const prog = ip(f, [LV(k, 37.7), LV(k, 39.8)], [0, 1], (t) => t);
+  const blue = ip(f, [LV(k, 39.75), LV(k, 40.1)], [0, 1]);
+  const C = 2 * Math.PI * 26, n = Math.min(3, Math.ceil(prog * 3));
+  const pulse = ((f - LV(k, 37.7)) % 20) / 20;
   return (
     <Scene k="s7" bg="#fff3b0" dot="rgba(255,255,255,.6)">
       <Badge n={6} label="LANGKAH AKHIR" />
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <rect x={800} y={340} width={190} height={190} rx={36} fill="#fff" stroke={INK} strokeWidth={9} />
-        <rect x={850} y={392} width={18} height={50} rx={6} fill={INK} /><rect x={918} y={392} width={18} height={50} rx={6} fill={INK} />
-        <g transform={`translate(${-(1 - plug) * 150} 0)`}>
-          <path d="M640,420 C520,420 560,560 330,530" fill="none" stroke={INK} strokeWidth={24} strokeLinecap="round" />
-          <rect x={650} y={386} width={84} height={68} rx={18} fill="#3b3f4a" stroke={INK} strokeWidth={8} />
-          <rect x={734} y={398} width={36} height={14} rx={5} fill="#c9ced6" stroke={INK} strokeWidth={5} /><rect x={734} y={428} width={36} height={14} rx={5} fill="#c9ced6" stroke={INK} strokeWidth={5} />
-        </g>
-      </svg>
-      <Machine top={450} s={1.12}>
-        <Purifier icon={mix(white)}>
-          <circle cx={475} cy={258} r={62} fill="none" stroke="#27c46b" strokeWidth={9} strokeLinecap="round" strokeDasharray={`${C * prog} ${C}`} transform="rotate(-90 475 258)" />
-          {f > LV(k, 33.0) && <Finger x={475} y={300 + fy} />}
-          {white > 0.7 && <><Sparkle x={560} y={200} s={1.2} c="#fff" /><Sparkle x={400} y={190} s={0.9} c="#ffe14d" /></>}
+      <Machine vb={[60, 70, 520, 430]} s={1.9} top={380} clip>
+        <Purifier icon={mix(blue)} cold={prog > 0 && prog < 1 ? pulse : 0}>
+          <circle cx={240} cy={188} r={26} fill="none" stroke="#27c46b" strokeWidth={7} strokeLinecap="round" strokeDasharray={`${C * prog} ${C}`} transform="rotate(-90 240 188)" />
+          {f > LV(k, 36.9) && <g transform={`translate(240 ${190 + fy}) rotate(30)`}><Finger x={0} y={0} s={0.7} /></g>}
+          {prog > 0 && n > 0 && <text x={470} y={150} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={96} fill="#fff" stroke={INK} strokeWidth={14} paintOrder="stroke">{n}</text>}
+          {blue > 0.7 && <><Sparkle x={400} y={130} s={1.1} c="#fff" /><Sparkle x={250} y={110} s={0.8} c="#ffe14d" /></>}
         </Purifier>
       </Machine>
     </Scene>
   );
 };
 
-/* S8 siap: ikon putih, air bersih */
+/* S8 siap: ikon biru, air bersih */
 export const S8: React.FC = () => {
   const f = useCurrentFrame(), k = "s8" as const;
-  const pour = ip(f, [LV(k, 37.0), LV(k, 37.4)], [0, 1]), lvl = ip(f, [LV(k, 37.2), LV(k, 39.6)], [0, 1], (t) => t);
-  const ok = ip(f, [LV(k, 35.5), LV(k, 35.9)], [0, 1], back);
+  const pour = ip(f, [LV(k, 41.6), LV(k, 42.0)], [0, 1]), lvl = ip(f, [LV(k, 41.8), LV(k, 44.5)], [0, 1], (t) => t);
+  const ok = ip(f, [LV(k, 40.5), LV(k, 40.9)], [0, 1], back);
   const tw = Math.sin(f / 5);
   return (
     <Scene k="s8" bg="#a50034" dot="rgba(255,255,255,.18)">
-      <Chip text="LG WD518AN · WD516AN" bg="#fff" color={INK} />
-      <Machine>
-        <Purifier icon="#fff">
-          <rect x={471} y={424} width={8} height={pour * (690 - 424 - lvl * 40)} rx={4} fill="#7fd6ff" />
-          <path d="M425,640 L525,640 L512,745 L438,745Z" fill="rgba(255,255,255,.35)" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
-          <path d={`M${439 + 3},${745 - lvl * 80} L${511 - 3},${745 - lvl * 80} L${512 - 1},743 L${439 + 1},743Z`} fill="#7fd6ff" />
-          <Check x={475} y={160} s={ok * 1.6} />
-          <Sparkle x={560 + tw * 6} y={220} s={0.9} c="#fff" /><Sparkle x={380} y={300 - tw * 6} s={0.7} c="#ffe14d" />
+      <Chip text="LG WD516AN · WD518AN" bg="#fff" color={INK} />
+      <Machine {...WHOLE}>
+        <Purifier icon="#3ea6ff">
+          <rect x={316} y={458} width={8} height={pour * (690 - 458 - lvl * 40)} rx={4} fill="#7fd6ff" />
+          <path d="M280,640 L360,640 L350,735 L290,735Z" fill="rgba(255,255,255,.35)" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+          <path d={`M${293},${735 - lvl * 80} L${347},${735 - lvl * 80} L${350},733 L${291},733Z`} fill="#7fd6ff" />
+          <Check x={410} y={140} s={ok * 1.5} />
+          <Sparkle x={400 + tw * 6} y={230} s={0.9} c="#fff" /><Sparkle x={240} y={260 - tw * 6} s={0.7} c="#ffe14d" />
         </Purifier>
       </Machine>
     </Scene>
