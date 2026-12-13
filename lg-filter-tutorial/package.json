@@ -1,0 +1,21 @@
+{
+  "name": "lg-filter-tutorial",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts LGFilter out/lg-filter-tutorial.mp4 --codec=h264 --crf=17 --concurrency=4 --audio-codec=aac --audio-bitrate=256k",
+    "audio": "python3 scripts/make-audio.py"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/media": "4.0.549",
+    "@remotion/transitions": "4.0.549",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.8.3"
+  }
+}

@@ -1,0 +1,28 @@
+{
+ "fps": 30,
+ "total": 46,
+ "off": 0.4,
+ "scenes": {
+  "s1": [0, 6.9], "s2": [6.9, 12.2], "s3": [12.2, 15.3], "s4": [15.3, 19.6],
+  "s5": [19.6, 27.8], "s6": [27.8, 30.5], "s7": [30.5, 35.8], "s8": [35.8, 46]
+ },
+ "cap": [
+  [0.0, 2.2, "IKON TITISAN AIR/DAH ORENG?", "ORENG"],
+  [2.7, 3.8, "JANGAN/PANIK!", "PANIK"],
+  [3.95, 6.1, "TUKAR PENAPIS,/2 MINIT JE", "PENAPIS"],
+  [7.55, 10.3, "CABUT/PLAG DULU", "PLAG"],
+  [10.8, 11.9, "SELAMAT!", "SELAMAT!"],
+  [13.0, 14.9, "BUKA PENUTUP/PENAPIS", "PENUTUP"],
+  [16.2, 19.0, "PUSING & TARIK/PENAPIS LAMA", "LAMA"],
+  [20.6, 22.4, "PASANG/PENAPIS BAHARU", "BAHARU"],
+  [22.5, 24.8, "PADANKAN/LABEL PRE", "PRE"],
+  [24.9, 25.65, "DAN SP", "SP"],
+  [25.7, 27.35, "IKUT/TEMPAT", "TEMPAT"],
+  [28.6, 30.1, "TUTUP BALIK/PENUTUP", "TUTUP"],
+  [31.6, 32.7, "PASANG PLAG", "PLAG"],
+  [32.75, 35.2, "RESET PENUNJUK/PENAPIS", "RESET"],
+  [35.4, 37.7, "IKON DAH PUTIH,/SIAP!", "SIAP!"],
+  [37.9, 40.0, "AIR BERSIH/HATI TENANG", "BERSIH"],
+  [40.2, 42.4, "SIMPAN/VIDEO NI!", "SIMPAN"]
+ ]
+}
