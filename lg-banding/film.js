@@ -58,7 +58,6 @@ const HITS = [
   [42.82, '019', 'type', { len: 0.5 }],
   [43.98, '899', 'type', { len: 0.5 }],
   [45.26, '7187', 'type', { len: 0.7 }],
-  [46.6, 'price', 'coins'],
 ].map(([s, ...r]) => [B(s), ...r]);
 
 const SUBS = [
@@ -516,8 +515,8 @@ function cta(ctx, t) {
   // faint machine pair, parked behind the copy
   ctx.globalAlpha = 0.14; topLoad(ctx, 70, 1240, 0.9, { cut: 0 }); frontLoad(ctx, 670, 1240, 0.9, { cut: 0 }); ctx.globalAlpha = 1;
   ctx.restore();
-  kinetic(ctx, 'WHATSAPP', S.x, 560, 150, '#fff', 41.7, 99, t);
-  kinetic(ctx, 'JANNAH!', S.x, 730, 150, '#fff', 41.95, 99, t);
+  kinetic(ctx, 'LG KIPMALL', S.x, 560, 140, '#fff', 41.7, 99, t);
+  kinetic(ctx, 'BANGI', S.x, 730, 150, '#fff', 41.95, 99, t);
   const bk = sp(t, 42.6, SPRING.bouncy);
   if (bk > 0) {
     ctx.save(); ctx.translate(S.x, 820 + (1 - bk) * 120); ctx.globalAlpha = clamp(bk * 1.5);
@@ -534,16 +533,8 @@ function cta(ctx, t) {
   const nk = sp(t, 44.2);
   if (nk > 0) {
     ctx.save(); ctx.globalAlpha = clamp(nk * 1.4); ctx.translate((1 - nk) * -80, 0);
-    text(ctx, 'JANNAH LG', S.x, 1130, font(80, 900, DISPLAY), '#fff', 'left', -2);
-    text(ctx, 'LG Subscribe Manager', S.x + 2, 1196, font(44, 700, UI), 'rgba(255,255,255,0.85)');
-    ctx.restore();
-  }
-  const pk = sp(t, 46.6, SPRING.bouncy);
-  if (pk > 0) {
-    ctx.save(); ctx.globalAlpha = clamp(pk * 1.4); ctx.translate(S.x, 1270 + (1 - pk) * 60);
-    rrect(ctx, 0, 0, S.w, 150, 30); ctx.fillStyle = C.ink; ctx.fill();
-    text(ctx, 'Top Load 20kg · RM50 sebulan', S.w / 2, 66, font(50, 900, DISPLAY), '#fff', 'center', -1);
-    text(ctx, '9 bulan pertama dengan LG Subscribe', S.w / 2, 120, font(32, 700, UI), 'rgba(255,255,255,0.8)', 'center');
+    text(ctx, 'WhatsApp kami', S.x, 1130, font(80, 900, DISPLAY), '#fff', 'left', -2);
+    text(ctx, 'atau datang terus ke kedai', S.x + 2, 1196, font(44, 700, UI), 'rgba(255,255,255,0.85)');
     ctx.restore();
   }
 }
