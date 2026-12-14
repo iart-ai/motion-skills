@@ -8,6 +8,7 @@ const { W, H, FORMAT, E, prog, lerp, clamp, springU, SPRING, wobble, font, layou
 const C = { ink: '#0E0E10', paper: '#FFFFFF', accent: '#A50034', dim: 'rgba(255,255,255,0.72)' };
 const DISPLAY = 'Display', UI = 'UI';
 const B = (t) => t / 0.5;                    // seconds -> beats (120 bpm grid)
+const D = 4.4;                                // intro length: every main-timeline time below starts after it
 const S = FORMAT.safe;                        // 72..1008 x 250..1490
 
 // ------------------------------------------------------------------ footage frames
@@ -47,6 +48,7 @@ const frameAt = (t) => { const r = FR.get(fidx(t)); if (r && r.ok) return r.im; 
 // ------------------------------------------------------------------ edit (seconds on the timeline)
 // [start, end, push-in from, to, focal x, focal y, look]
 const CUTS = [
+  [-D, 0.0, 1.15, 1.02, 0.5, 0.45, 'hook'],     // W8 LG control panel (intro)
   [0.0, 2.2, 1.12, 1.02, 0.5, 0.45, 'hook'],     // W1 machine on stand
   [2.2, 4.4, 1.04, 1.12, 0.5, 0.45, 'hook'],     // W6 No.1 sign
   [4.4, 11.1, 1.02, 1.16, 0.5, 0.50, 'problem'], // W3 drum, grey
@@ -59,7 +61,7 @@ const CUTS = [
 ];
 
 // Every accent: [beat, label, sfx, opts]  (film times = VO words + 0.5 s)
-const HITS = [
+const MAIN_HITS = [
   [B(0.0), 'open', 'impact'],
   [B(0.58), 'baju', 'pop', { pitch: 'A5' }],
   [B(2.2), 'cut no1', 'whoosh', { len: 0.35 }],
@@ -90,6 +92,14 @@ const HITS = [
   [B(31.86), '7187', 'type', { len: 0.6 }],
   [B(35.0), 'cta bell', 'bell', { pitch: 'D6' }],
 ];
+const HITS = [
+  [0, 'intro', 'impact'],
+  [B(0.28), 'hai', 'pop', { pitch: 'A5' }],
+  [B(1.32), 'name', 'pop', { pitch: 'D6' }],
+  [B(2.76), 'lg subscribe', 'tick'],
+  [B(3.9), 'riser', 'riser', { len: 0.5 }],
+  ...MAIN_HITS.map(([b, ...r]) => [b + B(D), ...r]),
+];
 
 // Subtitles, in the VO's own timing (+0.5 s offset of audio/vo.wav)
 const SUBS = [
@@ -104,13 +114,14 @@ const SUBS = [
 // ------------------------------------------------------------------ helpers
 const sp = (t, t0, cfg = SPRING.snappy) => springU(B(t), B(t0), cfg);
 
-function footage(ctx, t) {
+function footage(ctx, tr) {
+  const t = tr - D; // cuts are on the main timeline, frames on the real one
   const cut = CUTS.find((c) => t >= c[0] && t < c[1]) || CUTS[CUTS.length - 1];
   const [a, b, z0, z1, fx, fy, look] = cut;
   const p = prog(t, a, b);
   let z = z0 * (z1 / z0) ** E.inOutSine(p);          // log-space push
   z *= 1 + 0.06 * (1 - sp(t, a, SPRING.gentle));      // land on the cut with a small settle
-  const im = frameAt(t);
+  const im = frameAt(tr);
   fill(ctx, C.ink);
   if (!im) return look;
   ctx.save();
@@ -218,6 +229,58 @@ function subtitle(ctx, t) {
 }
 
 // ------------------------------------------------------------------ scenes
+// intro: Nurul Jannah introduces herself (real timeline, 0..D)
+function streak(ctx, t, t0, dur = 0.6) {
+  const p = (t - t0) / dur;
+  if (p < 0 || p > 1) return;
+  const x = lerp(-500, W + 500, E.inOutSine(p));
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.translate(x, H / 2); ctx.rotate(0.35);
+  const g = ctx.createLinearGradient(-140, 0, 140, 0);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,235,225,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(-140, -H, 280, 2 * H); ctx.restore();
+}
+
+function intro(ctx, t) {
+  const outT = D - 0.35, up = E.inBack(prog(t, outT, D), 1.2) * 900;  // everything lifts off together
+  if (t < 0.25) { ctx.fillStyle = `rgba(255,255,255,${0.75 * (1 - t / 0.25)})`; ctx.fillRect(0, 0, W, H); }
+  // red glow from below
+  const gl = ctx.createRadialGradient(W / 2, H, 50, W / 2, H, H * 0.8);
+  gl.addColorStop(0, `rgba(165,0,52,${0.55 * clamp(sp(t, 0.1, SPRING.gentle))})`); gl.addColorStop(1, 'rgba(165,0,52,0)');
+  ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+  streak(ctx, t, 0.15); streak(ctx, t, 2.7, 0.55);
+  ctx.save(); ctx.translate(0, -up);
+  // "Hai!" punches in with a jelly bounce
+  const hk = sp(t, 0.28, SPRING.wobbly);
+  if (hk > 0) {
+    ctx.save(); ctx.translate(S.x, 600); const q = 0.08 * wobble(B(t - 0.28), 2.4, 4); ctx.scale(hk * (1 + q), hk * (1 - q));
+    ctx.font = font(260, 900, DISPLAY); ctx.lineWidth = 22; ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineJoin = 'round';
+    ctx.strokeText('Hai!', 0, 0); text(ctx, 'Hai!', 0, 0, font(260, 900, DISPLAY), C.paper);
+    ctx.restore();
+  }
+  kinetic(ctx, 'Saya', S.x + 540, 600, 84, C.paper, 0.95, 99, t, { fam: UI, weight: 700, track: 0, stroke: true });
+  // lower-third name card slides in from the left, red bar grows first
+  const bar = clamp(sp(t, 1.2, SPRING.snappy)), ck = sp(t, 1.32, SPRING.snappy);
+  if (bar > 0) {
+    const y = 700, h = 250, w = S.w;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+    rrect(ctx, S.x, y, 24, h * bar, 12); ctx.fillStyle = C.accent; ctx.fill();
+    if (ck > 0) {
+      ctx.beginPath(); ctx.rect(S.x + 24, y - 20, w, h + 40); ctx.clip();
+      rrect(ctx, S.x + 24 - (1 - ck) * w, y, w - 24, h, 30); ctx.fillStyle = C.paper; ctx.fill();
+      ctx.shadowColor = 'transparent';
+      const tx = S.x + 70 - (1 - ck) * w;
+      text(ctx, 'Nurul Jannah', tx, y + 130, font(112, 900, DISPLAY), C.ink, 'left', -3);
+      const ul = clamp((t - 1.7) / 0.4);
+      ctx.fillStyle = C.accent; ctx.fillRect(tx, y + 158, 520 * E.outCubic(ul), 10);
+      text(ctx, 'LG Subscribe Manager', tx, y + 215, font(44, 700, UI), '#55565B');
+    }
+    ctx.restore();
+  }
+  pill(ctx, 'LG SUBSCRIBE MALAYSIA', S.x, 990, 2.76, 99, t, { size: 44 });
+  ctx.restore();
+}
+
 function hook(ctx, t) {
   pill(ctx, 'LG SUBSCRIBE', S.x, 270, 0.1, 4.2, t);
   kinetic(ctx, 'Baju satu', S.x, 560, 130, C.paper, 0.58, 2.05, t, { stroke: true });
@@ -347,8 +410,10 @@ M.film({
   fonts: [font(100, 900, DISPLAY), font(40, 700, UI)],
   hits: HITS,
   samples: 8,
-  draw(ctx, u, t) {
-    footage(ctx, t);
+  draw(ctx, u, tr) {
+    footage(ctx, tr);
+    if (tr < D) { intro(ctx, tr); return; }
+    const t = tr - D;
     if (t < 4.4) hook(ctx, t);
     else if (t < 11.1) problemScene(ctx, t);
     else if (t < 24.7) solution(ctx, t);
