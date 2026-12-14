@@ -55,10 +55,10 @@ const HITS = [
   [37.99, 'card top', 'pop', { pitch: 'E6' }],
   [40.4, 'top load 20kg', 'bell', { pitch: 'A5' }],
   [T.cta, 'cta', 'impact'],
-  [42.82, '019', 'type', { len: 0.5 }],
-  [43.98, '899', 'type', { len: 0.5 }],
-  [45.26, '7187', 'type', { len: 0.7 }],
-  [46.6, 'price', 'coins'],
+  [42.88, 'lg kipmall', 'pop', { pitch: 'C6' }],
+  [43.64, 'bangi', 'thud', { pitch: 70 }],
+  [44.44, 'link card', 'pop', { pitch: 'E6' }],
+  [46.0, 'bio', 'bell', { pitch: 'A5' }],
 ].map(([s, ...r]) => [B(s), ...r]);
 
 const SUBS = [
@@ -516,34 +516,20 @@ function cta(ctx, t) {
   // faint machine pair, parked behind the copy
   ctx.globalAlpha = 0.14; topLoad(ctx, 70, 1240, 0.9, { cut: 0 }); frontLoad(ctx, 670, 1240, 0.9, { cut: 0 }); ctx.globalAlpha = 1;
   ctx.restore();
-  kinetic(ctx, 'WHATSAPP', S.x, 560, 150, '#fff', 41.7, 99, t);
-  kinetic(ctx, 'JANNAH!', S.x, 730, 150, '#fff', 41.95, 99, t);
-  const bk = sp(t, 42.6, SPRING.bouncy);
+  kinetic(ctx, 'Jom datang terus ke', S.x, 420, 60, '#fff', 41.72, 99, t, { fam: UI, weight: 700, track: 0, stagger: 0.012 });
+  kinetic(ctx, 'LG KIPMALL', S.x, 570, 140, '#fff', 42.88, 99, t);
+  kinetic(ctx, 'BANGI', S.x, 740, 150, '#fff', 43.64, 99, t);
+  const bk = sp(t, 44.44, SPRING.bouncy);
   if (bk > 0) {
-    ctx.save(); ctx.translate(S.x, 820 + (1 - bk) * 120); ctx.globalAlpha = clamp(bk * 1.5);
-    rrect(ctx, 0, 0, S.w, 200, 34); ctx.fillStyle = '#fff'; ctx.fill();
-    let str = '';
-    for (const [g, g0, len] of [['019', 42.82, 0.5], [' 899', 43.98, 0.5], [' 7187', 45.26, 0.7]]) {
-      const n = Math.ceil(clamp((t - g0) / len) * g.length);
-      str += g.slice(0, n);
-    }
-    const f = font(128, 900, DISPLAY), full = layout(ctx, '019 899 7187', f, -2);
-    text(ctx, str, (S.w - full.width) / 2, 145, f, C.accent, 'left', -2);
-    ctx.restore();
-  }
-  const nk = sp(t, 44.2);
-  if (nk > 0) {
-    ctx.save(); ctx.globalAlpha = clamp(nk * 1.4); ctx.translate((1 - nk) * -80, 0);
-    text(ctx, 'JANNAH LG', S.x, 1130, font(80, 900, DISPLAY), '#fff', 'left', -2);
-    text(ctx, 'LG Subscribe Manager', S.x + 2, 1196, font(44, 700, UI), 'rgba(255,255,255,0.85)');
-    ctx.restore();
-  }
-  const pk = sp(t, 46.6, SPRING.bouncy);
-  if (pk > 0) {
-    ctx.save(); ctx.globalAlpha = clamp(pk * 1.4); ctx.translate(S.x, 1270 + (1 - pk) * 60);
-    rrect(ctx, 0, 0, S.w, 150, 30); ctx.fillStyle = C.ink; ctx.fill();
-    text(ctx, 'Top Load 20kg · RM50 sebulan', S.w / 2, 66, font(50, 900, DISPLAY), '#fff', 'center', -1);
-    text(ctx, '9 bulan pertama dengan LG Subscribe', S.w / 2, 120, font(32, 700, UI), 'rgba(255,255,255,0.8)', 'center');
+    ctx.save(); ctx.translate(S.x, 830 + (1 - bk) * 120); ctx.globalAlpha = clamp(bk * 1.5);
+    rrect(ctx, 0, 0, S.w, 230, 34); ctx.fillStyle = '#fff'; ctx.fill();
+    text(ctx, 'atau tekan link website', 50, 82, font(44, 700, UI), C.grey);
+    text(ctx, 'DI BIO', 50, 190, font(110, 900, DISPLAY), C.accent, 'left', -3);
+    // arrow pointing up to the profile bio, bobbing once it lands
+    const ay = 150 - 14 * Math.abs(Math.sin(Math.max(0, t - 46.0) * 5)) * clamp(t - 46.0);
+    ctx.translate(S.w - 120, ay);
+    ctx.beginPath(); ctx.moveTo(0, -90); ctx.lineTo(54, -30); ctx.lineTo(20, -30); ctx.lineTo(20, 40); ctx.lineTo(-20, 40); ctx.lineTo(-20, -30); ctx.lineTo(-54, -30); ctx.closePath();
+    ctx.fillStyle = C.accent; ctx.fill();
     ctx.restore();
   }
 }
