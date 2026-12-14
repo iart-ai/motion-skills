@@ -1,5 +1,5 @@
 # LG Dual Inverter: kenapa jimat? — shot list
-58 s · 120 bpm · 116 beats · format 9x16 · 3-D (three.js) + taip 2-D
+62.5 s · 120 bpm · 125 beats · format 9x16 · 3-D (three.js) + taip 2-D
 Muzik: house lembut disintesis · VO: ElevenLabs, suara "Ashraf", eleven_v4, Bahasa Melayu
 
 Gaya: diorama 3-D low-poly yang bersih, macam model studio. Dinding krim, dakwat gelap, satu aksen merah LG #A50034,
