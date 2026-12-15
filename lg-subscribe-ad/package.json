@@ -4,6 +4,7 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts LGSubscribeAd out/lg-subscribe-ad.mp4 --codec=h264 --crf=17 --concurrency=4 --audio-codec=aac --audio-bitrate=256k",
+    "render:story": "remotion render src/index.ts LGStory out/lg-story.mp4 --codec=h264 --crf=17 --audio-codec=aac",
     "audio": "node scripts/make-audio.mjs"
   },
   "dependencies": {
