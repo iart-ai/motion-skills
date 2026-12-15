@@ -13,7 +13,7 @@ const PRODUCTS = [
   { img: "air", name: "Penapis Udara LG", tag: "Udara segar di rumah" },
 ];
 // cut points follow the word timings of public/audio/story-vo.mp3
-const HOOK = 63, STARTS = [63, 92, 123, 156, 175], END_AT = 210, TOTAL = 525;
+const HOOK = 66, STARTS = [66, 96, 127, 158, 182], END_AT = 218, TOTAL = 960;
 const END = TOTAL - END_AT;
 const slideDur = (i: number) => (STARTS[i + 1] ?? END_AT) - STARTS[i];
 const E = (abs: number) => Math.round(abs * 30) - END_AT; // VO second -> End-local frame
@@ -35,7 +35,7 @@ const Hook: React.FC = () => {
       <div style={{ position: "absolute", top: 760, left: 60, right: 60 }}>
         <Words text="TAK PERLU BELI." at={0} size={112} />
         <div style={{ height: 18 }} />
-        <Words text="LANGGAN JE!" at={32} size={150} grad="linear-gradient(90deg,#ff5a78,#ff2d55 55%,#ffa24d)" />
+        <Words text="LANGGAN JE!" at={33} size={150} grad="linear-gradient(90deg,#ff5a78,#ff2d55 55%,#ffa24d)" />
       </div>
       <Finish />
     </AbsoluteFill>
@@ -78,46 +78,64 @@ const Slide: React.FC<{ p: (typeof PRODUCTS)[number]; i: number }> = ({ p, i }) 
   );
 };
 
+// benefits as listed on lg.com/my/lg-subscribe (FAQ + "Outright vs LG Subscribe")
+const BENEFITS: [string, number][] = [
+  ["Tiada bayaran pendahuluan", 11.36],
+  ["Bayaran bulanan tetap", 13.12],
+  ["Waranti sehingga 7 tahun", 14.72],
+  ["Servis penyelenggaraan termasuk", 16.8],
+  ["Tukar penapis & alat ganti termasuk", 18.85],
+  ["Tamat kontrak, produk milik anda", 21.56],
+  ["Urus semua dalam app LG ThinQ", 24.6],
+];
+
 const End: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sp = spring({ frame: f, fps, config: { damping: 11, stiffness: 120 } });
-  const sweep = ip(f, [8, 40], [-300, 1000], eio);
+  const sweep = ip(f, [8, 40], [-300, 900], eio);
   const pulse = 1 + 0.03 * Math.sin(f / 4);
-  const perks: [string, number][] = [["Bayaran bulanan", E(9.04)], ["Servis berkala", E(10.04)], ["Hantar & pasang ke rumah", E(11.04)]];
+  const ben = E(9.36), url = E(27.2), cta = E(30.2);
+  const rowOut = ip(f, [ben - 8, ben], [1, 0]);
   return (
     <AbsoluteFill>
       <BG />
-      <div style={{ position: "absolute", top: 220, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `scale(${0.6 + 0.4 * sp})` }}>
-        <div style={{ position: "relative", overflow: "hidden", borderRadius: 36 }}>
-          <Logo w={760} />
-          <div style={{ position: "absolute", top: 0, bottom: 0, left: sweep, width: 120, background: "linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)", transform: "skewX(-20deg)" }} />
+      <div style={{ position: "absolute", top: 120, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `scale(${0.6 + 0.4 * sp})` }}>
+        <div style={{ position: "relative", overflow: "hidden", borderRadius: 30 }}>
+          <Logo w={560} />
+          <div style={{ position: "absolute", top: 0, bottom: 0, left: sweep, width: 100, background: "linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)", transform: "skewX(-20deg)" }} />
         </div>
       </div>
-      <div style={{ position: "absolute", top: 540, left: 50, right: 50, textAlign: "center" }}>
-        <Words text="SEMUA PRODUK LG SEBENAR" at={2} size={64} />
-        <div style={{ marginTop: 26, display: "flex", justifyContent: "center", gap: 16 }}>
+      {/* "Semua produk LG yang sebenar" */}
+      <div style={{ position: "absolute", top: 560, left: 50, right: 50, textAlign: "center", opacity: rowOut }}>
+        <Words text="SEMUA PRODUK LG SEBENAR" at={2} size={72} />
+        <div style={{ marginTop: 40, display: "flex", justifyContent: "center", gap: 16 }}>
           {PRODUCTS.map((p, k) => {
             const s = spring({ frame: f - 6 - k * 3, fps, config: { damping: 12, stiffness: 150 } });
             return <div key={k} style={{ width: 180, height: 180, borderRadius: 28, background: "#fff", transform: `scale(${s})`, boxShadow: "0 16px 40px rgba(0,0,0,.45)" }}><Img src={staticFile(`img/${p.img}.jpg`)} style={{ width: 180, height: 180, objectFit: "contain", padding: 14 }} /></div>;
           })}
         </div>
       </div>
-      <div style={{ position: "absolute", top: 900, left: 90, right: 90 }}>
-        {perks.map(([t, at], k) => {
-          const o = ip(f, [at - 4, at + 8], [0, 1], eo);
-          return (
-            <div key={k} style={{ display: "flex", alignItems: "center", gap: 26, marginBottom: 30, opacity: o, transform: `translateX(${(1 - o) * -80}px)`, background: "#ffffff14", border: "2px solid #ffffff22", borderRadius: 28, padding: "26px 32px" }}>
-              <div style={{ width: 64, height: 64, borderRadius: 32, background: C.red, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, fontWeight: 900, fontFamily: FONT }}>✓</div>
-              <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 50, color: "#fff" }}>{t}</div>
-            </div>
-          );
-        })}
-      </div>
-      <div style={{ position: "absolute", top: 1380, left: 0, right: 0, textAlign: "center", opacity: ip(f, [E(13.0), E(13.0) + 12], [0, 1]) }}>
-        <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 86, color: "#fff" }}>LGSubscribe4U.my</div>
-        <div style={{ margin: "40px auto 0", display: "inline-block", background: `linear-gradient(90deg,${C.red},#ff2d55)`, color: "#fff", fontFamily: FONT, fontWeight: 900, fontSize: 56, padding: "28px 64px", borderRadius: 999, opacity: ip(f, [E(15.8), E(15.8) + 8], [0, 1]), transform: `scale(${pulse * (0.7 + 0.3 * ip(f, [E(15.8), E(15.8) + 10], [0, 1], ex))})`, boxShadow: "0 20px 60px rgba(214,0,28,.6)" }}>LANGGAN SEKARANG</div>
-        <div style={{ marginTop: 40, fontSize: 70, color: "#fff", opacity: ip(f, [E(15.8), E(15.8) + 8], [0, 1]), transform: `translateY(${Math.sin(f / 5) * -12}px)` }}>↑</div>
+      {/* "Bila langgan dengan LG Subscribe:" + benefits, each on its VO line */}
+      {f >= ben - 2 && (
+        <div style={{ position: "absolute", top: 400, left: 60, right: 60 }}>
+          <Words text="BILA LANGGAN LG SUBSCRIBE" at={ben} size={58} grad="linear-gradient(90deg,#ff5a78,#ff2d55 55%,#ffa24d)" />
+          <div style={{ height: 30 }} />
+          {BENEFITS.map(([t, s], k) => {
+            const at = E(s), o = ip(f, [at - 3, at + 8], [0, 1], eo);
+            const hot = ip(f, [at, at + 4], [0, 1]) * (1 - ip(f, [at + 30, at + 40], [0, 1]));
+            return (
+              <div key={k} style={{ display: "flex", alignItems: "center", gap: 22, marginBottom: 24, opacity: o, transform: `translateX(${(1 - o) * -80}px) scale(${1 + 0.04 * hot})`, background: `rgba(255,255,255,${0.08 + 0.1 * hot})`, border: `2px solid rgba(255,255,255,${0.14 + 0.3 * hot})`, borderRadius: 30, padding: "24px 28px" }}>
+                <div style={{ flex: "none", width: 66, height: 66, borderRadius: 33, background: C.red, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 34, fontWeight: 900, fontFamily: FONT }}>✓</div>
+                <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 45, color: "#fff", whiteSpace: "nowrap" }}>{t}</div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div style={{ position: "absolute", top: 1540, left: 0, right: 0, textAlign: "center", opacity: ip(f, [url, url + 12], [0, 1]) }}>
+        <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 80, color: "#fff" }}>LGSubscribe4U.my</div>
+        <div style={{ margin: "30px auto 0", display: "inline-block", background: `linear-gradient(90deg,${C.red},#ff2d55)`, color: "#fff", fontFamily: FONT, fontWeight: 900, fontSize: 54, padding: "26px 60px", borderRadius: 999, opacity: ip(f, [cta, cta + 8], [0, 1]), transform: `scale(${pulse * (0.7 + 0.3 * ip(f, [cta, cta + 10], [0, 1], ex))})`, boxShadow: "0 20px 60px rgba(214,0,28,.6)" }}>LANGGAN SEKARANG</div>
       </div>
       <Finish />
     </AbsoluteFill>
