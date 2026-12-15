@@ -1,7 +1,7 @@
-// LG WashTower: RM110 sebulan. 59 s 9:16 cutaway explainer + price/value, same family as lg-subscribe-mech.
-// Facts: lg.com/my WT1410NHEG LG Subscribe page (15 Dec 2026): 14 kg washer + 10 kg dryer one body, AI Direct Drive,
-// TurboWash 360, centre control, ThinQ; 5-year plan RM220/month, 50% off (RM110) for the first 9 months, regular
-// technician visit once / 6 months. VO: ElevenLabs take at 1.1x tempo, placed at +0.4 s.
+// LG WashTower: RM85 sebulan. 59 s 9:16 cutaway explainer + price/value, same family as lg-subscribe-mech.
+// Model WT1410NHB (Platinum Black). Features from lg.com/my (14 kg washer + 10 kg dryer one body, AI DD, TurboWash 360,
+// centre control, ThinQ). Price from the user (15 Dec 2026): RM85/month for the first 9 months, then RM169/month;
+// technician service once every 6 months. lg.com/my showed no plan price for this model that day. VO: ElevenLabs take at 1.1x tempo, placed at +0.4 s.
 import * as M from './lib/motion.js';
 import * as G from './lib/gl.js';
 import { towerSet } from './sets/sets.js';
@@ -10,10 +10,10 @@ import { C, DISPLAY, UI, B, sp, kinetic, callout } from './kit.js';
 const { W, H, FORMAT, E, prog, lerp, clamp, SPRING, font, text, rrect, TAU } = M;
 const S = FORMAT.safe;
 const YEL = '#F6C443', GREEN = '#2E9E62';
-const RAW = [['Basuh,', 0], ['keringkan,', 0.8], ['dalam', 1.64], ['satu', 2.08], ['menara.', 2.4], ['Ni', 3.2], ['LG', 3.76], ['WashTower.', 4.16], ['Dan', 5.12], ['korang', 5.36], ['boleh', 5.6], ['langgan,', 5.76], ['dengan', 6.4], ['RM110', 6.72], ['sebulan', 7.12], ['je.', 8.24], ['Jom,', 8.88], ['kita', 9.36], ['bedah.', 9.52], ['Satu.', 10.4], ['Bawah,', 11.2], ['mesin', 11.92], ['basuh', 12.24], ['empat', 12.72], ['belas', 12.96], ['kilo.', 13.2], ['Atas,', 13.92], ['pengering', 14.56], ['sepuluh', 15.12], ['kilo.', 15.6], ['Satu', 16.44], ['badan,', 16.64], ['jimat', 17.28], ['ruang.', 17.68], ['Dua.', 18.56], ['AI', 19.28], ['Direct', 19.76], ['Drive.', 20.16], ['AI', 20.88], ['kesan', 21.2], ['jenis', 21.6], ['kain,', 21.88], ['dan', 22.48], ['pilih', 22.64], ['gerakan', 23.04], ['basuh', 23.48], ['yang', 23.76], ['sesuai.', 23.92], ['Tiga.', 24.88], ['TurboWash', 25.52], ['tiga', 26.24], ['ratus', 26.48], ['enam', 26.88], ['puluh.', 27.12], ['Air', 27.76], ['disembur', 28.12], ['dari', 28.52], ['pelbagai', 28.8], ['arah,', 29.52], ['cuci', 29.96], ['lebih', 30.4], ['cepat.', 30.8], ['Empat.', 31.6], ['Panel', 32.4], ['kawalan,', 32.64], ['terus', 33.44], ['kat', 33.76], ['tengah.', 33.893], ['Tak', 34.4], ['payah', 34.64], ['membongkok.', 34.853], ['Boleh', 35.68], ['kawal', 36], ['guna', 36.4], ['app', 36.72], ['LG', 37.04], ['ThinQ.', 37.52], ['Sekarang,', 38.4], ['harga.', 39.12], ['Pelan', 39.84], ['lima', 40.16], ['tahun,', 40.4], ['RM220', 40.96], ['sebulan.', 41.52], ['Tapi,', 43], ['sembilan', 43.68], ['bulan', 44.08], ['pertama,', 44.32], ['diskaun', 44.96], ['lima', 45.44], ['puluh', 45.72], ['peratus.', 45.92], ['RM110', 46.8], ['je.', 47.12], ['Tu', 48.36], ['lebih', 48.48], ['kurang,', 48.72], ['tiga', 49.32], ['ringgit', 49.52], ['enam', 50], ['puluh', 50.16], ['tujuh', 50.4], ['sen', 50.64], ['sehari.', 50.88], ['Dan', 51.72], ['termasuk', 52], ['servis', 52.48], ['juruteknik', 52.88], ['LG,', 53.52], ['setiap', 54.12], ['enam', 54.48], ['bulan,', 54.72], ['sepanjang', 55.32], ['lima', 55.92], ['tahun.', 56.08], ['Basuh', 57], ['dan', 57.36], ['kering,', 57.52], ['satu', 58.12], ['menara.', 58.4], ['Tekan', 59.2], ['link', 59.44], ['kat', 59.6], ['bio,', 59.84], ['check', 60.4], ['pelan', 60.56], ['korang!', 60.8]];
+const RAW = [['Basuh,', 0], ['keringkan,', 0.8], ['dalam', 1.68], ['satu', 2.16], ['menara.', 2.48], ['Ni', 3.28], ['LG', 3.84], ['WashTower.', 4.24], ['Dan', 5.28], ['korang', 5.44], ['boleh', 5.68], ['langgan,', 6], ['dengan', 6.56], ['RM85', 6.84], ['sebulan', 7.2], ['je.', 8.4], ['Jom,', 9.04], ['kita', 9.52], ['bedah.', 9.76], ['Satu.', 10.64], ['Bawah,', 11.52], ['mesin', 12.16], ['basuh', 12.48], ['empat', 12.96], ['belas', 13.24], ['kilo.', 13.44], ['Atas,', 14.24], ['pengering', 14.88], ['sepuluh', 15.44], ['kilo.', 15.92], ['Satu', 16.72], ['badan,', 16.96], ['jimat', 17.76], ['ruang.', 18.16], ['Dua.', 19.04], ['AI', 19.84], ['Direct', 20.32], ['Drive.', 20.72], ['AI', 21.52], ['kesan', 21.92], ['jenis', 22.32], ['kain,', 22.64], ['dan', 23.12], ['pilih', 23.36], ['gerakan', 23.68], ['basuh', 24.08], ['yang', 24.48], ['sesuai.', 24.64], ['Tiga.', 25.68], ['TurboWash', 26.52], ['tiga', 27.2], ['ratus', 27.44], ['enam', 27.84], ['puluh.', 28.08], ['Air', 28.8], ['disembur', 29.08], ['dari', 29.48], ['pelbagai', 29.76], ['arah,', 30.52], ['cuci', 30.96], ['lebih', 31.4], ['cepat.', 31.6], ['Empat.', 32.4], ['Panel', 33.2], ['kawalan,', 33.6], ['terus', 34.4], ['kat', 34.72], ['tengah.', 34.88], ['Tak', 35.44], ['payah', 35.6], ['membongkok.', 35.92], ['Boleh', 36.8], ['kawal', 37.12], ['guna', 37.52], ['app', 37.84], ['LG', 38.16], ['ThinQ.', 38.56], ['Sekarang,', 39.68], ['harga.', 40.4], ['Harga', 41.28], ['biasa,', 41.6], ['RM169', 42.24], ['sebulan.', 42.72], ['Tapi,', 44.72], ['sembilan', 45.52], ['bulan', 45.92], ['pertama,', 46.16], ['separuh', 46.88], ['harga.', 47.56], ['RM85', 48.16], ['je.', 48.44], ['Tu', 49.92], ['lebih', 50.08], ['kurang,', 50.32], ['dua', 50.96], ['ringgit', 51.12], ['lapan', 51.52], ['puluh', 51.84], ['tiga', 52], ['sen', 52.32], ['sehari.', 52.56], ['Dan', 53.36], ['termasuk', 53.64], ['servis', 54.2], ['juruteknik', 54.48], ['LG,', 55.04], ['setiap', 55.68], ['enam', 56.16], ['bulan', 56.48], ['sekali.', 56.72], ['Basuh', 57.6], ['dan', 58.08], ['kering,', 58.24], ['satu', 58.88], ['menara.', 59.2], ['Tekan', 60], ['link', 60.32], ['kat', 60.48], ['bio,', 60.64], ['check', 61.2], ['pelan', 61.44], ['korang!', 61.72]];
 const at = (i) => RAW[i][1] / 1.1 + 0.4;
 // captions show numbers as numerals: [first word, last word, text]
-const MERGE = [[13, 13, 'RM110'], [23, 25, '14kg.'], [28, 29, '10kg.'], [50, 53, '360.'], [80, 80, '5'], [85, 85, '9'], [89, 91, '50%.'], [97, 102, 'RM3.67'], [110, 110, '6'], [113, 113, '5']];
+const MERGE = [[23, 25, '14kg.'], [28, 29, '10kg.'], [50, 53, '360.'], [84, 84, '9'], [94, 99, 'RM2.83'], [107, 107, '6']];
 const WORDS = (() => {
   const out = [];
   for (let i = 0; i < RAW.length; i++) {
@@ -23,28 +23,28 @@ const WORDS = (() => {
   }
   return out;
 })();
-const T = { bedah: at(16), s1: at(19), s2: at(34), s3: at(48), s4: at(62), harga: at(77), promo: at(84), hari: at(94), servis: at(104), wrap: at(115), cta: at(120), out: 59 };
+const T = { bedah: at(16), s1: at(19), s2: at(34), s3: at(48), s4: at(62), harga: at(77), promo: at(83), hari: at(91), servis: at(101), wrap: at(110), cta: at(115), out: 59 };
 
 // counter (big value + unit + note) and status pill per section
 const STEPS = [
-  { t: 0, n: '', a: 'Basuh + kering, ', b: 'satu menara', big: 'RM110', unit: '/bulan', note: '9 bulan pertama', pill: 'LG SUBSCRIBE', col: C.accent, sub: 'WT1410NHEG' },
+  { t: 0, n: '', a: 'Basuh + kering, ', b: 'satu menara', big: 'RM85', unit: '/bulan', note: '9 bulan pertama', pill: 'LG SUBSCRIBE', col: C.accent, sub: 'WT1410NHB' },
   { t: T.s1, n: '1', a: '14kg + 10kg, ', b: 'satu badan', big: '14', unit: 'kg basuh', note: 'mesin basuh, bawah', pill: 'SATU BADAN', col: C.cold, sub: 'jimat ruang lantai' },
   { t: at(26), n: '1', a: '14kg + 10kg, ', b: 'satu badan', big: '10', unit: 'kg kering', note: 'pengering, atas', pill: 'SATU BADAN', col: C.cold, sub: 'jimat ruang lantai', keepHead: true },
   { t: T.s2, n: '2', a: 'AI ', b: 'Direct Drive', big: '', pill: 'AI DD', col: C.cold, sub: 'kesan jenis kain' },
   { t: T.s3, n: '3', a: 'TurboWash™ ', b: '360', big: '', pill: 'TurboWash 360', col: C.cold, sub: 'semburan pelbagai arah' },
   { t: T.s4, n: '4', a: 'Kawalan ', b: 'di tengah', big: '', pill: 'LG ThinQ', col: C.cold, sub: 'kawal guna app' },
-  { t: T.harga, n: '', a: 'Sekarang, ', b: 'harga', big: 'RM220', unit: '/bulan', note: 'pelan 5 tahun', pill: 'PELAN 5 TAHUN', col: C.ink, sub: 'harga biasa' },
-  { t: T.promo, n: '', a: 'Diskaun 50%, ', b: '9 bulan', big: 'RM110', unit: '/bulan', note: 'bulan 1 hingga 9', pill: 'DISKAUN 50%', col: C.accent, sub: 'harga promosi lg.com/my' },
-  { t: T.hari, n: '', a: 'Kira ', b: 'sehari', big: 'RM3.67', unit: '/hari', note: 'RM110 ÷ 30 hari', pill: 'DISKAUN 50%', col: C.accent, sub: '9 bulan pertama' },
-  { t: T.servis, n: '', a: 'Servis ', b: 'termasuk', big: '10×', unit: 'servis', note: 'setiap 6 bulan, 5 tahun', pill: 'TERMASUK', col: GREEN, sub: 'juruteknik LG' },
-  { t: T.wrap, n: '', a: 'Basuh + kering, ', b: 'satu menara', big: 'RM110', unit: '/bulan', note: '9 bulan pertama', pill: 'LG SUBSCRIBE', col: C.accent, sub: 'WT1410NHEG' },
+  { t: T.harga, n: '', a: 'Sekarang, ', b: 'harga', big: 'RM169', unit: '/bulan', note: 'harga biasa', pill: 'HARGA BIASA', col: C.ink, sub: 'sebulan' },
+  { t: T.promo, n: '', a: 'Separuh harga, ', b: '9 bulan', big: 'RM85', unit: '/bulan', note: 'bulan 1 hingga 9', pill: 'SEPARUH HARGA', col: C.accent, sub: '9 bulan pertama' },
+  { t: T.hari, n: '', a: 'Kira ', b: 'sehari', big: 'RM2.83', unit: '/hari', note: 'RM85 ÷ 30 hari', pill: 'SEPARUH HARGA', col: C.accent, sub: '9 bulan pertama' },
+  { t: T.servis, n: '', a: 'Servis ', b: 'termasuk', big: '6', unit: 'bulan sekali', note: 'servis juruteknik LG', pill: 'TERMASUK', col: GREEN, sub: 'juruteknik LG' },
+  { t: T.wrap, n: '', a: 'Basuh + kering, ', b: 'satu menara', big: 'RM85', unit: '/bulan', note: '9 bulan pertama', pill: 'LG SUBSCRIBE', col: C.accent, sub: 'WT1410NHB' },
 ];
 const stepAt = (t) => { let i = 0; STEPS.forEach((s, j) => { if (t >= s.t) i = j; }); return i; };
 
 const HITS = [
   [0.0, 'open', 'impact'],
   [at(7), 'WashTower', 'bell', { pitch: 'E6' }],
-  [at(13), 'RM110', 'coins'],
+  [at(13), 'RM85', 'coins'],
   [T.bedah, 'glass shell', 'whoosh', { len: 0.6, from: 400, to: 5000 }],
   [T.s1, '1', 'impact'],
   [at(20), 'split', 'riser', { len: 0.5 }],
@@ -62,18 +62,18 @@ const HITS = [
   [at(70), 'tak bongkok', 'boing', { pitch: 'C5', to: 'G5' }],
   [at(76), 'ThinQ', 'blip', { pitch: 'C6' }],
   [T.harga, 'harga', 'impact'],
-  [at(82), 'RM220', 'thud', { pitch: 90 }],
-  [at(88), 'strike', 'whoosh', { len: 0.3, from: 2000, to: 6000 }],
-  [at(92), 'RM110', 'coins'],
+  [at(81), 'RM169', 'thud', { pitch: 90 }],
+  [at(87), 'strike', 'whoosh', { len: 0.3, from: 2000, to: 6000 }],
+  [at(89), 'RM85', 'coins'],
   [T.hari, 'sehari', 'tick'],
-  [at(97), 'RM3.67', 'bell', { pitch: 'A5' }],
+  [at(94), 'RM2.83', 'bell', { pitch: 'A5' }],
   [T.servis, 'servis', 'whoosh', { len: 0.4 }],
-  [at(106), 'tok', 'tok', { pitch: 'G5' }], [at(106) + 0.19, 'tok', 'tok', { pitch: 'G5' }],
-  ...Array.from({ length: 10 }, (_, k) => [at(109) + k * 0.09, `visit ${k + 1}`, 'tick']),
+  [at(103), 'tok', 'tok', { pitch: 'G5' }], [at(103) + 0.19, 'tok', 'tok', { pitch: 'G5' }],
+  [at(107), '6 bulan', 'bell', { pitch: 'E6' }],
   [T.wrap, 'wrap', 'whoosh', { len: 0.4 }],
   [T.cta, 'cta', 'impact'],
-  [at(121), 'link', 'pop', { pitch: 'C6' }],
-  [at(123), 'bio', 'bell', { pitch: 'A5' }],
+  [at(116), 'link', 'pop', { pitch: 'C6' }],
+  [at(118), 'bio', 'bell', { pitch: 'A5' }],
 ].map(([s, ...r]) => [B(s), ...r]);
 
 // ------------------------------------------------------------------ machine state
@@ -89,7 +89,7 @@ const win = (t, a, b, r = 0.3) => clamp(prog(t, a, a + r) - prog(t, b, b + r));
 const hot = (t) => ({ washdrum: win(t, at(21), at(26)), drydrum: win(t, at(27), at(30)), motor: win(t, at(35), T.s3 - 0.3), jets: win(t, at(49), T.s4 - 0.3) });
 const split = (t) => E.outBack(prog(t, at(20), at(20) + 0.5)) - E.inCubic(prog(t, at(30) - 0.15, at(30)));
 const jets = (t) => win(t, at(54), T.s4 - 0.4, 0.2);
-const hop = (t) => 0.06 * Math.max(0, M.ring(t - at(30), 2.4, 4.5)) + 0.06 * Math.max(0, M.ring(t - at(92), 2.4, 4.5));
+const hop = (t) => 0.06 * Math.max(0, M.ring(t - at(30), 2.4, 4.5)) + 0.06 * Math.max(0, M.ring(t - at(89), 2.4, 4.5));
 function display(t) {
   if (t >= at(71) && t < T.harga) return { top: 'LG ThinQ', big: 'ON', col: '#ff6b8f' };
   return { top: 'WASH + DRY', big: '14 | 10', col: '#7fd4ff' };
@@ -144,7 +144,7 @@ function counter(ctx, t) {
     const k = sp(t, s.t, SPRING.bouncy), out = E.inCubic(prog(t, (STEPS[i + 1]?.t ?? 99) - 0.2, (STEPS[i + 1]?.t ?? 99)));
     ctx.save(); ctx.translate(S.x, yb + (1 - clamp(k)) * 40); ctx.globalAlpha = clamp(k * 1.6) * (1 - out);
     const f = font(140, 900, DISPLAY);
-    text(ctx, s.big, 0, 0, f, s.col === GREEN ? GREEN : s.big.startsWith('RM1') || s.big.startsWith('RM3') ? C.accent : C.ink, 'left', -4);
+    text(ctx, s.big, 0, 0, f, s.col === GREEN || s.col === C.accent ? s.col : C.ink, 'left', -4);
     ctx.font = f; ctx.letterSpacing = '-4px'; const nw = ctx.measureText(s.big).width; ctx.letterSpacing = '0px';
     text(ctx, s.unit, nw + 16, -6, font(40, 700, UI), C.grey);
     text(ctx, s.note, nw + 16, -56, font(26, 700, UI), '#9a9ca1');
@@ -189,7 +189,7 @@ function card(ctx, x, y, w, h, t0, t1, t, body) {
 
 function overlays(ctx, t) {
   const P = (n) => TOWER.project(n, W, H);
-  stamp(ctx, 'RM110?!', W / 2 + 160, 1250, at(13), t, { size: 130, hold: 1.4 });
+  stamp(ctx, 'RM85?!', W / 2 + 160, 1250, at(13), t, { size: 130, hold: 1.4 });
   stamp(ctx, 'JOM BEDAH!', W / 2, 1250, at(16), t, { size: 96, rot: 0.08, col: C.cold, hold: 0.9 });
   // 1: two machines, one body
   callout(ctx, 'MESIN BASUH 14KG', P('washer'), 80, 170, at(21), T.s2 - 0.3, t, { bg: C.accent });
@@ -225,8 +225,8 @@ function overlays(ctx, t) {
     }
   }
   // price: the plan card, then the per-day value, then what the plan includes
-  card(ctx, S.x, 640, 500, lerp(320, 520, E.outCubic(prog(t, at(105), at(105) + 0.4))), at(81), T.wrap - 0.3, t, (c, w) => {
-    text(c, 'PELAN 5 TAHUN', 34, 60, font(28, 700, UI), C.grey, 'left', 3);
+  card(ctx, S.x, 640, 500, lerp(320, 500, E.outCubic(prog(t, at(102), at(102) + 0.4))), at(80), T.wrap - 0.3, t, (c, w) => {
+    text(c, 'HARGA SEBULAN', 34, 60, font(28, 700, UI), C.grey, 'left', 3);
     const row = (y, label, val, t0, col = C.ink, strike = 0) => {
       const k = sp(t, t0, SPRING.bouncy); if (k <= 0) return;
       c.save(); c.globalAlpha = clamp(k * 1.5); c.translate((1 - clamp(k)) * -40, 0);
@@ -235,24 +235,22 @@ function overlays(ctx, t) {
       if (strike > 0) { c.fillStyle = C.accent; c.fillRect(w - 34 - 230 * strike, y - 10, 230 * strike, 8); }
       c.restore();
     };
-    row(150, 'Bulan 1–9', t >= at(92) ? 'RM110' : 'RM220', at(82), t >= at(92) ? C.accent : C.ink, t >= at(88) && t < at(92) ? E.outCubic(prog(t, at(88), at(88) + 0.4)) : 0);
-    row(250, 'Bulan 10–60', 'RM220', at(83));
-    const v = sp(t, at(105), SPRING.bouncy);
+    row(150, 'Bulan 1–9', t >= at(89) ? 'RM85' : 'RM169', at(81), t >= at(89) ? C.accent : C.ink, t >= at(87) && t < at(89) ? E.outCubic(prog(t, at(87), at(87) + 0.4)) : 0);
+    row(250, 'Bulan 10 dst.', 'RM169', at(82));
+    const v = sp(t, at(102), SPRING.bouncy);
     if (v > 0) {
       c.save(); c.globalAlpha = clamp(v * 1.5);
       c.fillStyle = '#efe9df'; c.fillRect(34, 300, w - 68, 3);
       text(c, 'Termasuk', 34, 370, font(30, 700, UI), C.grey);
       text(c, 'Servis juruteknik', 34, 420, font(36, 900, DISPLAY), C.ink);
-      for (let k = 0; k < 10; k++) {
-        const d = sp(t, at(109) + k * 0.09, SPRING.bouncy); if (d <= 0) continue;
-        c.beginPath(); c.arc(50 + k * 44, 475, 15 * clamp(d, 0, 1.2), 0, TAU); c.fillStyle = GREEN; c.fill();
-      }
+      const d = sp(t, at(107), SPRING.bouncy);
+      if (d > 0) { c.save(); c.globalAlpha = clamp(d * 1.5); text(c, 'setiap 6 bulan sekali', 34, 466, font(32, 700, UI), GREEN); c.restore(); }
       c.restore();
     }
   });
-  stamp(ctx, '-50%!', W / 2 + 200, 1300, at(89), t, { size: 150, hold: 1.4 });
-  stamp(ctx, 'RM3.67 SEHARI', W / 2, 1300, at(103), t, { size: 96, col: GREEN, hold: 1.4 });
-  stamp(ctx, 'TOK TOK!', W / 2 + 200, 1300, at(106), t, { size: 110, col: C.cold, hold: 1.0 });
+  stamp(ctx, 'SEPARUH!', W / 2 + 120, 1300, at(87), t, { size: 130, hold: 1.4 });
+  stamp(ctx, 'RM2.83 SEHARI', W / 2, 1300, at(100), t, { size: 96, col: GREEN, hold: 1.2 });
+  stamp(ctx, 'TOK TOK!', W / 2 + 200, 1300, at(103), t, { size: 110, col: C.cold, hold: 1.0 });
 }
 
 const LINES = (() => {
@@ -291,7 +289,7 @@ function cta(ctx, t, IMG) {
   if (pk > 0 && IMG.front) {
     ctx.save(); ctx.globalAlpha = clamp(pk * 1.5); ctx.translate(0, (1 - clamp(pk)) * 120);
     rrect(ctx, S.x, 330, 380, 900, 34); ctx.fillStyle = '#fff'; ctx.fill();
-    M.crop(ctx, IMG.front, [425, 15, 250, 700], S.x + 40, 380, 300, 840);
+    M.crop(ctx, IMG.front, [600, 25, 400, 1015], S.x + 40, 400, 300, 761);
     ctx.restore();
   }
   const x = S.x + 420;
@@ -299,15 +297,15 @@ function cta(ctx, t, IMG) {
   kinetic(ctx, 'WashTower', x, 580, 92, '#fff', T.cta + 0.3, 99, t);
   kinetic(ctx, '14kg + 10kg', x, 660, 48, '#fff', T.cta + 0.4, 99, t, { fam: UI, weight: 700, track: 0, stagger: 0.012 });
   kinetic(ctx, 'dari', x, 790, 44, 'rgba(255,255,255,0.8)', T.cta + 0.55, 99, t, { fam: UI, weight: 700, track: 0 });
-  kinetic(ctx, 'RM110', x, 920, 140, '#fff', T.cta + 0.6, 99, t);
+  kinetic(ctx, 'RM85', x, 920, 140, '#fff', T.cta + 0.6, 99, t);
   kinetic(ctx, '/bulan*', x, 990, 48, '#fff', T.cta + 0.7, 99, t, { fam: UI, weight: 700, track: 0 });
-  const bk = sp(t, at(121), SPRING.bouncy);
+  const bk = sp(t, at(116), SPRING.bouncy);
   if (bk > 0) {
     ctx.save(); ctx.translate(S.x, 1290 + (1 - bk) * 120); ctx.globalAlpha = clamp(bk * 1.5);
     rrect(ctx, 0, 0, S.w, 200, 34); ctx.fillStyle = '#fff'; ctx.fill();
     text(ctx, 'tekan link', 50, 74, font(42, 700, UI), C.grey);
     text(ctx, 'DI BIO', 50, 172, font(100, 900, DISPLAY), C.accent, 'left', -3);
-    const ay = 130 - 14 * Math.abs(Math.sin(Math.max(0, t - at(123)) * 5)) * clamp(t - at(123));
+    const ay = 130 - 14 * Math.abs(Math.sin(Math.max(0, t - at(118)) * 5)) * clamp(t - at(118));
     ctx.translate(S.w - 120, ay);
     ctx.beginPath(); ctx.moveTo(0, -80); ctx.lineTo(50, -26); ctx.lineTo(18, -26); ctx.lineTo(18, 36); ctx.lineTo(-18, 36); ctx.lineTo(-18, -26); ctx.lineTo(-50, -26); ctx.closePath();
     ctx.fillStyle = C.accent; ctx.fill();
@@ -315,15 +313,15 @@ function cta(ctx, t, IMG) {
   }
   const fk = clamp(prog(t, T.cta + 0.8, T.cta + 1.2));
   ctx.save(); ctx.globalAlpha = fk;
-  text(ctx, '*Diskaun 50% untuk 9 bulan pertama, kemudian RM220/bulan. Pelan 5 tahun.', W / 2, 1560, font(25, 700, UI), 'rgba(255,255,255,0.85)', 'center');
-  text(ctx, 'Harga dari lg.com/my, Dis 2026. Tertakluk terma LG Subscribe & kawasan pemasangan.', W / 2, 1600, font(25, 700, UI), 'rgba(255,255,255,0.85)', 'center');
+  text(ctx, '*RM85/bulan untuk 9 bulan pertama, kemudian RM169/bulan.', W / 2, 1560, font(25, 700, UI), 'rgba(255,255,255,0.85)', 'center');
+  text(ctx, 'Tertakluk terma LG Subscribe, promosi semasa & kawasan pemasangan.', W / 2, 1600, font(25, 700, UI), 'rgba(255,255,255,0.85)', 'center');
   ctx.restore();
 }
 
 let TOWER = null;
 M.film({
   fonts: [font(100, 900, DISPLAY), font(40, 700, UI)],
-  images: { front: 'assets/front.jpg' },
+  images: { front: 'assets/front-black.jpg' },
   hits: HITS,
   samples: 2,
   async init() {

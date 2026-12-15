@@ -1,4 +1,4 @@
-// One set: an LG Objet WashTower (WT1410NHEG look: green dryer on top, beige washer below, black centre
+// One set: an LG WashTower (WT1410NHB look: Platinum Black body, chrome-ringed tinted doors, black centre
 // control strip) on a plinth in a cream tiled studio. The shell can turn to glass (xray) to show the
 // washer drum, AI Direct Drive motor, TurboWash 360 nozzles and the dryer drum.
 // update() is a pure function of (t, u, opts).
@@ -35,14 +35,14 @@ export function towerSet() {
   const wt = new THREE.Group(); wt.position.set(0, 0.14, 0); scene.add(wt);
   const shells = [];
   const shell = (y0, y1, color) => {
-    const m = mat(color, { roughness: 0.35, metalness: 0.05, transparent: true });
+    const m = mat(color, { roughness: 0.32, metalness: 0.45, transparent: true });
     const b = box(TW, y1 - y0, TD, m); b.position.y = (y0 + y1) / 2; b.castShadow = true; wt.add(b);
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), new THREE.LineBasicMaterial({ color: 0x8b8f96, transparent: true, opacity: 0 }));
     e.position.copy(b.position); wt.add(e);
     shells.push({ m, e });
   };
-  shell(0, 0.9, 0xe9dcc4);      // beige washer
-  shell(1.04, 1.9, 0x6f877a);   // nature-green dryer
+  shell(0, 0.9, 0x2e3034);      // platinum black washer
+  shell(1.04, 1.9, 0x2e3034);   // platinum black dryer
   const strip = box(TW, 0.14, TD, mat(0x1b1d20, { roughness: 0.3 })); strip.position.y = PY; wt.add(strip);
   const disp = G.canvasTexture(512, 128);
   const dispMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.115), new THREE.MeshBasicMaterial({ map: disp, toneMapped: false }));
@@ -53,11 +53,11 @@ export function towerSet() {
   logoMesh.position.set(-0.28, 1.84, FZ + 0.002); wt.add(logoMesh);
 
   // two dark round doors
-  const doorM = new THREE.MeshPhysicalMaterial({ color: 0x15171a, roughness: 0.12, metalness: 0.2, transparent: true, opacity: 0.92 });
+  const doorM = new THREE.MeshPhysicalMaterial({ color: 0x1c2636, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.92 });
   const doors = [WY, DY].map((y) => {
     const g = new THREE.Group(); g.position.set(0, y, FZ + 0.01); wt.add(g);
     const d = new THREE.Mesh(new THREE.CircleGeometry(0.28, 56), doorM); g.add(d);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.02, 10, 56), mat(0x2a2d31, { metalness: 0.5, roughness: 0.3 })); g.add(rim);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.022, 10, 56), mat(0xc9ccd1, { metalness: 0.85, roughness: 0.22 })); g.add(rim);
     return g;
   });
 
