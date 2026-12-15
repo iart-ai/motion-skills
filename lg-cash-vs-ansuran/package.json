@@ -1,0 +1,20 @@
+{
+  "name": "lg-cash-vs-ansuran",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts CashVsAnsuran out/lg-cash-vs-ansuran.mp4 --codec=h264 --crf=18 --audio-codec=aac --audio-bitrate=256k",
+    "sfx": "python3 scripts/make-sfx.py"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/media": "4.0.549",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.8.3"
+  }
+}
