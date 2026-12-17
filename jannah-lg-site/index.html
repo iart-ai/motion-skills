@@ -1,166 +1,19 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nurul Jannah | LG Subscribe Malaysia</title>
-<meta name="claude:search" content="Katalog LG Subscribe Malaysia dengan harga promo bulanan untuk penapis air, penulen udara, mesin basuh, peti sejuk, penghawa dingin dan TV. Pengunjung pilih tempoh kontrak dan jenis servis, kira harga kombo, dan hantar senarai melalui WhatsApp. Reka bentuk putih dengan aksen merah dan tiket promo ungu.">
-<meta name="description" id="metaDesc" content="Katalog LG Subscribe Malaysia dengan harga promo bulanan. Kira harga dan kombo, kemudian WhatsApp Nurul Jannah, LG Subscribe Manager.">
-<meta property="og:title" content="Nurul Jannah | LG Subscribe Malaysia">
-<meta property="og:description" content="Promo Q1 LG Subscribe sehingga 88% OFF yuran bulanan. Kira harga dan kombo di sini.">
-<meta name="theme-color" content="#A50034">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Tamil:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LG Subscribe With Nurul Jannah | LG Subscribe Malaysia</title>
+  <meta name="description" content="LG Subscribe Malaysia dengan Nurul Jannah. Langgan peti sejuk, mesin basuh, penapis air, penulen udara, aircond dan TV LG dengan bayaran bulanan. Kira harga dan WhatsApp kami.">
+  <meta name="theme-color" content="#A50034">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Tamil:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<a class="skip" href="#katalog" data-i="skip">Terus ke katalog</a>
-
-<header class="top">
-  <div class="wrap top__in">
-    <a class="who" href="#">
-      <span class="who__mark" aria-hidden="true">NJ</span>
-      <span><strong>Nurul Jannah</strong><small data-i="role">LG Subscribe Manager</small></span>
-    </a>
-    <div class="top__r">
-      <div class="lang" role="group" aria-label="Bahasa / Language / 语言 / மொழி">
-        <button type="button" data-lang="ms" lang="ms">BM</button>
-        <button type="button" data-lang="en" lang="en">EN</button>
-        <button type="button" data-lang="zh" lang="zh">中文</button>
-        <button type="button" data-lang="ta" lang="ta">தமிழ்</button>
-      </div>
-      <a class="btn btn--wa btn--sm" data-wa href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wa"/></svg><span>WhatsApp</span>
-      </a>
-    </div>
-  </div>
-</header>
-
-<main>
-  <section class="hero wrap">
-    <div class="hero__copy">
-      <p class="hero__hi" data-i="hero.hi">Hai, saya Nurul Jannah dari LG Subscribe Malaysia.</p>
-      <h1>A Complete Home. Today.</h1>
-      <p class="hero__lead" data-i="hero.lead">Langgan peti sejuk, mesin basuh, TV dan banyak lagi dengan bayaran bulanan. Kira harga dan kombo sendiri, kemudian WhatsApp saya untuk uruskan permohonan.</p>
-      <div class="hero__cta">
-        <a class="btn btn--wa" data-wa href="#" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wa"/></svg><span data-i="hero.sub">Langgan sekarang</span></a>
-        <a class="btn btn--ink" href="#katalog" data-i="hero.cat">Lihat katalog</a>
-      </div>
-    </div>
-    <figure class="hero__photo">
-      <img src="img/jannah.jpg" alt="Nurul Jannah, LG Subscribe Manager" width="720" height="800" fetchpriority="high">
-      <figcaption><strong>Nurul Jannah</strong><span data-i="role">LG Subscribe Manager</span><span>019-899 7187</span></figcaption>
-    </figure>
-  </section>
-
-  <section class="wrap promo">
-    <aside class="ticket" aria-label="Promo Q1">
-      <div class="ticket__head">
-        <span data-i="ticket.label">Promo Q1</span>
-        <span data-i="ticket.dates">17 Dis 2026 hingga 31 Mac 2027</span>
-      </div>
-      <div class="ticket__body">
-        <div><p class="ticket__big">88% OFF</p><p class="ticket__sub" data-i="ticket.sub">yuran bulanan untuk bulan-bulan pertama langganan</p></div>
-        <ul class="ticket__list" id="ticketList"></ul>
-      </div>
-    </aside>
-  </section>
-
-  <section id="katalog" class="catalog">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 data-i="cat.title">Pilih produk</h2>
-        <p data-i="cat.sub">Harga paling rendah bagi setiap produk. Tekan produk untuk lihat saiz, kelebihan, tempoh kontrak dan jenis servis.</p>
-      </div>
-    </div>
-    <nav class="chips" aria-label="Kategori">
-      <div class="wrap chips__in" id="chips" role="tablist"></div>
-    </nav>
-    <div class="wrap">
-      <ul class="grid" id="grid"></ul>
-    </div>
-  </section>
-
-  <section class="why wrap" aria-labelledby="why-h">
-    <h2 id="why-h" data-i="why.title">Kenapa langgan, bukan beli?</h2>
-    <ul class="why__list">
-      <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wallet"/></svg><h3 data-i="why1.h">Bayaran bulanan</h3><p data-i="why1.p">Tak perlu keluarkan duit besar sekali gus. Bayar ikut bulan, macam bil biasa.</p></li>
-      <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tool"/></svg><h3 data-i="why2.h">Sentiasa macam baru</h3><p data-i="why2.p">Juruteknik LG datang servis ikut jadual pelan anda, jadi produk kekal dalam keadaan baik.</p></li>
-      <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-shield"/></svg><h3 data-i="why3.h">Dilindungi waranti</h3><p data-i="why3.p">Waranti sepanjang tempoh langganan. Kalau rosak, LG yang uruskan.</p></li>
-      <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-truck"/></svg><h3 data-i="why4.h">Hantar dan pasang</h3><p data-i="why4.p">Penghantaran dan pemasangan percuma oleh pasukan LG.</p></li>
-    </ul>
-  </section>
-
-  <section class="steps wrap" aria-labelledby="steps-h">
-    <h2 id="steps-h" data-i="steps.title">Cara langgan</h2>
-    <ol class="steps__list">
-      <li><h3 data-i="st1.h">Pilih produk dan pelan</h3><p data-i="st1.p">Kira bayaran bulanan di sini. Tambah lebih dari satu produk untuk harga kombo.</p></li>
-      <li><h3 data-i="st2.h">WhatsApp Jannah</h3><p data-i="st2.p">Hantar senarai anda. Saya semak promo paling jimat dan bantu isi permohonan.</p></li>
-      <li><h3 data-i="st3.h">LG hantar dan pasang</h3><p data-i="st3.p">Barang sampai, dipasang, dan anda mula guna. Bayar bulanan sahaja.</p></li>
-    </ol>
-  </section>
-
-  <section class="faq wrap" aria-labelledby="faq-h">
-    <h2 id="faq-h" data-i="faq.title">Soalan lazim</h2>
-    <details><summary data-i="q1">Apa beza pelan 5 tahun dan 7 tahun?</summary><p data-i="a1">Itu tempoh kontrak langganan. Pelan 7 tahun biasanya lebih murah setiap bulan, dan untuk sesetengah produk promo 88% OFF berjalan lebih lama.</p></details>
-    <details><summary data-i="q2">Bagaimana promo 88% OFF dikira?</summary><p data-i="a2">Yuran bulanan dikurangkan 88% untuk beberapa bulan pertama (contohnya 8 atau 12 bulan). Selepas itu bayaran kembali ke harga biasa sehingga tamat kontrak. Setiap produk di sini tunjuk bila harga promo tamat.</p></details>
-    <details><summary data-i="q3">Apa itu harga kombo?</summary><p data-i="a3">Bila anda langgan 2 produk atau lebih (baru, atau tambah kepada langganan sedia ada), setiap produk dapat RM10 OFF sebulan sepanjang kontrak. Kombo dan promo Q1 dikira berasingan. Jannah akan sahkan pilihan yang paling jimat untuk anda.</p></details>
-    <details><summary data-i="q4">Apa maksud jenis servis?</summary><p data-i="a4">Servis berkala bermaksud juruteknik LG datang ikut jadual, contohnya setiap 6 atau 12 bulan. Servis sendiri lebih murah kerana anda jaga produk sendiri. Jannah boleh terangkan pilihan yang sesuai untuk rumah anda.</p></details>
-    <details><summary data-i="q5">Saya ada barang lama. Boleh trade-in?</summary><p data-i="a5">Boleh tanya. Ada promo Trade-In untuk produk tertentu. WhatsApp Jannah untuk semak sama ada barang anda layak.</p></details>
-  </section>
-
-  <section class="end">
-    <div class="wrap end__in">
-      <h2 data-i="end.h">Ada soalan? WhatsApp saya terus.</h2>
-      <p data-i="end.p">Nurul Jannah, LG Subscribe Manager. 019-899 7187</p>
-      <a class="btn btn--wa btn--lg" data-wa href="#" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wa"/></svg><span data-i="end.btn">WhatsApp sekarang</span></a>
-    </div>
-  </section>
-</main>
-
-<footer class="foot wrap">
-  <p data-i="foot">Harga promo sah dari 17 Disember 2026 hingga 31 Mac 2027 dan tertakluk kepada terma dan syarat LG Subscribe. Harga boleh berubah tanpa notis. Gambar, saiz dan spesifikasi produk dari lg.com/my.</p>
-</footer>
-
-<!-- Bar kombo -->
-<div class="tray" id="tray" hidden>
-  <button class="tray__btn" id="trayOpen" type="button">
-    <span class="tray__count" id="trayCount">0</span>
-    <span class="tray__txt"><strong data-i="tray.title">Kombo saya</strong><small id="trayNote"></small></span>
-    <span class="tray__sum" id="traySum"></span>
-  </button>
-</div>
-
-<!-- Butiran produk -->
-<dialog class="sheet" id="sheet" aria-labelledby="sheetName">
-  <div class="sheet__panel">
-    <button class="x" type="button" data-close aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="sheet__body" id="sheetBody"></div>
-  </div>
-</dialog>
-
-<!-- Senarai kombo -->
-<dialog class="sheet" id="combo" aria-labelledby="comboH">
-  <div class="sheet__panel">
-    <button class="x" type="button" data-close aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="sheet__body" id="comboBody"></div>
-  </div>
-</dialog>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></symbol>
-  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7Zm0 0 2.5-3h10L18 7M16 13.5h2"/></symbol>
-  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6L12 3Zm-3.5 9 2.5 2.5L16 9.5"/></symbol>
-  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2.5 6h11v10h-11zM13.5 10h4l3 3v3h-7M6.5 19a1.8 1.8 0 1 0 0-.1M17 19a1.8 1.8 0 1 0 0-.1"/></symbol>
-</svg>
-
-<script src="data.js"></script>
-<script src="i18n.js"></script>
-<script src="calc.js"></script>
-<script src="app.js"></script>
+  <div id="root"></div>
+  <noscript>Sila aktifkan JavaScript untuk melihat katalog LG Subscribe. WhatsApp 019-899 7187.</noscript>
+  <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
