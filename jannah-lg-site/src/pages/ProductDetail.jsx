@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Scale, ShieldCheck, Truck, Wrench, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Check, Plus, Scale, ShieldCheck, Truck, Wrench, ExternalLink } from 'lucide-react';
 import Seo from '../components/Seo.jsx';
 import Gallery from '../components/Gallery.jsx';
 import ProductCard from '../components/ProductCard.jsx';
@@ -8,6 +8,7 @@ import EnquiryForm from '../components/EnquiryForm.jsx';
 import { WaIcon } from '../components/ui.jsx';
 import { useLang } from '../context/Lang.jsx';
 import { useCompare } from '../context/Compare.jsx';
+import { useCombo } from '../context/Combo.jsx';
 import { P, byId } from '../data/products.js';
 import titles from '../data/titles.json';
 import { promoById } from '../data/promotions.js';
@@ -29,6 +30,7 @@ export default function ProductDetail() {
 function Detail({ p }) {
   const { t, lang, colour } = useLang();
   const cmp = useCompare();
+  const combo = useCombo();
   const start = useMemo(() => lowest(p), [p]);
   const [si, setSi] = useState(start.si);
   const [y, setY] = useState(start.y);
@@ -46,6 +48,8 @@ function Detail({ p }) {
   const wa = waUrl(msg);
   const pr = l.promo && p.promo ? promoById(p.promo) : null;
   const inCmp = cmp.has(p.id);
+  const inCombo = combo.get(p.id);
+  const same = inCombo && inCombo.si === si && inCombo.y === y;
   const related = P.filter((x) => x.cat === p.cat && x.id !== p.id).slice(0, 4);
   const official = titles[p.id];
   const desc = `${p.name}: ${money(lowest(p).price)}${t('per')}. ${t('meta.desc')}`.slice(0, 300);
@@ -125,6 +129,8 @@ function Detail({ p }) {
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-wa sm:col-span-2 !min-h-[56px] text-base"><WaIcon className="h-6 w-6" />{t('pd.enq')}</a>
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-red">{t('pd.subNow')}</a>
                 <button type="button" onClick={() => cmp.toggle(p.id)} aria-pressed={inCmp} className={`btn ${inCmp ? 'btn-dark' : 'btn-ghost'}`}><Scale className="h-4 w-4" aria-hidden="true" />{inCmp ? t('pd.rmCmp') : t('pd.addCmp')}</button>
+                <button type="button" onClick={() => (same ? combo.remove(p.id) : combo.set(p.id, si, y))} aria-pressed={!!same} className={`btn sm:col-span-2 ${same ? 'btn-dark' : 'btn-ghost'}`}>{same ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}{same ? t('sh.in') : inCombo ? t('sh.upd') : t('sh.add')}</button>
+                {inCombo && <Link to="/combo" className="btn btn-red sm:col-span-2">{t('tray.title')}</Link>}
               </div>
               <p className="mt-3 text-xs text-lg-muted">{t('ben.note')}</p>
             </section>

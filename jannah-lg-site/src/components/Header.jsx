@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, Scale } from 'lucide-react';
+import { Menu, X, Scale, Calculator } from 'lucide-react';
+import { useCombo } from '../context/Combo.jsx';
 import { useLang } from '../context/Lang.jsx';
 import { useCompare } from '../context/Compare.jsx';
 import { STORE } from '../data/store.js';
@@ -14,6 +15,7 @@ const LINKS = [['/', 'nav.home'], ['/products', 'nav.products'], ['/promotions',
 export default function Header() {
   const { t, lang } = useLang();
   const { ids } = useCompare();
+  const combo = useCombo();
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   useEffect(() => setOpen(false), [loc.pathname]);
@@ -38,6 +40,10 @@ export default function Header() {
 
         <div className="flex items-center gap-2">
           <div className="hidden sm:block"><LangSwitch /></div>
+          <Link to="/combo" aria-label={t('nav.combo')} className="relative grid h-10 w-10 place-items-center rounded-full border border-lg-line hover:border-lg-ink">
+            <Calculator className="h-[18px] w-[18px]" aria-hidden="true" />
+            {combo.items.length > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold text-white">{combo.items.length}</span>}
+          </Link>
           <Link to="/compare" aria-label={t('nav.compare')} className="relative grid h-10 w-10 place-items-center rounded-full border border-lg-line hover:border-lg-ink">
             <Scale className="h-[18px] w-[18px]" aria-hidden="true" />
             {ids.length > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold text-white">{ids.length}</span>}
@@ -60,7 +66,7 @@ export default function Header() {
                 <button type="button" onClick={() => setOpen(false)} aria-label={t('nav.close')} className="grid h-10 w-10 place-items-center rounded-full border border-lg-line"><X className="h-5 w-5" aria-hidden="true" /></button>
               </div>
               <nav className="mt-6 grid gap-1 overflow-y-auto" aria-label="Mobile">
-                {[...LINKS, ['/compare', 'nav.compare'], ['/faq', 'nav.faq']].map(([to, k]) => (
+                {[...LINKS, ['/combo', 'nav.combo'], ['/compare', 'nav.compare'], ['/faq', 'nav.faq']].map(([to, k]) => (
                   <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `rounded-xl px-3 py-3.5 text-lg font-bold ${isActive ? 'bg-lg-grey text-brand' : ''}`}>{t(k)}</NavLink>
                 ))}
               </nav>

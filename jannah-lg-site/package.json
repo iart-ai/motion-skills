@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "node scripts/seo.mjs && vite build",
     "preview": "vite preview",
-    "test": "node --test src/lib/calc.test.js"
+    "test": "node --test src/lib/calc.test.js src/lib/combo.test.js"
   },
   "dependencies": {
     "framer-motion": "^11.11.0",

@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { LangProvider } from './context/Lang.jsx';
 import { CompareProvider } from './context/Compare.jsx';
+import { ComboProvider } from './context/Combo.jsx';
 import './index.css';
 
 createRoot(document.getElementById('root')).render(
@@ -11,7 +12,9 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <LangProvider>
         <CompareProvider>
-          <App />
+          <ComboProvider>
+            <App />
+          </ComboProvider>
         </CompareProvider>
       </LangProvider>
     </BrowserRouter>

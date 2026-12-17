@@ -7,7 +7,7 @@ import { WaIcon } from './ui.jsx';
 export default function WhatsAppFloat() {
   const { t, lang } = useLang();
   const { pathname } = useLocation();
-  const hideMobile = pathname.startsWith('/product/');
+  const hideMobile = pathname.startsWith('/product/') || pathname === '/combo';
   return (
     <a href={waUrl(generalMessage(lang))} target="_blank" rel="noopener noreferrer" aria-label={t('wa.float')}
       className={`fixed bottom-5 right-4 z-30 h-14 w-14 place-items-center rounded-full bg-[#128C4A] text-white shadow-xl transition hover:scale-105 active:scale-95 ${hideMobile ? 'hidden lg:grid' : 'grid'}`}>
