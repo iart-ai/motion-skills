@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-white text-lg-ink font-sans antialiased; }
+  :focus-visible { @apply outline outline-[3px] outline-offset-2 outline-lg-bright; }
+  h1, h2, h3 { @apply tracking-tight; }
+  :lang(ta) h1, :lang(ta) h2, :lang(ta) h3 { line-height: 1.25; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-page px-4 sm:px-6; }
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition duration-200 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-red { @apply bg-brand text-white hover:bg-lg-deep; }
+  .btn-wa { @apply bg-[#128C4A] text-white hover:bg-[#0E7A40]; }
+  .btn-dark { @apply bg-lg-ink text-white hover:bg-black; }
+  .btn-ghost { @apply border border-lg-line bg-white text-lg-ink hover:border-lg-ink; }
+  .btn-light { @apply bg-white text-lg-ink hover:bg-lg-grey; }
+  .btn-outline-light { @apply border border-white/70 text-white hover:bg-white hover:text-lg-ink; }
+  .btn-sm { @apply min-h-[40px] px-4 py-2 text-[13px]; }
+  .chip { @apply inline-flex min-h-[40px] items-center rounded-full border border-lg-line bg-white px-4 text-sm font-semibold transition hover:border-lg-ink; }
+  .chip[aria-pressed='true'] { @apply border-lg-ink bg-lg-ink text-white; }
+  .field { @apply w-full rounded-xl border border-lg-line bg-white px-4 py-3 text-base outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20; }
+  .label { @apply mb-1.5 block text-sm font-semibold; }
+  .h2 { @apply text-3xl font-extrabold leading-tight sm:text-4xl; }
+  .eyebrow { @apply text-sm font-bold text-brand; }
+}
+
+.bar { height: 6px; border-radius: 99px; background: #e8e8ec; overflow: hidden; display: flex; }
+.bar > i { display: block; height: 100%; border-radius: 99px; background: #6a2c91; }
+.bar.flat > i { background: #0b7a5a; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

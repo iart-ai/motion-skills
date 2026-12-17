@@ -1,0 +1,17 @@
+import { useLocation } from 'react-router-dom';
+import { useLang } from '../context/Lang.jsx';
+import { waUrl, generalMessage } from '../lib/whatsapp.js';
+import { WaIcon } from './ui.jsx';
+
+// Butang WhatsApp terapung. Disembunyikan di halaman produk (ada bar CTA sendiri).
+export default function WhatsAppFloat() {
+  const { t, lang } = useLang();
+  const { pathname } = useLocation();
+  const hideMobile = pathname.startsWith('/product/');
+  return (
+    <a href={waUrl(generalMessage(lang))} target="_blank" rel="noopener noreferrer" aria-label={t('wa.float')}
+      className={`fixed bottom-5 right-4 z-30 h-14 w-14 place-items-center rounded-full bg-[#128C4A] text-white shadow-xl transition hover:scale-105 active:scale-95 ${hideMobile ? 'hidden lg:grid' : 'grid'}`}>
+      <WaIcon className="h-7 w-7" />
+    </a>
+  );
+}

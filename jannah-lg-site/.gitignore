@@ -1,1 +1,5 @@
-.netlify/
+node_modules
+dist
+.netlify
+public/sitemap.xml
+public/robots.txt
