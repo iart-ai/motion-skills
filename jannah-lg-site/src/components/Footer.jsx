@@ -16,7 +16,7 @@ export default function Footer() {
         <div>
           <div className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-full bg-brand text-[15px] font-extrabold">LG</span><strong className="text-lg">{STORE.name}</strong></div>
           <p className="mt-4 max-w-sm text-sm text-white/70">{t('ft.tag', [STORE.manager])}</p>
-          <p className="mt-3 text-sm text-white/70">{STORE.whatsappDisplay} · {STORE.branch.name}</p>
+          <p className="mt-3 text-sm text-white/70">{STORE.whatsappDisplay} · {STORE.branch.street}</p>
         </div>
         {col(t('nav.products'), [['/products', 'nav.products'], ['/categories', 'nav.cats'], ['/promotions', 'nav.promos'], ['/compare', 'nav.compare']])}
         {col('LG Subscribe', [['/about', 'nav.about'], ['/faq', 'nav.faq'], ['/contact', 'nav.contact']])}

@@ -7,15 +7,18 @@ export const STORE = {
   // Nombor yang menerima semua pertanyaan dari laman ini (format antarabangsa, tanpa +).
   whatsapp: import.meta.env.VITE_WHATSAPP || '60198997187',
   whatsappDisplay: '019-899 7187',
-  // Talian kedai cawangan. Dipaparkan di halaman Hubungi.
+  // Kedai cawangan. Dipaparkan di halaman Hubungi. WhatsApp sama dengan nombor utama.
   branch: {
-    name: 'LG SUBSCRIBE KIPMALL BANGI',
-    addressLines: ['Level 2, KipMall Bangi,', 'Bandar Baru Bangi, Selangor.'],
+    name: 'LG SUBSCRIBE',
+    addressLines: ['Level 30, Mercu Aspire 3, Jalan Bangsar,', 'KL Eco City, 59200 Kuala Lumpur,', 'Wilayah Persekutuan Kuala Lumpur'],
+    street: 'Level 30, Mercu Aspire 3, Jalan Bangsar, KL Eco City',
+    locality: 'Kuala Lumpur', postalCode: '59200', region: 'Wilayah Persekutuan Kuala Lumpur',
     hours: '10:00 AM – 10:00 PM',
-    whatsapp: '60139097196',
-    whatsappDisplay: '013-909 7196',
-    website: 'https://www.lgkipmallbangi.com',
-    mapQuery: 'KIP Mall Bangi, Bandar Baru Bangi, Selangor',
+    // Kosongkan website jika tiada; barisnya tidak dipaparkan.
+    website: '',
+    mapQuery: 'Level 30, Mercu Aspire 3, Jalan Bangsar, KL Eco City, 59200 Kuala Lumpur',
+    // Tempat Google Maps pilihan pemilik (untuk butang Buka dalam Maps).
+    mapLink: 'https://www.google.com/maps?ftid=0x31cc4b0065caf8b3:0x8a7333cc83907bc3&hl=en&gl=my',
   },
   // Tambah pautan media sosial rasmi di sini. Kosong = tidak dipaparkan.
   social: [],
