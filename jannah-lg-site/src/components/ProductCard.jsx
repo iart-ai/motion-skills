@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Scale, Check } from 'lucide-react';
+import { Scale, Check, Plus } from 'lucide-react';
 import { useLang } from '../context/Lang.jsx';
 import { useCompare } from '../context/Compare.jsx';
+import { useCombo } from '../context/Combo.jsx';
 import { summary, sizeLine, modelOf, money, promoDuration, priceLine, planEn } from '../lib/format.js';
 import { waUrl, productMessage } from '../lib/whatsapp.js';
 import { Img, Placeholder, WaIcon } from './ui.jsx';
@@ -9,9 +10,11 @@ import { Img, Placeholder, WaIcon } from './ui.jsx';
 export default function ProductCard({ p }) {
   const { t, lang } = useLang();
   const cmp = useCompare();
+  const combo = useCombo();
   const s = summary(p);
   const size = sizeLine(p);
   const inCmp = cmp.has(p.id);
+  const inCombo = !!combo.get(p.id);
   const onCompare = () => { cmp.toggle(p.id); };
   const msg = productMessage({ product: p.name, model: modelOf(p), planText: planEn(p, s.si, s.y), priceLine: priceLine(s.l), lang });
   const tag = s.promo ? (s.promo.kind.t === 'pct' ? '88% OFF' : t('tag.off', [s.promo.kind.rm])) : null;
@@ -52,6 +55,7 @@ export default function ProductCard({ p }) {
             <Link to={`/product/${p.id}`} className="btn btn-dark btn-sm col-span-2 sm:col-span-1">{t('pc.view')}</Link>
             <a href={waUrl(msg)} target="_blank" rel="noopener noreferrer" aria-label={`${t('pc.enq')}: ${p.name}`} className="btn btn-wa btn-sm !px-3"><WaIcon className="h-[18px] w-[18px]" /></a>
             <button type="button" onClick={onCompare} aria-pressed={inCmp} aria-label={`${inCmp ? t('pd.rmCmp') : t('pd.addCmp')}: ${p.name}`} className={`btn btn-sm !px-3 ${inCmp ? 'btn-red' : 'btn-ghost'}`}><Scale className="h-[18px] w-[18px]" aria-hidden="true" /></button>
+            <button type="button" onClick={() => (inCombo ? combo.remove(p.id) : combo.set(p.id, s.si, s.y))} aria-pressed={inCombo} aria-label={t(inCombo ? 'rm.aria' : 'add.aria', [p.name])} className={`btn btn-sm col-span-2 sm:col-span-3 ${inCombo ? 'btn-dark' : 'btn-ghost'}`}>{inCombo ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}{inCombo ? t('sh.in') : t('sh.add')}</button>
           </div>
         </div>
       </div>

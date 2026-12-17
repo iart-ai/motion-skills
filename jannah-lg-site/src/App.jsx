@@ -4,12 +4,14 @@ import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import WhatsAppFloat from './components/WhatsAppFloat.jsx';
 import CompareBar from './components/CompareBar.jsx';
+import ComboBar from './components/ComboBar.jsx';
 import { useLang } from './context/Lang.jsx';
 import Home from './pages/Home.jsx';
 const Products = lazy(() => import('./pages/Products.jsx'));
 const Categories = lazy(() => import('./pages/Categories.jsx'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail.jsx'));
 const Promotions = lazy(() => import('./pages/Promotions.jsx'));
+const ComboPage = lazy(() => import('./pages/ComboPage.jsx'));
 const Compare = lazy(() => import('./pages/Compare.jsx'));
 const About = lazy(() => import('./pages/About.jsx'));
 const Contact = lazy(() => import('./pages/Contact.jsx'));
@@ -40,6 +42,7 @@ export default function App() {
           <Route path="/category/:cat" element={<Products />} />
           <Route path="/product/:id" element={<ProductDetail />} />
           <Route path="/promotions" element={<Promotions />} />
+          <Route path="/combo" element={<ComboPage />} />
           <Route path="/compare" element={<Compare />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
@@ -53,6 +56,7 @@ export default function App() {
       <Footer />
       <WhatsAppFloat />
       <CompareBar />
+      <ComboBar />
     </>
   );
 }

@@ -5,7 +5,7 @@ export const STORE = {
   name: 'LG Subscribe With Nurul Jannah',
   manager: 'Nurul Jannah',
   // Nombor yang menerima semua pertanyaan dari laman ini (format antarabangsa, tanpa +).
-  whatsapp: import.meta.env.VITE_WHATSAPP || '60198997187',
+  whatsapp: import.meta.env?.VITE_WHATSAPP || '60198997187',
   whatsappDisplay: '019-899 7187',
   // Kedai cawangan. Dipaparkan di halaman Hubungi. WhatsApp sama dengan nombor utama.
   branch: {
@@ -22,5 +22,5 @@ export const STORE = {
   },
   // Tambah pautan media sosial rasmi di sini. Kosong = tidak dipaparkan.
   social: [],
-  siteUrl: import.meta.env.VITE_SITE_URL || 'https://nuruljannah-lg-subscribe-r4w0.netlify.app',
+  siteUrl: import.meta.env?.VITE_SITE_URL || 'https://nuruljannah-lg-subscribe-r4w0.netlify.app',
 };
