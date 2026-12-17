@@ -53,10 +53,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Hero */
 .hero { display: grid; gap: 2rem; padding-block: 2.5rem 3rem; align-items: center; }
 .hero__hi { color: var(--lg); font-weight: 700; margin-bottom: .9rem; }
-.hero h1 { font: 800 clamp(2.4rem, 1.6rem + 4vw, 4.4rem)/1.02 var(--display); letter-spacing: -.025em; max-width: 13ch; }
+.hero h1 { font: 800 clamp(2.6rem, 1.7rem + 4.4vw, 5rem)/1 var(--display); letter-spacing: -.025em; max-width: 12ch; }
 .hero__lead { margin-top: 1.1rem; color: var(--muted); font-size: 1.08rem; max-width: 46ch; }
 .hero__cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.6rem; }
-@media (min-width: 900px) { .hero { grid-template-columns: 1.15fr .85fr; gap: 3rem; padding-block: 4rem 4.5rem; } }
+.hero { grid-template-columns: minmax(0,1fr); padding-bottom: 1rem; }
+.hero__photo { margin: 0; position: relative; max-width: 440px; justify-self: center; width: 100%; }
+.hero__photo img { width: 100%; height: auto; mix-blend-mode: multiply; border-radius: 0 0 28px 28px; }
+.hero__photo figcaption { position: absolute; left: 0; bottom: 22%; background: var(--lg); color: #fff; padding: .7rem 1.1rem .75rem; border-radius: 0 14px 14px 0; display: grid; line-height: 1.3; box-shadow: 0 10px 24px -12px rgba(165,0,52,.7); }
+.hero__photo figcaption span { font-size: .8rem; opacity: .9; }
+.promo { padding-bottom: 1rem; }
+@media (min-width: 900px) { .hero { grid-template-columns: 1.1fr .9fr; gap: 3rem; padding-block: 3rem 0; align-items: end; } .hero__copy { padding-bottom: 4rem; } .hero__photo { justify-self: end; } }
 
 /* Tiket promo: tepi bertakuk macam tiket sebenar */
 .ticket { position: relative; color: #fff; background: var(--promo); border-radius: 22px; padding: 1.6rem 1.5rem 1.4rem;
@@ -66,6 +72,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ticket__head span:first-child { background: #fff; color: var(--promo); padding: .15rem .6rem; border-radius: 999px; font-weight: 700; }
 .ticket__big { font: 800 clamp(3.6rem, 2.4rem + 5vw, 5.6rem)/.95 var(--display); letter-spacing: -.03em; margin-top: 1rem; }
 .ticket__sub { margin-top: .4rem; opacity: .9; max-width: 30ch; }
+.ticket__body { display: grid; gap: 1rem; }
+@media (min-width: 760px) { .ticket__body { grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: end; } .ticket__list { margin-top: 1rem !important; } }
 .ticket__list { list-style: none; margin: 1.5rem 0 0; padding: 1.1rem 0 0; border-top: 2px dashed rgba(255, 255, 255, .35); display: grid; gap: .55rem; }
 .ticket__list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .ticket__list b { font: 800 1.35rem var(--display); }
