@@ -12,7 +12,7 @@ export default function Seo({ title, description, path = '/', image, jsonLd }) {
   useEffect(() => {
     const full = title.includes('LG Subscribe') ? title : `${title} | LG Subscribe With Nurul Jannah`;
     const url = STORE.siteUrl + path;
-    const img = STORE.siteUrl + (image || '/img/brand/hq-day.jpg');
+    const img = STORE.siteUrl + (image || '/img/brand/og-showroom.jpg');
     document.title = full;
     const meta = (name, val, prop) => set(`meta[${prop ? 'property' : 'name'}="${name}"]`, 'content', val, () => { const m = document.createElement('meta'); m.setAttribute(prop ? 'property' : 'name', name); return m; });
     meta('description', description);
