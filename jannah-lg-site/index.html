@@ -5,55 +5,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nurul Jannah | LG Subscribe Malaysia</title>
 <meta name="claude:search" content="Katalog LG Subscribe Malaysia dengan harga promo bulanan untuk penapis air, penulen udara, mesin basuh, peti sejuk, penghawa dingin dan TV. Pengunjung pilih tempoh kontrak dan jenis servis, kira harga kombo, dan hantar senarai melalui WhatsApp. Reka bentuk putih dengan aksen merah dan tiket promo ungu.">
-<meta name="description" content="Langgan produk LG dengan bayaran bulanan. Promo Q1 sehingga 88% OFF yuran bulanan. Kira harga dan kombo, kemudian WhatsApp Nurul Jannah, LG Subscribe Manager.">
+<meta name="description" id="metaDesc" content="Katalog LG Subscribe Malaysia dengan harga promo bulanan. Kira harga dan kombo, kemudian WhatsApp Nurul Jannah, LG Subscribe Manager.">
 <meta property="og:title" content="Nurul Jannah | LG Subscribe Malaysia">
 <meta property="og:description" content="Promo Q1 LG Subscribe sehingga 88% OFF yuran bulanan. Kira harga dan kombo di sini.">
 <meta name="theme-color" content="#A50034">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Tamil:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="skip" href="#katalog">Terus ke katalog</a>
+<a class="skip" href="#katalog" data-i="skip">Terus ke katalog</a>
 
 <header class="top">
   <div class="wrap top__in">
     <a class="who" href="#">
       <span class="who__mark" aria-hidden="true">NJ</span>
-      <span><strong>Nurul Jannah</strong><small>LG Subscribe Manager</small></span>
+      <span><strong>Nurul Jannah</strong><small data-i="role">LG Subscribe Manager</small></span>
     </a>
-    <a class="btn btn--wa btn--sm" data-wa href="#" target="_blank" rel="noopener">
-      <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wa"/></svg><span>WhatsApp</span>
-    </a>
+    <div class="top__r">
+      <div class="lang" role="group" aria-label="Bahasa / 语言 / மொழி">
+        <button type="button" data-lang="ms" lang="ms">BM</button>
+        <button type="button" data-lang="zh" lang="zh">中文</button>
+        <button type="button" data-lang="ta" lang="ta">தமிழ்</button>
+      </div>
+      <a class="btn btn--wa btn--sm" data-wa href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wa"/></svg><span>WhatsApp</span>
+      </a>
+    </div>
   </div>
 </header>
 
 <main>
   <section class="hero wrap">
     <div class="hero__copy">
-      <p class="hero__hi">Hai, saya Nurul Jannah dari LG Subscribe Malaysia.</p>
+      <p class="hero__hi" data-i="hero.hi">Hai, saya Nurul Jannah dari LG Subscribe Malaysia.</p>
       <h1>A Complete Home. Today.</h1>
-      <p class="hero__lead">Langgan peti sejuk, mesin basuh, TV dan banyak lagi dengan bayaran bulanan. Kira harga dan kombo sendiri, kemudian WhatsApp saya untuk uruskan permohonan.</p>
+      <p class="hero__lead" data-i="hero.lead">Langgan peti sejuk, mesin basuh, TV dan banyak lagi dengan bayaran bulanan. Kira harga dan kombo sendiri, kemudian WhatsApp saya untuk uruskan permohonan.</p>
       <div class="hero__cta">
-        <a class="btn btn--wa" data-wa href="#" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wa"/></svg><span>Subscribe now</span></a>
-        <a class="btn btn--ink" href="#katalog">View catalog</a>
+        <a class="btn btn--wa" data-wa href="#" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wa"/></svg><span data-i="hero.sub">Langgan sekarang</span></a>
+        <a class="btn btn--ink" href="#katalog" data-i="hero.cat">Lihat katalog</a>
       </div>
     </div>
     <figure class="hero__photo">
       <img src="img/jannah.jpg" alt="Nurul Jannah, LG Subscribe Manager" width="720" height="800" fetchpriority="high">
-      <figcaption><strong>Nurul Jannah</strong><span>LG Subscribe Manager</span><span>019-899 7187</span></figcaption>
+      <figcaption><strong>Nurul Jannah</strong><span data-i="role">LG Subscribe Manager</span><span>019-899 7187</span></figcaption>
     </figure>
   </section>
 
   <section class="wrap promo">
     <aside class="ticket" aria-label="Promo Q1">
       <div class="ticket__head">
-        <span>Promo Q1</span>
-        <span>17 Dis 2026 hingga 31 Mac 2027</span>
+        <span data-i="ticket.label">Promo Q1</span>
+        <span data-i="ticket.dates">17 Dis 2026 hingga 31 Mac 2027</span>
       </div>
       <div class="ticket__body">
-        <div><p class="ticket__big">88% OFF</p><p class="ticket__sub">yuran bulanan untuk bulan-bulan pertama langganan</p></div>
+        <div><p class="ticket__big">88% OFF</p><p class="ticket__sub" data-i="ticket.sub">yuran bulanan untuk bulan-bulan pertama langganan</p></div>
         <ul class="ticket__list" id="ticketList"></ul>
       </div>
     </aside>
@@ -62,8 +69,8 @@
   <section id="katalog" class="catalog">
     <div class="wrap">
       <div class="sec-head">
-        <h2>Pilih produk</h2>
-        <p>Harga paling rendah bagi setiap produk. Tekan produk untuk tukar tempoh kontrak dan jenis servis.</p>
+        <h2 data-i="cat.title">Pilih produk</h2>
+        <p data-i="cat.sub">Harga paling rendah bagi setiap produk. Tekan produk untuk lihat saiz, kelebihan, tempoh kontrak dan jenis servis.</p>
       </div>
     </div>
     <nav class="chips" aria-label="Kategori">
@@ -75,51 +82,51 @@
   </section>
 
   <section class="why wrap" aria-labelledby="why-h">
-    <h2 id="why-h">Kenapa langgan, bukan beli?</h2>
+    <h2 id="why-h" data-i="why.title">Kenapa langgan, bukan beli?</h2>
     <ul class="why__list">
-      <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wallet"/></svg><h3>Bayaran bulanan</h3><p>Tak perlu keluarkan duit besar sekali gus. Bayar ikut bulan, macam bil biasa.</p></li>
-      <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tool"/></svg><h3>Sentiasa macam baru</h3><p>Juruteknik LG datang servis ikut jadual pelan anda, jadi produk kekal dalam keadaan baik.</p></li>
-      <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-shield"/></svg><h3>Dilindungi waranti</h3><p>Waranti sepanjang tempoh langganan. Kalau rosak, LG yang uruskan.</p></li>
-      <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-truck"/></svg><h3>Hantar dan pasang</h3><p>Penghantaran dan pemasangan percuma oleh pasukan LG.</p></li>
+      <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wallet"/></svg><h3 data-i="why1.h">Bayaran bulanan</h3><p data-i="why1.p">Tak perlu keluarkan duit besar sekali gus. Bayar ikut bulan, macam bil biasa.</p></li>
+      <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tool"/></svg><h3 data-i="why2.h">Sentiasa macam baru</h3><p data-i="why2.p">Juruteknik LG datang servis ikut jadual pelan anda, jadi produk kekal dalam keadaan baik.</p></li>
+      <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-shield"/></svg><h3 data-i="why3.h">Dilindungi waranti</h3><p data-i="why3.p">Waranti sepanjang tempoh langganan. Kalau rosak, LG yang uruskan.</p></li>
+      <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-truck"/></svg><h3 data-i="why4.h">Hantar dan pasang</h3><p data-i="why4.p">Penghantaran dan pemasangan percuma oleh pasukan LG.</p></li>
     </ul>
   </section>
 
   <section class="steps wrap" aria-labelledby="steps-h">
-    <h2 id="steps-h">Cara langgan</h2>
+    <h2 id="steps-h" data-i="steps.title">Cara langgan</h2>
     <ol class="steps__list">
-      <li><h3>Pilih produk dan pelan</h3><p>Kira bayaran bulanan di sini. Tambah lebih dari satu produk untuk harga kombo.</p></li>
-      <li><h3>WhatsApp Jannah</h3><p>Hantar senarai anda. Saya semak promo paling jimat dan bantu isi permohonan.</p></li>
-      <li><h3>LG hantar dan pasang</h3><p>Barang sampai, dipasang, dan anda mula guna. Bayar bulanan sahaja.</p></li>
+      <li><h3 data-i="st1.h">Pilih produk dan pelan</h3><p data-i="st1.p">Kira bayaran bulanan di sini. Tambah lebih dari satu produk untuk harga kombo.</p></li>
+      <li><h3 data-i="st2.h">WhatsApp Jannah</h3><p data-i="st2.p">Hantar senarai anda. Saya semak promo paling jimat dan bantu isi permohonan.</p></li>
+      <li><h3 data-i="st3.h">LG hantar dan pasang</h3><p data-i="st3.p">Barang sampai, dipasang, dan anda mula guna. Bayar bulanan sahaja.</p></li>
     </ol>
   </section>
 
   <section class="faq wrap" aria-labelledby="faq-h">
-    <h2 id="faq-h">Soalan lazim</h2>
-    <details><summary>Apa beza pelan 5 tahun dan 7 tahun?</summary><p>Itu tempoh kontrak langganan. Pelan 7 tahun biasanya lebih murah setiap bulan, dan untuk sesetengah produk promo 88% OFF berjalan lebih lama.</p></details>
-    <details><summary>Bagaimana promo 88% OFF dikira?</summary><p>Yuran bulanan dikurangkan 88% untuk beberapa bulan pertama (contohnya 8 atau 12 bulan). Selepas itu bayaran kembali ke harga biasa sehingga tamat kontrak. Setiap produk di sini tunjuk bila harga promo tamat.</p></details>
-    <details><summary>Apa itu harga kombo?</summary><p>Bila anda langgan 2 produk atau lebih (baru, atau tambah kepada langganan sedia ada), setiap produk dapat RM10 OFF sebulan sepanjang kontrak. Kombo dan promo Q1 dikira berasingan. Jannah akan sahkan pilihan yang paling jimat untuk anda.</p></details>
-    <details><summary>Apa maksud jenis servis?</summary><p>Servis berkala bermaksud juruteknik LG datang ikut jadual, contohnya setiap 6 atau 12 bulan. Servis sendiri lebih murah kerana anda jaga produk sendiri. Jannah boleh terangkan pilihan yang sesuai untuk rumah anda.</p></details>
-    <details><summary>Saya ada barang lama. Boleh trade-in?</summary><p>Boleh tanya. Ada promo Trade-In untuk produk tertentu. WhatsApp Jannah untuk semak sama ada barang anda layak.</p></details>
+    <h2 id="faq-h" data-i="faq.title">Soalan lazim</h2>
+    <details><summary data-i="q1">Apa beza pelan 5 tahun dan 7 tahun?</summary><p data-i="a1">Itu tempoh kontrak langganan. Pelan 7 tahun biasanya lebih murah setiap bulan, dan untuk sesetengah produk promo 88% OFF berjalan lebih lama.</p></details>
+    <details><summary data-i="q2">Bagaimana promo 88% OFF dikira?</summary><p data-i="a2">Yuran bulanan dikurangkan 88% untuk beberapa bulan pertama (contohnya 8 atau 12 bulan). Selepas itu bayaran kembali ke harga biasa sehingga tamat kontrak. Setiap produk di sini tunjuk bila harga promo tamat.</p></details>
+    <details><summary data-i="q3">Apa itu harga kombo?</summary><p data-i="a3">Bila anda langgan 2 produk atau lebih (baru, atau tambah kepada langganan sedia ada), setiap produk dapat RM10 OFF sebulan sepanjang kontrak. Kombo dan promo Q1 dikira berasingan. Jannah akan sahkan pilihan yang paling jimat untuk anda.</p></details>
+    <details><summary data-i="q4">Apa maksud jenis servis?</summary><p data-i="a4">Servis berkala bermaksud juruteknik LG datang ikut jadual, contohnya setiap 6 atau 12 bulan. Servis sendiri lebih murah kerana anda jaga produk sendiri. Jannah boleh terangkan pilihan yang sesuai untuk rumah anda.</p></details>
+    <details><summary data-i="q5">Saya ada barang lama. Boleh trade-in?</summary><p data-i="a5">Boleh tanya. Ada promo Trade-In untuk produk tertentu. WhatsApp Jannah untuk semak sama ada barang anda layak.</p></details>
   </section>
 
   <section class="end">
     <div class="wrap end__in">
-      <h2>Ada soalan? WhatsApp saya terus.</h2>
-      <p>Nurul Jannah, LG Subscribe Manager. 019-899 7187</p>
-      <a class="btn btn--wa btn--lg" data-wa href="#" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wa"/></svg><span>WhatsApp sekarang</span></a>
+      <h2 data-i="end.h">Ada soalan? WhatsApp saya terus.</h2>
+      <p data-i="end.p">Nurul Jannah, LG Subscribe Manager. 019-899 7187</p>
+      <a class="btn btn--wa btn--lg" data-wa href="#" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wa"/></svg><span data-i="end.btn">WhatsApp sekarang</span></a>
     </div>
   </section>
 </main>
 
 <footer class="foot wrap">
-  <p>Harga promo sah dari 17 Disember 2026 hingga 31 Mac 2027 dan tertakluk kepada terma dan syarat LG Subscribe. Harga boleh berubah tanpa notis. Gambar produk dari lg.com/my.</p>
+  <p data-i="foot">Harga promo sah dari 17 Disember 2026 hingga 31 Mac 2027 dan tertakluk kepada terma dan syarat LG Subscribe. Harga boleh berubah tanpa notis. Gambar, saiz dan spesifikasi produk dari lg.com/my.</p>
 </footer>
 
 <!-- Bar kombo -->
 <div class="tray" id="tray" hidden>
   <button class="tray__btn" id="trayOpen" type="button">
     <span class="tray__count" id="trayCount">0</span>
-    <span class="tray__txt"><strong>Kombo saya</strong><small id="trayNote"></small></span>
+    <span class="tray__txt"><strong data-i="tray.title">Kombo saya</strong><small id="trayNote"></small></span>
     <span class="tray__sum" id="traySum"></span>
   </button>
 </div>
@@ -151,6 +158,7 @@
 </svg>
 
 <script src="data.js"></script>
+<script src="i18n.js"></script>
 <script src="calc.js"></script>
 <script src="app.js"></script>
 </body>
