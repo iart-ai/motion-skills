@@ -9,7 +9,7 @@
   const byId = Object.fromEntries(P.map((p) => [p.id, p]));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const waLink = (text) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
-  const HTML_LANG = { ms: 'ms', zh: 'zh-Hans', ta: 'ta' };
+  const HTML_LANG = { ms: 'ms', en: 'en', zh: 'zh-Hans', ta: 'ta' };
 
   // Bahasa: simpan pilihan, jika tiada ikut bahasa peranti.
   const store = { get() { try { return localStorage.getItem('lang'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem('lang', v); } catch (e) { /* peranti tidak benarkan */ } } };
@@ -229,7 +229,7 @@
   // ---------- Kombo ----------
   const tray = $('#tray');
   const toLine = (it) => ({ p: byId[it.id], si: it.si, y: it.y });
-  const LANG_NAME = { ms: '', zh: '中文 (Chinese)', ta: 'தமிழ் (Tamil)' };
+  const LANG_NAME = { ms: '', en: 'English', zh: '中文 (Chinese)', ta: 'தமிழ் (Tamil)' };
 
   // Mesej WhatsApp sentiasa dalam Bahasa Melayu supaya Jannah boleh baca, dengan nota bahasa pelanggan.
   const langNote = () => (lang === 'ms' ? '' : `\n\n(Bahasa pilihan saya: ${LANG_NAME[lang]})`);

@@ -272,7 +272,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .top__r .btn--wa span { display: none; }
   .top__r .btn--wa { padding: 0; width: 40px; min-width: 40px; }
   .who small { display: none; }
-  .lang button { min-width: 40px; padding: 0 .5rem; }
+  .lang button { min-width: 36px; padding: 0 .4rem; font-size: .8rem; }
+  .who strong { font-size: .9rem; }
 }
 :lang(ta) h1, :lang(ta) h2, :lang(ta) h3 { line-height: 1.25; }
 :lang(zh-Hans) h2, :lang(zh-Hans) h3 { letter-spacing: 0; }
@@ -290,3 +291,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pd__none { margin-top: 1.2rem; color: var(--muted); }
 .linkish { all: unset; box-sizing: border-box; cursor: pointer; display: block; min-width: 0; }
 .cb__list s { color: var(--muted); }
+
+@media (max-width: 420px) { .who > span:last-child { display: none; } }
