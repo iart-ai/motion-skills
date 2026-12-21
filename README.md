@@ -1,5 +1,7 @@
 # Motion Graphics Skills for AI Coding Agents
 
+[![Featured in Awesome AI Agents](https://img.shields.io/badge/Featured_in-Awesome_AI_Agents-2ea44f)](https://github.com/NipunaRanasinghe/awesome-ai-agents)
+
 > **Open-source skills that teach your AI coding agent to make motion graphics, animation and video**: explainers, animated charts, TikTok / Reels & YouTube videos, b-roll for talking-head recordings, launch videos, transparent lower thirds, Remotion video and code-drawn canvas animation.
 
 ![Made in iArt with DeepSeek: four films from one-line prompts](./iart-showcase.gif)
