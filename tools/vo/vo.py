@@ -23,8 +23,10 @@ def up():
 
 
 def start_server():
-    if up():
+    if up():  # the Voicebox desktop app serves the same API
         return
+    if not (HOME / ".ready").exists():
+        sys.exit(f"open the Voicebox app, or install the server: bash {HERE}/setup.sh")
     with open(HOME / "server.log", "ab") as log:
         subprocess.Popen([HOME / "venv/bin/uvicorn", "backend.main:app", "--host", "127.0.0.1",
                           "--port", "17493"], cwd=HOME / "voicebox", stdout=log, stderr=log,
@@ -43,7 +45,7 @@ def profile(sample, lang):
     p = found[0] if found else json.loads(api("/profiles", {"name": name, "language": lang}))
     if not json.loads(api(f"/profiles/{p['id']}/samples")):
         subprocess.run(["curl", "-sSf", "-o", os.devnull, "-F", f"file=@{sample}",
-                        "--form-string", "reference_text=" + sample.with_suffix(".txt").read_text().strip(),
+                        "--form-string", "reference_text=" + sample.with_suffix(".txt").read_text(encoding="utf-8").strip(),
                         f"{API}/profiles/{p['id']}/samples"], check=True)
     return p["id"]
 
@@ -58,8 +60,6 @@ def main():
     sample = next((f for f in sorted(HERE.glob("sample.*")) if f.suffix != ".txt"), None)
     if not sample or not sample.with_suffix(".txt").exists():
         sys.exit(f"put the voice recording at {HERE}/sample.mp3 and its transcript at {HERE}/sample.txt")
-    if not (HOME / ".ready").exists():
-        sys.exit(f"Voicebox not installed, run: bash {HERE}/setup.sh")
     start_server()
     gid = json.loads(api("/generate", {"profile_id": profile(sample, a.lang), "text": a.text,
                                        "language": a.lang, "engine": "chatterbox", "seed": a.seed}))["id"]
@@ -74,10 +74,10 @@ def main():
         time.sleep(3)
     else:
         sys.exit("timed out")
-    with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
-        wav.write(api(f"/audio/{gid}"))
-        wav.flush()
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav.name, a.out], check=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = Path(tmp, "vo.wav")
+        wav.write_bytes(api(f"/audio/{gid}"))
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), a.out], check=True)
     print(a.out)
 
 
