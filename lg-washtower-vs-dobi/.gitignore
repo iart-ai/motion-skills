@@ -1,1 +1,3 @@
 refs/*.jpg
+__pycache__/
+audio/

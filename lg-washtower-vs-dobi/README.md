@@ -1,17 +1,21 @@
 # LG WashTower 25kg/20kg vs Dobi: pre-production plan
 
-60 s, 1080 × 1920, 30 fps, Bahasa Melayu Malaysia. Status: **plan only, nothing rendered.** Facts checked 22 Dec 2026.
+60 s, 1080 × 1920, 30 fps, Bahasa Melayu Malaysia. Status: **model chosen (WT2520NHEGR); first draft cut built, people still placeholders.** Facts checked 22 Dec 2026.
 
 Layout boards: `sh refs/fetch.sh && python3 tools/boards.py` writes `out/storyboard-boards.png`.
 Boards show timing and composition, not the final look. LG images are not committed (this repository is public).
 
 Campaign line: **"MASIH NAK BERATUR DI DOBI, SEDANGKAN BOLEH BASUH DI RUMAH?"**
 
+## Draft cut
+
+`sh refs/fetch.sh && python3 tools/draft.py` writes `out/draft.mp4` (60 s, 1080 × 1920). Product shots, type and end card are in place; shots 1–6 and 13–15 are placeholders. Put the voiceover take at `audio/vo.mp3` and render again; without it the draft has music and captions only. The music is the original bed from `../lg-aircond-tips/audio/music.py`.
+
 ## 1. Open decisions (before rendering)
 
 | # | Decision | Recommendation |
 |---|---|---|
-| 1 | Which unit? Two 25/20 kg models exist and look very different | **WT2520NHEGR** (Objet, green/beige, touch screen): it has an official LG Subscribe page. Alternative: WT2520NHBA (black, dial panel), listed for sale on lg.com/my; LG Subscribe availability not checked |
+| 1 | Which unit? | **Decided: WT2520NHEGR** (Objet, green/beige, touch screen). Smart Pairing is not shown |
 | 2 | WhatsApp number for the end card | Needed from the store |
 | 3 | Human footage: real or AI | Real phone footage for loading and, if possible, the dobi and family; AI for the rest |
 | 4 | "JOM DATANG KER" | Printed as "JOM DATANG **KE**" (typo fix) |
