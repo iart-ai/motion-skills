@@ -1,9 +1,9 @@
-"""Draft cut, 1080x1920 30 fps: product shots and type in place, placeholders where people go.
+"""The 60 s cut, 1080x1920 30 fps: LG product photos, type, and illustrated people (people.py).
 
 Needs: sh refs/fetch.sh, and optionally audio/vo.mp3 (one take, the six lines separated by pauses).
 Without it the draft has music and captions only, timed by line length.
-python3 tools/draft.py            -> out/draft.mp4
-python3 tools/draft.py --stills   -> out/draft-stills.png (middle frame of every shot)
+python3 tools/draft.py            -> out/video.mp4
+python3 tools/draft.py --stills   -> out/stills.png (middle frame of every shot)
 """
 import re
 import subprocess
@@ -13,6 +13,7 @@ from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFilter
 
 from boards import F, INK, RED, ROOT, TIMES, ref
+from people import scene
 
 W, H, FPS, DUR = 1080, 1920, 30, 60.0
 FADE = 0.25
@@ -27,17 +28,7 @@ CAPTIONS = [  # per VO line, split into caption-sized chunks
     ['Tak perlu lagi beratur di dobi.', 'Masa yang ada boleh', 'diluangkan bersama keluarga.'],
     ['Stop beratur di dobi!', 'Datang ke LG Subscribe', 'KIPMall Bangi,', 'atau WhatsApp sekarang.'],
 ]
-PEOPLE = {  # shot number -> what has to be filmed or generated
-    1: 'Dobi sesak, semua mesin jalan,\norang beratur',
-    2: 'Pelanggan masuk bawa\ndua bakul berat',
-    3: 'Muka penat, barisan\nkabur di belakang',
-    4: 'Duduk menunggu,\ntengok telefon',
-    5: 'Jam berpusing,\norang lalu-lalang (time-lapse)',
-    6: 'Barisan bakul penuh',
-    13: 'Masukkan baju, tutup pintu,\ntekan mula (unit showroom)',
-    14: 'Keluarga berehat,\nWashTower di belakang',
-    15: 'Ibu bapa dan anak\nketawa bersama',
-}
+PEOPLE = (1, 2, 3, 4, 5, 6, 13, 14, 15)
 
 
 def words(d, text, y, size, fill='white', stroke=INK):
@@ -94,29 +85,12 @@ def studio(name):
     return card
 
 
-@lru_cache(None)
-def placeholder(n):
-    dobi = n <= 6
-    im = gradient((92, 104, 112), (52, 58, 66)) if dobi else gradient((196, 176, 152), (128, 108, 90))
-    d = ImageDraw.Draw(im)
-    for y in (540, 1320):  # dashed rules: clearly not final footage
-        for x in range(60, 1000, 50):
-            d.line([(x, y), (x + 24, y)], fill='white', width=4)
-    words(d, f'[ RAKAMAN / AI · SHOT {n} ]', 700, 46, YELLOW)
-    words(d, PEOPLE[n], 820, 54)
-    if n in (14, 15):
-        small = photo('nhegr-01-front-lightoff')
-        im.paste(small.resize((int(small.width * 330 / small.height), 330), Image.LANCZOS), (870, 950))
-    return im
-
-
 def shot(n, p):
     """Frame of shot n at progress p (0..1)."""
     e = p * p * (3 - 2 * p)
     if n in PEOPLE:
-        z = 1 + 0.05 * e
-        im = placeholder(n).resize((W, H), Image.BILINEAR, box=(W * (1 - 1 / z) / 2, H * (1 - 1 / z) / 2,
-                                                               W * (1 + 1 / z) / 2, H * (1 + 1 / z) / 2))
+        a, b = SPANS[n - 1]
+        im = scene(n, p, a + p * (b - a))
         d = ImageDraw.Draw(im)
         if n == 1:
             words(d, 'MASIH NAK BERATUR DI DOBI,', 170, 66)
@@ -171,7 +145,6 @@ def shot(n, p):
     words(d, 'JOM DATANG KE\nLG SUBSCRIBE\nKIPMALL BANGI', 940, 92, stroke=RED)
     d.rounded_rectangle([120, 1320, 960, 1470], 75, fill='#1faa52')
     words(d, 'WHATSAPP SEKARANG!', 1362, 60, stroke='#1faa52')
-    words(d, '[ nombor WhatsApp ]', 1520, 52, stroke=RED)
     return im
 
 
@@ -217,8 +190,6 @@ def frame(t, timing):
                 if t - at < length * acc / total:
                     words(d, chunk, 1770 if n + 1 == 16 else 1400, 54)
                     break
-    d.text((W - 30, 40), 'DRAF · bukan untuk disiarkan', font=F(28, 'ui'), fill='white', anchor='ra',
-           stroke_width=3, stroke_fill=INK)
     return im
 
 
@@ -235,7 +206,7 @@ def main():
         sheet = Image.new('RGB', (6 * 370 + 10, 3 * 650 + 10), 'white')
         for i, (a, b) in enumerate(SPANS):
             sheet.paste(frame(a + (b - a) * 0.7, timing).resize((360, 640)), (10 + i % 6 * 370, 10 + i // 6 * 650))
-        sheet.save(out / 'draft-stills.png')
+        sheet.save(out / 'stills.png')
         return
     subprocess.run([sys.executable, str(ROOT.parent / 'lg-aircond-tips/audio/music.py'), str(out / 'music.wav')],
                    check=True)
@@ -251,7 +222,7 @@ def main():
          '-i', '-', '-i', str(out / 'music.wav'), *(['-i', str(vo)] if segs else []), '-filter_complex',
          ';'.join(filters), '-map', '0:v', '-map', '[a]', '-t', str(DUR), '-c:v', 'libx264', '-crf', '20',
          '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart',
-         str(out / 'draft.mp4')], stdin=subprocess.PIPE)
+         str(out / 'video.mp4')], stdin=subprocess.PIPE)
     for i in range(int(DUR * FPS)):
         enc.stdin.write(frame(i / FPS, timing).tobytes())
     enc.stdin.close()
