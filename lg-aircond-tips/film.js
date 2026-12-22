@@ -1,12 +1,13 @@
-// 7 Tips Jimat Elektrik Aircond LG 4 Bintang. 58 s, 9:16. Content follows the user's poster (assets/poster.jpg).
+// 7 Tips Jimat Elektrik Aircond LG 4 Bintang. 60 s, 9:16. Content follows the user's poster (assets/poster.jpg).
 import * as M from './lib/motion.js';
 const { W, H, E, TAU, clamp, lerp, prog, font, layout, fitSize, text, glyph, rrect, spring, SPRING, hash01, noise1 } = M;
 
 const RED = '#B80F3A', BLUE = '#0B5CC4', NAVY = '#0A2A5E', YEL = '#FFD21F', INK = '#14161C', SKY = '#DDF1FF';
 const D = 'Display', U = 'UI';
 
-// Scene start times in seconds. shortcut: estimated until the VO exists; replace with its word timestamps.
-const CUE = [0, 6, 12, 18, 24.5, 31, 36.5, 42.5, 47.5, 53, 58];
+// Scene start times (s), from the VO's word timestamps (audio/vo/take.mp3, ElevenLabs Ashraf, placed at +0.2 s).
+const CUE = [0, 7.2, 13.6, 19, 26.7, 33.05, 38.1, 43.2, 48.2, 54.45, 60];
+const SAID = [0.9, 2.35, 3.2, 4.15];   // when each benefit lands, local to that scene
 
 const TIPS = [
   { title: ['TETAPKAN SUHU', '24–26°C'], note: ['Selesa, dan', 'lebih jimat.'] },
@@ -263,11 +264,11 @@ function benefits(ctx, t) {
   kinetic(ctx, 'GUNA DENGAN', 505, 390, 110, NAVY, t, 0.05);
   kinetic(ctx, 'CARA BETUL', 505, 515, 130, RED, t, 0.3);
   BENEFITS.forEach((s, i) => {
-    const y = 610 + i * 195, k = sp(t, 0.8 + i * 0.7, SPRING.snappy);
+    const y = 610 + i * 195, k = sp(t, SAID[i], SPRING.snappy);
     if (k <= 0) return;
     ctx.save(); ctx.translate((1 - k) * W, 0);
     box(ctx, 60, y, 950, 165, 40, '#fff', 24);
-    check(ctx, 150, y + 82, 50, sp(t, 1.05 + i * 0.7));
+    check(ctx, 150, y + 82, 50, sp(t, SAID[i] + 0.25));
     text(ctx, s, 230, y + 103, font(fitSize(ctx, s, 900, D, 730, 62), 900, D), INK);
     ctx.restore();
   });
@@ -286,7 +287,7 @@ function cta(ctx, t) {
   kinetic(ctx, 'AMALKAN', 505, 560, 120, '#fff', t, 0.2, { outline: RED, max: 760 });
   kinetic(ctx, 'SECARA', 505, 680, 100, '#fff', t, 0.4, { outline: RED });
   kinetic(ctx, 'KONSISTEN!', 505, 830, 140, YEL, t, 0.6, { outline: RED, max: 800 });
-  [['SIMPAN VIDEO INI', 1100, BLUE, 1.6], ['FOLLOW UNTUK TIPS LAGI', 1260, INK, 2.1]].forEach(([s, y, c, at]) => pop(ctx, sp(t, at), 505, y + 60, () => {
+  [['SIMPAN VIDEO INI', 1100, BLUE, 2], ['FOLLOW UNTUK TIPS LAGI', 1260, INK, 3.35]].forEach(([s, y, c, at]) => pop(ctx, sp(t, at), 505, y + 60, () => {
     box(ctx, 90, y, 830, 125, 62, c, 22);
     text(ctx, s, 505, y + 82, font(fitSize(ctx, s, 900, D, 750, 56), 900, D), '#fff', 'center');
   }));
