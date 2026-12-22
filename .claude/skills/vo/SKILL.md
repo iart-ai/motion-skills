@@ -7,7 +7,8 @@ description: Use whenever a video or anything else needs a voice-over (VO, suara
 
 Always use this for voice-overs in this repo unless the user names another voice or tool.
 
-1. Once per container: `bash tools/vo/setup.sh` (several minutes, about 2 GB).
+1. On the user's computer, open the Voicebox app and skip this step (needs Python, curl, ffmpeg).
+   In a cloud container, once: `bash tools/vo/setup.sh` (several minutes, about 2 GB).
 2. `tools/vo/sample.mp3` and `tools/vo/sample.txt` (exact transcript) must exist. They are not in git
    (public repo). If missing, ask the user to upload the recording again.
 3. One run per scene or sentence: `python3 tools/vo/vo.py "Teks skrip." -o path/to/scene1.mp3`
