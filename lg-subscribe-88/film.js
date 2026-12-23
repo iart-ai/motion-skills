@@ -115,7 +115,7 @@ function build(F) {
   three(S.fridge, [['sbs', 'Side-by-Side'], ['french', 'French Door'], ['instaview', 'InstaView™']]);
   presenter(S.fridge, 'present', 20, 690, S.fridge.a);
   title(S.washer, 'MESIN BASUH', 'LG Washing Machine', S.washer.a, 310);
-  three(S.washer, [['topload', 'Top Load'], ['frontload', 'Front Load'], ['washtower', 'WashTower™ 25/20KG']]);
+  two(S.washer, [['frontload', 'Front Load'], ['washtower', 'WashTower™ 25/20KG']]);
   presenter(S.washer, 'thumb', 430, 690, S.washer.a, 'right');
   title(S.dryer, 'WASHER DRYER', 'LG Washer Dryer', S.dryer.a, 310);
   three(S.dryer, [['combo', 'Combo 2-in-1'], ['frontload', 'Washer'], ['dryer', 'Dryer']]);
@@ -177,9 +177,9 @@ function build(F) {
   // ---- CTA ----
   s = S.cta;
   floaters(s, [['qned', 65, 610, 135], ['dualcool', 390, 612, 92], ['oled', 775, 610, 135],
-    ['topload', 62, 725, 140], ['french', 205, 690, 260], ['sbs', 330, 690, 260], ['washtower', 472, 640, 315], ['instaview', 600, 690, 260],
+    ['french', 205, 690, 260], ['sbs', 330, 690, 260], ['washtower', 472, 640, 315], ['instaview', 600, 690, 260],
     ['frontload', 750, 725, 140], ['dryer', 885, 725, 140],
-    ['combo', 68, 815, 135], ['puricare', 165, 770, 180], ['tankless', 755, 815, 135], ['tabletop', 825, 815, 135], ['aeromini', 915, 845, 105]], s.a);
+    ['combo', 68, 770, 160], ['puricare', 165, 770, 180], ['tankless', 755, 815, 135], ['tabletop', 825, 815, 135], ['aeromini', 915, 845, 105]], s.a);
   pop($(s.el, 'brand', 'LG SUBSCRIBE MALAYSIA', 'top:305px'), s.a, { from: 'scale' });
   pop($(s.el, 'title xl', '<b>PROMOSI 88%*</b>', 'top:362px'), s.a + .25, { from: 'up' });
   pop($(s.el, 'chip red', 'TANPA DEPOSIT*', 'top:500px'), s.a + .5, { from: 'scale' });

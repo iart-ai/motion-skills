@@ -11,7 +11,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 PRODUCTS = {  # name: source photo
     'sbs': P/'j257-3.jpg', 'french': P/'jbqrc-1.jpg', 'instaview': P/'x257-4.jpg',
-    'topload': ROOT/'assets/topload.jpg', 'frontload': P/'fx1411-1.jpg', 'washtower': P/'wt2520-3.jpg',
+    'frontload': P/'fx1411-1.jpg', 'washtower': P/'wt2520-3.jpg',
     'combo': P.parent/'f2515.jpg', 'dryer': P/'rx10-1.jpg', 'dualcool': P/'ac12-1.jpg', 'aidualcool': P/'acai15-1.jpg',
     'tankless': P/'wd516-3.jpg', 'tabletop': P/'wd518-4.jpg', 'puricare': P/'as10-1.jpg', 'aeromini': P/'as30-1.jpg',
     'oled': ROOT/'assets/oled.jpg', 'qned': P/'qned65-1.jpg', 'nano': P/'nu65-1.jpg',
@@ -44,6 +44,7 @@ POSES = {
     'thumb': (453, 325, 718, 630), 'phone': (940, 325, 1236, 630),
     'present': (254, 935, 525, 1250),
     'point': (505, 935, 765, 1250), }
+TRIM = {'thumb': (22, 14)}
 sheet = np.array(Image.open(ROOT/'assets/presenter-sheet.webp').convert('RGB'))
 fg = ~background(sheet, 6)
 lab, n = ndimage.label(ndimage.binary_fill_holes(fg))
@@ -57,6 +58,9 @@ for name, (x0, y0, x1, y1) in POSES.items():
     edge = set(np.unique(np.concatenate([l2[0], l2[-1], l2[:, 0], l2[:, -1]])))
     keep = [i for i in keep if size[i - 1] > size.max() * .3 or i not in edge]
     f = np.isin(l2, keep)
+    lt, rt = TRIM.get(name, (0, 0))
+    f[:, :lt] = False
+    f[:, f.shape[1] - rt:] = False
     save(sheet[y0:y1, x0:x1], (ndimage.gaussian_filter(f.astype(float), .6) * 255).astype(np.uint8), OUT/f'p-{name}.png')
 
 names = sorted(OUT.glob('*.png'))
