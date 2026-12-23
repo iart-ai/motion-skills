@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><title>LG Subscribe 88%</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;font-family:'Inter Display',Inter,sans-serif;color:#15171c}
+#stage,#bg,#cam,.scene{position:absolute;inset:0}
+#stage{overflow:hidden}
+#bg{background:radial-gradient(circle at 50% 36%,#fff 0,#eef1f6 40%,#c9d0db 100%)}
+#bg:after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 100% 0,rgba(214,0,66,.28),transparent 42%),radial-gradient(circle at 0 100%,rgba(214,0,66,.22),transparent 38%)}
+.floor{position:absolute;left:-600px;right:-600px;top:1180px;height:740px;perspective:600px}
+.grid{width:100%;height:1100px;transform:rotateX(64deg);transform-origin:top;background-image:linear-gradient(rgba(120,135,160,.35) 2px,transparent 2px),linear-gradient(90deg,rgba(120,135,160,.35) 2px,transparent 2px);background-size:130px 130px;-webkit-mask:linear-gradient(transparent,#000 40%)}
+.dot{position:absolute;border-radius:50%;background:radial-gradient(#fff,rgba(255,255,255,0))}
+.scene,#cam{transform-origin:50% 45%}
+.scene>*{position:absolute}
+.glass{background:linear-gradient(150deg,rgba(255,255,255,.78),rgba(255,255,255,.28) 55%,rgba(255,255,255,.55));border:3px solid rgba(255,255,255,.95);box-shadow:0 30px 60px rgba(40,52,80,.2),inset 0 0 40px rgba(255,255,255,.7);backdrop-filter:blur(14px);border-radius:44px}
+.card .pane{position:absolute;inset:0;overflow:hidden}
+.holder{position:absolute;left:26px;right:26px;top:30px;bottom:96px}
+.prod{width:100%;height:100%;object-fit:contain;object-position:bottom}
+.refl{position:absolute;left:0;top:100%;width:100%;height:100%;object-fit:contain;object-position:bottom;transform:scaleY(-1);opacity:.22;-webkit-mask:linear-gradient(transparent 70%,#000)}
+.sweep{position:absolute;top:0;bottom:0;left:0;width:150px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent)}
+.door{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(120deg,#fff,#d8dee9);border:2px solid #fff}
+.door.l{left:0;border-right:5px solid #d60042}.door.r{right:0;border-left:5px solid #d60042}
+.tag{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);white-space:nowrap;background:#15171c;color:#fff;font-weight:800;font-size:32px;padding:12px 28px;border-radius:40px;border-bottom:5px solid #d60042}
+.title{left:0;right:0;text-align:center}
+.title b{display:block;font-weight:900;font-size:88px;letter-spacing:-2px;line-height:1.04;color:#a50034;text-shadow:0 2px 0 #fff,0 10px 30px rgba(165,0,52,.25)}
+.title span{display:block;font-size:36px;font-weight:600;color:#4a5262;margin-top:8px}
+.title.xl b{font-size:118px}
+.chip{left:50%;translate:-50% 0;white-space:nowrap;font-size:50px;font-weight:900;padding:16px 44px;border-radius:60px;background:#fff;box-shadow:0 14px 30px rgba(20,24,40,.2);z-index:3}
+.chip.red{background:linear-gradient(#e3124f,#a50034);color:#fff}
+.big{left:0;right:0;text-align:center;font-size:104px;font-weight:900;letter-spacing:-2px;text-shadow:0 3px 0 #fff,0 12px 30px rgba(20,24,40,.25)}
+.price{left:0;right:0;text-align:center;font-weight:900;line-height:1.05;letter-spacing:-10px}
+.stack{position:relative;height:1.1em}
+.stack div{position:absolute;left:0;right:30px;white-space:nowrap}
+.stack i{font-style:normal;font-size:.62em}
+.ext{color:#7d0027}
+.face{color:transparent;background:linear-gradient(175deg,#ff4d80,#e00048 45%,#b3003a);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:5px #fff}
+.floater img{display:block;filter:drop-shadow(0 26px 22px rgba(20,24,40,.3))}
+.presenter img{display:block;filter:drop-shadow(0 16px 26px rgba(20,24,40,.3))}
+.name{left:60px;padding:24px 46px;border-left:14px solid #d60042;z-index:2}
+.name b{display:block;font-size:58px;font-weight:900}.name span{font-size:36px;font-weight:700;color:#a50034}
+.hero88{left:110px;right:110px;height:610px;text-align:center;padding-top:40px}
+.hero88 b{display:block;font-size:380px;line-height:1;font-weight:900;letter-spacing:-18px;color:#d60042;text-shadow:3px 4px 0 #a50034,6px 8px 0 #a50034,9px 12px 0 #7d0027,12px 16px 0 #7d0027,0 0 60px rgba(214,0,66,.5)}
+.hero88 small{font-size:190px}.hero88 span{font-size:100px;font-weight:900}
+.row{left:70px;right:70px;height:100px;border-radius:30px;display:flex;align-items:center;gap:26px;padding:0 34px;font-size:43px;font-weight:900;white-space:nowrap}
+.row em{font-style:normal;background:#d60042;color:#fff;border-radius:50%;width:58px;height:58px;display:grid;place-items:center;font-size:36px;flex:none}
+.row.red{background:linear-gradient(#e3124f,#a50034);color:#fff}.row.red em{background:#fff;color:#d60042}
+.slab{left:80px;right:80px;height:620px}
+.brand{left:0;right:0;text-align:center;font-size:52px;font-weight:900;letter-spacing:2px}
+.cta{left:120px;right:120px;text-align:center;background:linear-gradient(#ee1a58,#a50034);color:#fff;font-size:66px;line-height:1.1;font-weight:900;padding:28px 0;border-radius:80px;z-index:3}
+.foot{left:60px;right:60px;text-align:center;font-size:25px;line-height:1.35;font-weight:600;color:#1d2230;background:rgba(255,255,255,.93);padding:12px 20px;border-radius:18px;z-index:5}
+.cap{position:absolute;left:50px;right:50px;text-align:center;font-size:58px;font-weight:900;color:#fff;-webkit-text-stroke:12px #15171c;paint-order:stroke fill;line-height:1.2;z-index:9}
+.cap .on{color:#ffd633}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:20}
+</style>
+<div id="stage"><div id="bg"><div class="floor"><div class="grid"></div></div></div><div id="cam"></div></div>
+<script src="film.js"></script>
