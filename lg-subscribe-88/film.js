@@ -48,7 +48,9 @@ function build(F) {
   }
 
   function presenter(sc, pose, x, h, t0, from = 'up') {
-    const el = $(sc.el, 'presenter', `<img src="assets/cut/p-${pose}.png" style="height:${h}px">`, `left:${x}px;top:${H + 15 - h}px`);
+    let floor = H + 15;
+    if (window.FEED) { floor = 1540; h = h > 1000 ? 1000 : 345; }
+    const el = $(sc.el, 'presenter', `<img src="assets/cut/p-${pose}.png" style="height:${h}px">`, `left:${x}px;top:${floor - h}px`);
     const img = el.firstChild;
     pop(el, t0, { from });
     anim.push(t => img.style.transform = `translateY(${Math.sin(t * 2.4) * 7}px) rotate(${Math.sin(t * 1.3) * .7}deg)`);
@@ -78,122 +80,117 @@ function build(F) {
     });
   });
 
+  // Meta safe zone: text stays inside y 300-1215 (Reels UI covers the top 14% and bottom 35%);
+  // the same frame cropped to y 180-1530 is the 4:5 Feed version.
+  const RM8FOOT = '*RM8/bulan: penapis air terpilih, pelan 7 tahun self-service, 12 bulan pertama; kemudian RM70. Sah hingga 31 Mac 2027. Tertakluk T&C.';
   // ---- 1 hook ----
   let s = S.hook;
-  floaters(s, [['sbs', 40, 300, 390], ['washtower', 870, 290, 430], ['tankless', 70, 880, 270], ['puricare', 900, 900, 300], ['qned', 330, 250, 230]], -.8);
-  price(s, 610, 290, -.4);
-  const h1 = $(s.el, 'title', '<b>EH, TUNGGU DULU!</b>', 'top:130px');
-  anim.push(t => h1.style.transform = `scale(${1 + .25 * (1 - out(t / .3))})`);
-  const nb = $(s.el, 'chip', 'BARANG LG BAHARU…', 'top:950px'); pop(nb, at(1.36), { from: 'scale' }); anim.push(t => { if (t >= at(3.68)) nb.style.opacity = 0; });
-  pop($(s.el, 'chip red', 'BERMULA DARI', 'top:540px'), -.3, { from: 'scale' });
-  pop($(s.el, 'big', 'SEBULAN?', 'top:980px'), at(3.68), { from: 'up' });
-  presenter(s, 'wow', 250, 640, -.4);
+  floaters(s, [['sbs', 40, 440, 360], ['washtower', 880, 430, 400], ['tankless', 75, 860, 240], ['puricare', 900, 860, 260], ['qned', 390, 430, 175]], -.8);
+  price(s, 735, 250, -.4);
+  const h1 = $(s.el, 'title', '<b>EH, TUNGGU DULU!</b>', 'top:310px');
+  anim.push(t => h1.style.transform = `scale(${1 + .08 * (1 - out(t / .3))})`);
+  pop($(s.el, 'chip red', 'BERMULA DARI', 'top:630px'), -.3, { from: 'scale' });
+  const nb = $(s.el, 'chip', 'BARANG LG BAHARU…', 'top:1025px'); pop(nb, at(1.36), { from: 'scale' }); anim.push(t => { if (t >= at(3.68)) nb.style.opacity = 0; });
+  pop($(s.el, 'big', 'SEBULAN?', 'top:1005px'), at(3.68), { from: 'up' });
+  foot(s, '*Penapis air terpilih, 12 bulan pertama. Tertakluk T&C.', 1150);
+  presenter(s, 'wow', 250, 700, -.4);
 
   // ---- 2 intro ----
   s = S.intro;
-  floaters(s, [['frontload', 30, 250, 230], ['aeromini', 900, 260, 230], ['dualcool', 370, 200, 110]], s.a);
+  floaters(s, [['frontload', 30, 540, 220], ['aeromini', 910, 540, 220], ['dualcool', 380, 480, 100]], s.a);
   presenter(s, 'welcome', 80, 1360, s.a, 'scale');
-  pop($(s.el, 'name glass', '<b>NURUL JANNAH</b><span>LG Subscribe Manager</span>', 'top:1420px'), at(5.12), { from: 'left' });
+  pop($(s.el, 'name glass', '<b>NURUL JANNAH</b><span>LG Subscribe Manager</span>', 'top:310px'), at(5.12), { from: 'left' });
 
   // ---- 3 promo 88 ----
   s = S.p88;
-  title(s, 'PROMOSI', '', at(7.68), 250);
-  const big88 = $(s.el, 'glass hero88', '<b>88<small>%</small></b><span>OFF*</span>', 'top:430px');
-  pop(big88, at(8.4), { from: 'scale', d: .5 });
-  presenter(s, 'thumb', 270, 700, at(8.96));
-  foot(s, '*Sehingga 88% OFF yuran bulanan bagi produk terpilih, untuk beberapa bulan pertama. Tertakluk kepada terma & syarat.', 1570);
+  title(s, 'PROMOSI', '', at(7.68), 310);
+  pop($(s.el, 'glass hero88', '<b>88<small>%</small></b><span>OFF*</span>', 'top:430px'), at(8.4), { from: 'scale', d: .5 });
+  foot(s, '*Sehingga 88% OFF yuran bulanan, produk terpilih, bulan-bulan awal. Tertakluk T&C.', 950);
+  presenter(s, 'thumb', 270, 690, at(8.96));
 
   // ---- categories ----
-  const three = (sc, names, y = 300) => {
-    product(sc, names[0][0], names[0][1], 50, y, 480, 560, sc.a + .02);
-    product(sc, names[1][0], names[1][1], 550, y, 480, 560, sc.a + .16);
-    product(sc, names[2][0], names[2][1], 300, y + 580, 480, 520, sc.a + .3);
-  };
-  title(S.fridge, 'PETI SEJUK', 'LG Refrigerator', S.fridge.a);
+  const three = (sc, names) => names.forEach(([n, l], i) => product(sc, n, l, 65 + i * 320, 490, 310, 590, sc.a + .02 + i * .13));
+  const two = (sc, names) => names.forEach(([n, l], i) => product(sc, n, l, 65 + i * 490, 490, 460, 590, sc.a + .02 + i * .16));
+  title(S.fridge, 'PETI SEJUK', 'LG Refrigerator', S.fridge.a, 310);
   three(S.fridge, [['sbs', 'Side-by-Side'], ['french', 'French Door'], ['instaview', 'InstaView™']]);
-  presenter(S.fridge, 'present', -10, 440, S.fridge.a);
-  title(S.washer, 'MESIN BASUH', 'LG Washing Machine', S.washer.a);
+  presenter(S.fridge, 'present', 20, 690, S.fridge.a);
+  title(S.washer, 'MESIN BASUH', 'LG Washing Machine', S.washer.a, 310);
   three(S.washer, [['topload', 'Top Load'], ['frontload', 'Front Load'], ['washtower', 'WashTower™ 25/20KG']]);
-  presenter(S.washer, 'thumb', 640, 440, S.washer.a, 'right');
-  title(S.dryer, 'WASHER DRYER', 'LG Washer Dryer', S.dryer.a);
-  product(S.dryer, 'combo', 'Washer Dryer Combo', 240, 310, 600, 600, S.dryer.a + .02);
-  product(S.dryer, 'frontload', 'Washer', 60, 940, 470, 520, S.dryer.a + .2);
-  product(S.dryer, 'dryer', 'Dryer', 550, 940, 470, 520, S.dryer.a + .32);
-  presenter(S.dryer, 'idea', -10, 420, S.dryer.a);
+  presenter(S.washer, 'thumb', 430, 690, S.washer.a, 'right');
+  title(S.dryer, 'WASHER DRYER', 'LG Washer Dryer', S.dryer.a, 310);
+  three(S.dryer, [['combo', 'Combo 2-in-1'], ['frontload', 'Washer'], ['dryer', 'Dryer']]);
+  presenter(S.dryer, 'idea', 20, 690, S.dryer.a);
 
-  // "semua ada": quick wall of everything
-  title(S.all, 'SEMUA ADA!', '', S.all.a, 190);
-  floaters(S.all, [['sbs', 60, 360, 420], ['washtower', 440, 330, 480], ['instaview', 760, 360, 420], ['combo', 70, 870, 320], ['tankless', 500, 880, 330], ['puricare', 850, 850, 370]], S.all.a);
-  presenter(S.all, 'wow', 280, 650, S.all.a);
+  title(S.all, 'SEMUA ADA!', '', S.all.a, 310);
+  floaters(S.all, [['sbs', 80, 450, 340], ['washtower', 455, 430, 390], ['instaview', 780, 450, 340], ['combo', 80, 850, 260], ['tankless', 500, 870, 280], ['puricare', 850, 850, 300]], S.all.a);
+  presenter(S.all, 'wow', 280, 700, S.all.a);
 
-  title(S.aircond, 'AIRCOND', 'LG Air Conditioner', S.aircond.a);
-  product(S.aircond, 'dualcool', 'LG DUALCOOL™', 90, 340, 900, 480, S.aircond.a + .02);
-  product(S.aircond, 'aidualcool', 'LG AI DUALCOOL™', 90, 880, 900, 480, S.aircond.a + .2);
-  presenter(S.aircond, 'thumb', 640, 420, S.aircond.a, 'right');
-  title(S.water, 'PENAPIS AIR', 'LG Water Purifier', S.water.a);
-  product(S.water, 'tankless', 'Tankless', 50, 420, 480, 850, S.water.a + .02);
-  product(S.water, 'tabletop', 'Tabletop', 550, 420, 480, 850, S.water.a + .18);
-  presenter(S.water, 'present', -10, 440, S.water.a);
-  title(S.air, 'PENULEN UDARA', 'LG Air Purifier', S.air.a);
-  product(S.air, 'puricare', 'LG PuriCare™ 360°', 50, 420, 480, 850, S.air.a + .02);
-  product(S.air, 'aeromini', 'LG AeroMini', 550, 420, 480, 850, S.air.a + .18);
-  presenter(S.air, 'point', 650, 440, S.air.a, 'right');
-  title(S.tv, 'SMART TV', 'LG Smart TV', S.tv.a);
-  product(S.tv, 'oled', 'LG OLED', 140, 310, 800, 480, S.tv.a + .02);
-  product(S.tv, 'qned', 'LG QNED', 40, 850, 495, 400, at(18.16));
-  product(S.tv, 'nano', 'LG NANO 4K UHD', 545, 850, 495, 400, at(18.64));
-  presenter(S.tv, 'point', 300, 560, S.tv.a);
+  title(S.aircond, 'AIRCOND', 'LG Air Conditioner', S.aircond.a, 310);
+  product(S.aircond, 'dualcool', 'LG DUALCOOL™', 90, 485, 900, 295, S.aircond.a + .02);
+  product(S.aircond, 'aidualcool', 'LG AI DUALCOOL™', 90, 800, 900, 295, S.aircond.a + .2);
+  presenter(S.aircond, 'thumb', 430, 690, S.aircond.a, 'right');
+  title(S.water, 'PENAPIS AIR', 'LG Water Purifier', S.water.a, 310);
+  two(S.water, [['tankless', 'Tankless'], ['tabletop', 'Tabletop']]);
+  presenter(S.water, 'present', 20, 690, S.water.a);
+  title(S.air, 'PENULEN UDARA', 'LG Air Purifier', S.air.a, 310);
+  two(S.air, [['puricare', 'LG PuriCare™ 360°'], ['aeromini', 'LG AeroMini']]);
+  presenter(S.air, 'point', 430, 690, S.air.a, 'right');
+  title(S.tv, 'SMART TV', 'LG Smart TV', S.tv.a, 310);
+  product(S.tv, 'oled', 'LG OLED', 140, 480, 800, 335, S.tv.a + .02);
+  product(S.tv, 'qned', 'LG QNED', 65, 830, 465, 280, at(18.16));
+  product(S.tv, 'nano', 'LG NANO 4K UHD', 550, 830, 465, 280, at(18.64));
+  presenter(S.tv, 'point', 280, 690, S.tv.a);
 
   // ---- benefits ----
   s = S.benefits;
-  title(s, 'KENAPA LG SUBSCRIBE?', '', s.a, 160);
+  title(s, 'KENAPA LG SUBSCRIBE?', '', s.a, 310);
   [['PROMOSI 88%*', s.a + .1], ['TANPA DEPOSIT*', at(19.76)], ['PELAN LANGGANAN BULANAN', at(20.72)], ['PERCUMA PENGHANTARAN*', at(21.84)],
    ['PERCUMA PEMASANGAN*', at(22.32)], ['FREE SERVICE / MAINTENANCE*', at(22.75)], ['WARRANTY MENGIKUT MODEL', at(23.16)], ['PELBAGAI PILIHAN PRODUK LG', at(23.6)]]
-    .forEach(([txt, t0], i) => pop($(s.el, 'glass row' + (i < 2 ? ' red' : ''), `<em>✓</em>${txt}`, `top:${300 + i * 118}px`), t0, { from: i % 2 ? 'right' : 'left' }));
-  presenter(s, 'idea', 350, 430, s.a);
-  foot(s, '*Tertakluk kepada produk, pelan langganan, kelulusan dan terma LG Subscribe.', 1790);
+    .forEach(([txt, t0], i) => pop($(s.el, 'glass row' + (i < 2 ? ' red' : ''), `<em>✓</em>${txt}`, `top:${420 + i * 94}px`), t0, { from: i % 2 ? 'right' : 'left' }));
+  foot(s, '*Tertakluk produk, pelan, kelulusan & terma LG.', 1170);
+  presenter(s, 'idea', 350, 680, s.a);
 
   // ---- RM8 ----
-  const RM8FOOT = '*RM8/bulan: penapis air terpilih, pelan 7 tahun (self-service), 12 bulan pertama; selepas itu RM70/bulan. Sah hingga 31 Mac 2027. Harga sebenar bergantung pada model dan pelan.';
   s = S.rm8;
-  floaters(s, [['sbs', 30, 300, 360], ['washtower', 900, 280, 400], ['tankless', 50, 930, 280], ['puricare', 920, 930, 310]], s.a);
-  pop($(s.el, 'title', '<b>SEBUT HARGA<br>SERENDAH</b>', 'top:90px'), s.a + .1, { from: 'scale' });
-  const slab = $(s.el, 'glass slab', '', 'top:540px');
-  pop(slab, s.a + .1, { from: 'scale' });
-  const tease = $(s.el, 'big', 'DAN PALING<br>MENARIK…', 'top:720px'); pop(tease, s.a + .2, { from: 'scale' });
+  floaters(s, [['sbs', 20, 540, 320], ['washtower', 910, 520, 350], ['tankless', 40, 890, 220], ['puricare', 930, 890, 240]], s.a);
+  pop($(s.el, 'title', '<b>SEBUT HARGA<br>SERENDAH</b>', 'top:310px'), s.a + .1, { from: 'scale' });
+  pop($(s.el, 'glass slab', '', 'top:530px'), s.a + .1, { from: 'scale' });
+  const tease = $(s.el, 'big', 'DAN PALING<br>MENARIK…', 'top:660px'); pop(tease, s.a + .2, { from: 'scale' });
   anim.push(t => { if (t >= at(26.24)) tease.style.opacity = 0; });
-  pop($(s.el, 'chip red', 'BERMULA DARI', 'top:512px'), at(26.24), { from: 'scale' });
-  price(s, 620, 310, at(26.68) - .12);
-  pop($(s.el, 'big', '/ BULAN SAHAJA!', 'top:1025px'), at(27.44), { from: 'up' });
-  presenter(s, 'wow', 40, 560, s.a);
-  presenter(s, 'thumb', 550, 560, at(28.88), 'right');
-  foot(s, RM8FOOT, 1600);
+  pop($(s.el, 'chip red', 'BERMULA DARI', 'top:505px'), at(26.24), { from: 'scale' });
+  price(s, 600, 270, at(26.68) - .12);
+  pop($(s.el, 'big', '/ BULAN SAHAJA!', 'top:910px;font-size:92px'), at(27.44), { from: 'up' });
+  foot(s, RM8FOOT, 1070);
+  presenter(s, 'wow', 40, 690, s.a);
+  presenter(s, 'thumb', 540, 690, at(28.88), 'right');
 
   // ---- choose ----
   s = S.choose;
-  title(s, 'PILIH IKUT<br>KEPERLUAN & BAJET', '', s.a, 110);
-  pop($(s.el, 'chip red', 'BERMULA DARI RM8/BULAN*', 'top:365px'), s.a + .1, { from: 'scale' });
+  title(s, 'PILIH IKUT BAJET', '', s.a, 310);
+  pop($(s.el, 'chip red', 'BERMULA DARI RM8/BULAN*', 'top:430px'), s.a + .1, { from: 'scale' });
   [['instaview', 'Peti Sejuk'], ['washtower', 'WashTower'], ['dualcool', 'Aircond'], ['tankless', 'Penapis Air'], ['puricare', 'Penulen Udara'], ['oled', 'Smart TV']]
-    .forEach(([n, l], i) => product(s, n, l, 50 + (i % 3) * 335, 480 + Math.floor(i / 3) * 420, 310, 390, s.a + .15 + i * .22));
-  presenter(s, 'present', 300, 570, s.a);
-  foot(s, RM8FOOT, 1600);
+    .forEach(([n, l], i) => product(s, n, l, 65 + (i % 3) * 320, 545 + Math.floor(i / 3) * 255, 310, 245, s.a + .15 + i * .22));
+  S.choose.el.querySelectorAll('.holder').forEach(h => { h.style.top = '14px'; h.style.bottom = '70px'; });
+  foot(s, RM8FOOT, 1130);
+  presenter(s, 'present', 300, 690, s.a);
 
   // ---- CTA ----
   s = S.cta;
-  floaters(s, [['qned', 40, 440, 180], ['oled', 700, 440, 180], ['dualcool', 370, 430, 115], ['sbs', 20, 640, 400], ['french', 220, 600, 420], ['washtower', 455, 540, 520], ['instaview', 660, 600, 420], ['combo', 860, 760, 230],
-    ['topload', 40, 1070, 220], ['frontload', 870, 1030, 220], ['dryer', 250, 1070, 200], ['tabletop', 690, 1080, 210], ['tankless', 560, 1080, 220], ['puricare', 440, 1070, 240], ['aeromini', 930, 1280, 150]], s.a);
-  pop($(s.el, 'brand', 'LG SUBSCRIBE MALAYSIA', 'top:100px'), s.a, { from: 'scale' });
-  pop($(s.el, 'title xl', '<b>PROMOSI 88%*</b>', 'top:185px'), s.a + .25, { from: 'up' });
-  pop($(s.el, 'chip red', 'TANPA DEPOSIT*', 'top:318px'), s.a + .5, { from: 'scale' });
-  const btn = $(s.el, 'cta', 'TEKAN WHATSAPP<br>SEKARANG!', 'top:1330px');
+  floaters(s, [['qned', 65, 610, 135], ['dualcool', 390, 612, 92], ['oled', 775, 610, 135],
+    ['topload', 62, 725, 140], ['french', 205, 690, 260], ['sbs', 330, 690, 260], ['washtower', 472, 640, 315], ['instaview', 600, 690, 260],
+    ['frontload', 750, 725, 140], ['dryer', 885, 725, 140],
+    ['combo', 68, 815, 135], ['puricare', 165, 770, 180], ['tankless', 755, 815, 135], ['tabletop', 825, 815, 135], ['aeromini', 915, 845, 105]], s.a);
+  pop($(s.el, 'brand', 'LG SUBSCRIBE MALAYSIA', 'top:305px'), s.a, { from: 'scale' });
+  pop($(s.el, 'title xl', '<b>PROMOSI 88%*</b>', 'top:362px'), s.a + .25, { from: 'up' });
+  pop($(s.el, 'chip red', 'TANPA DEPOSIT*', 'top:500px'), s.a + .5, { from: 'scale' });
+  const btn = $(s.el, 'cta', 'TEKAN WHATSAPP<br>SEKARANG!', 'top:955px');
   anim.push(t => {
     const p = (t - at(37.2)) / .4, k = back(p), pulse = Math.sin(t * 6);
-    btn.style.opacity = out(p); btn.style.transform = `scale(${(.3 + .7 * k) * (1 + .03 * pulse)})`;
-    btn.style.boxShadow = `0 0 ${60 + 35 * pulse}px ${12 + 8 * pulse}px rgba(214,0,66,.75), inset 0 4px 0 rgba(255,255,255,.45)`;
+    btn.style.opacity = out(p); btn.style.transform = `scale(${(.3 + .7 * k) * (1 + .02 * pulse)})`;
+    btn.style.boxShadow = `0 0 ${50 + 30 * pulse}px ${10 + 6 * pulse}px rgba(214,0,66,.75), inset 0 4px 0 rgba(255,255,255,.45)`;
   });
-  presenter(s, 'phone', -20, 450, s.a);
-  foot(s, '*Sehingga 88% OFF produk terpilih. RM8/bulan: penapis air terpilih, 12 bulan pertama (pelan 7 tahun self-service), kemudian RM70. Tertakluk T&C.', 1560);
-  S.cta.el.querySelector('.foot').style.left = '440px';
+  foot(s, '*88% OFF: produk terpilih. RM8: penapis air terpilih, 12 bulan pertama, kemudian RM70. T&C.', 1135);
+  presenter(s, 'phone', 250, 660, s.a);
 
   // ---- captions (word-synced) ----
   const cap = $(stage, 'cap'), chunks = [];
@@ -213,7 +210,7 @@ function build(F) {
     cap.style.opacity = sc === 'cta' ? 0 : 1;
     [...cap.children].forEach((e, j) => e.className = t >= c[j].a && (j + 1 === c.length || t < c[j + 1].a) ? 'on' : '');
     cap.style.transform = `scale(${1 + .06 * (1 - out((t - c[0].a) / .15))})`;
-    cap.style.top = sc === 'intro' ? '1660px' : sc === 'choose' ? '1335px' : sc === 'water' || sc === 'air' ? '1350px' : '1455px';
+    cap.style.top = sc === 'choose' ? '1050px' : sc === 'p88' ? '1055px' : '1125px';
   };
 
   // background: floor grid drift + bokeh
@@ -223,7 +220,7 @@ function build(F) {
   const hits = [at(2.72) - .1, at(8.4), at(26.68) - .12, at(37.2)];          // punch-in + flash
   const WHIP = new Set(['fridge', 'aircond', 'benefits', 'choose']);
 
-  window.FILM = { DUR, cuts: scenes.slice(1).map(x => x.a), whips: scenes.filter(x => WHIP.has(x.id)).map(x => x.a), hits, rm8: at(26.68) - .12,
+  window.FILM = { DUR, start, cuts: scenes.slice(1).map(x => x.a), whips: scenes.filter(x => WHIP.has(x.id)).map(x => x.a), hits, rm8: at(26.68) - .12,
     pops: [...new Set([...cardPops, at(1.36), at(3.68), at(5.12), at(19.76), at(20.72), at(21.84), at(22.32), at(22.75), at(23.16), at(23.6)])] };
   window.seek = t => {
     scenes.forEach(x => {
@@ -231,14 +228,14 @@ function build(F) {
       x.el.style.display = on ? 'block' : 'none';
       if (!on) return;
       const inP = out((t - x.a) / .27), len = x.b - x.a;
-      const push = 1 + .055 * clamp((t - x.a) / len);                        // slow push-in
+      const push = 1 + .04 * clamp((t - x.a) / len);                        // slow push-in
       const whip = WHIP.has(x.id);
       const zin = x.a && !whip ? 1 + .12 * (1 - inP) : 1;
       x.el.style.transform = `translateX(${whip ? (1 - inP) * 700 : 0}px) scale(${push * zin})`;
       x.el.style.filter = inP < 1 && x.a ? `blur(${(1 - inP) * (whip ? 26 : 9)}px)` : 'none';
     });
     const h = hits.findLast(v => t >= v), dt = h === undefined ? 9 : t - h;
-    cam.style.transform = `scale(${dt < 1.1 ? 1 + .07 * (1 - ease((dt - .7) / .4)) : 1})`;
+    cam.style.transform = `scale(${dt < 1.1 ? 1 + .045 * (1 - ease((dt - .7) / .4)) : 1})`;
     flash.style.opacity = dt < .25 ? .75 * (1 - dt / .25) : 0;
     grid.style.backgroundPositionY = `${t * 70}px`;
     bokeh.forEach((d, i) => d.style.top = `${((i * 263 - t * (25 + i * 5)) % 2000 + 2000) % 2000 - 40}px`);

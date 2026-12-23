@@ -64,6 +64,7 @@ for i in range(int(C['DUR'] / beat) + 1):
         for f in notes:
             add(music, t, tone(f, 2.0, 1.2, (1, .15)), .06)
 music /= np.abs(music).max()
+bed = music.copy()
 
 # duck under the voice, and drop out just before the RM8 line
 env = np.convolve(np.abs(vo), np.ones(int(.12 * SR)) / int(.12 * SR), 'same')
@@ -101,3 +102,25 @@ add(sfx, at(37.2) + .35, filt(pop(), 1200, 'high'), .6)
 mix = vo + .2 * music + .45 * sfx
 mix /= max(1, np.abs(mix).max() / .97)
 wavfile.write(ROOT/'out/mix.wav', SR, (mix * 32767).astype(np.int16))
+
+# ~21 s cut for Meta: whole phrases from the full film, voice+SFX sliced, music re-laid continuously
+S = C['start']
+short = [(0, S['intro']), (S['p88'], S['fridge']), (S['benefits'], S['rm8']), (at(37.2) - .1, C['DUR'])]
+voice = vo + .45 * sfx
+ramp = np.linspace(0, 1, int(.008 * SR))
+parts = []
+for a, b in short:
+    x = voice[int(a * SR):int(b * SR)].copy()
+    x[:len(ramp)] *= ramp
+    x[-len(ramp):] *= ramp[::-1]
+    parts.append(x)
+x = np.concatenate(parts)
+m = bed[:len(x)].copy()
+env = np.convolve(np.abs(x), np.ones(int(.12 * SR)) / int(.12 * SR), 'same')
+m *= 1 - .55 * np.clip(env / .06, 0, 1)
+m[-int(.6 * SR):] *= np.linspace(1, 0, int(.6 * SR))
+x = x + .2 * m
+x /= max(1, np.abs(x).max() / .97)
+wavfile.write(ROOT/'out/mix-short.wav', SR, (x * 32767).astype(np.int16))
+frames = '+'.join(f'between(n,{round(a * 30)},{round(b * 30) - 1})' for a, b in short)
+(ROOT/'out/short.filter').write_text(f"select='{frames}',setpts=N/30/TB")
