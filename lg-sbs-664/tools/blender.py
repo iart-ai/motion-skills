@@ -23,13 +23,19 @@ def flat(im, name, under=(150, 152, 156)):
     bg = Image.new('RGB', im.size, under)
     bg.paste(im, (0, 0), im)
     bg.save(TEX / name)
-flat(front.crop((11, 3, SEAM - 1, BOTTOM)), 'door-l.png')
-flat(front.crop((SEAM + 2, 3, front.width - 11, BOTTOM)), 'door-r.png')
+flat(front.crop((13, 7, SEAM - 1, BOTTOM)), 'door-l.png')
+flat(front.crop((SEAM + 2, 7, front.width - 13, BOTTOM)), 'door-r.png')
 open_ = Image.open(A / 'cut/frontopen-food.png').convert('RGBA')
 k = open_.width / 798                        # quads below were measured at 798 px width
 q = lambda *p: tuple(v * k for xy in p for v in xy)
 def quad(pts, size, name):                    # pts: top-left, bottom-left, bottom-right, top-right
     flat(open_.transform(size, Image.QUAD, q(*pts), Image.BICUBIC), name, (235, 236, 238))
+def shade(name, stops):                       # vertical gradient, top to bottom
+    g = Image.new('RGB', (1, len(stops)))
+    g.putdata(stops)
+    g.resize((64, 900), Image.BICUBIC).save(TEX / name)
+shade('side.png', [(124, 126, 131), (108, 110, 115), (96, 98, 103), (84, 86, 91), (70, 72, 77)])
+shade('edge.png', [(168, 170, 175), (150, 152, 157), (136, 138, 143), (120, 122, 127), (102, 104, 109)])
 quad([(29, 22), (29, 835), (185, 818), (185, 35)], (420, 1800), 'inner-l.png')
 quad([(558, 35), (558, 818), (772, 836), (772, 20)], (540, 1800), 'inner-r.png')
 quad([(185, 22), (185, 832), (553, 832), (553, 22)], (900, 1980), 'cavity.png')
@@ -64,9 +70,9 @@ M = {
     'door-l': material('door-l', 'door-l.png'), 'door-r': material('door-r', 'door-r.png'),
     'inner-l': material('inner-l', 'inner-l.png', lit=True), 'inner-r': material('inner-r', 'inner-r.png', lit=True),
     'cavity': material('cavity', 'cavity.png', lit=True),
-    'side': material('side', colour=(92, 94, 98)), 'edge': material('edge', colour=(128, 130, 134)),
+    'side': material('side', 'side.png'), 'edge': material('edge', 'edge.png'),
     'top': material('top', colour=(70, 72, 76)), 'trim': material('trim', colour=(176, 178, 182)),
-    'liner': material('liner', colour=(214, 218, 222), lit=True), 'foot': material('foot', colour=(22, 22, 24)),
+    'liner': material('liner', colour=(214, 218, 222), lit=True), 'foot': material('foot', colour=(48, 49, 53)),
 }
 
 root = bpy.data.objects.new('fridge', None)
@@ -105,8 +111,8 @@ def door(name, a, b, hinge, outer, inner):
     f('b', [(a, DOOR, z0), (b, DOOR, z0), (b, 0, z0), (a, 0, z0)], 'top')
     return e
 
-left = door('L', x0, sx - .003, x0, 'door-l', 'inner-l')
-right = door('R', sx + .003, x1, x1, 'door-r', 'inner-r')
+left = door('L', x0, sx - .0006, x0, 'door-l', 'inner-l')
+right = door('R', sx + .0006, x1, x1, 'door-r', 'inner-r')
 
 # cabinet
 y0, y1, back = DOOR, D, DOOR + .075
@@ -123,8 +129,7 @@ face('wb', [(cx0, back, cz0), (cx0, y0, cz0), (cx1, y0, cz0), (cx1, back, cz0)],
 for n, a, b, c, d in [('rl', x0, cx0, z0, z1), ('rr', cx1, x1, z0, z1), ('rb', cx0, cx1, z0, cz0), ('rt', cx0, cx1, cz1, z1)]:
     face(n, [(a, y0, c), (b, y0, c), (b, y0, d), (a, y0, d)], 'liner' if n != 'rb' else 'trim')
 for fx in (x0 + .07, x1 - .07):
-    for fy in (.06, D - .08):
-        face('ft', [(fx - .03, fy, 0), (fx + .03, fy, 0), (fx + .03, fy, z0), (fx - .03, fy, z0)], 'foot')
+    face('ft', [(fx - .022, .06, .006), (fx + .022, .06, .006), (fx + .022, .06, z0), (fx - .022, .06, z0)], 'foot')
 
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
 sc.collection.objects.link(cam)
