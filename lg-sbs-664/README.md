@@ -16,5 +16,5 @@ sh render.sh    # -> out/lg-sbs-664-tiktok.mp4   (pip: bpy scipy pillow numpy; p
 
 ## Claims on screen (lg.com/my page for GC-B257KLJR, read 24 Dec 2026)
 664L (not 665L), LinearCooling ±0.5 °C (LG internal test), Door Cooling+, Smart Inverter Compressor,
-ThinQ, Smart Diagnosis. Subscribe benefits follow `jannah-lg-site/src/data/benefits.js`; confirm them against
-the current promotion before publishing.
+ThinQ, Smart Diagnosis. Subscribe benefits (tanpa deposit, percuma penghantaran dan pemasangan, servis berkala)
+were confirmed valid by the owner on 24 Dec 2026; re-confirm before reusing the ad under a later promotion.
