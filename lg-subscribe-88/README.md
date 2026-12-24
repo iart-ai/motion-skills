@@ -11,7 +11,7 @@ sh render.sh    # -> out/lg88-{reels,feed}-{penuh,pendek}.mp4  (needs playwright
 ## Not in git (public repo)
 Put these in `assets/` before rendering:
 - `presenter-sheet.webp` — the Nurul Jannah sticker sheet (1254×1254).
-- `topload.jpg` (tx2516dt5o) and `oled.jpg` (OLED evo G5 83") — LG Malaysia gallery photos from lg.com/my.
+- `oled.jpg` (OLED evo G5 83") — LG Malaysia gallery photo from lg.com/my.
 
 The other product photos come from `../jannah-lg-site/public/img`.
 
