@@ -1,0 +1,37 @@
+{
+  "lead": 0.3,
+  "dur": 59.5,
+  "fps": 30,
+  "scenes": {
+    "intro": 0,
+    "problem": 13.0,
+    "reveal": 20.2,
+    "capacity": 27.2,
+    "cooling": 30.1,
+    "storage": 34.5,
+    "tech": 37.25,
+    "subscribe": 42.8,
+    "cta": 49.85
+  },
+  "_fridge": "[film seconds, yaw deg, door open deg, zoom, target x (m), target z (m), interior light] - eased between rows",
+  "fridge": [
+    [0.0, -24, 0, 1.12, 0, 0.895, 0.6],
+    [3.6, 0, 0, 1.0, 0, 0.895, 0.6],
+    [20.0, 0, 0, 1.0, 0, 0.895, 0.6],
+    [20.9, 0, 0, 1.04, 0, 0.895, 0.6],
+    [23.6, 0, 104, 0.95, 0, 0.895, 1.0],
+    [27.0, 0, 104, 1.0, 0, 0.895, 1.0],
+    [29.9, 0, 104, 1.4, 0, 0.93, 1.0],
+    [30.8, 0, 104, 1.9, 0, 1.3, 1.0],
+    [34.2, 0, 104, 2.05, 0, 1.24, 1.0],
+    [35.0, 0, 104, 1.9, 0, 0.54, 1.0],
+    [36.8, 0, 104, 2.0, 0.04, 0.52, 1.0],
+    [37.4, 0, 104, 1.0, 0, 0.895, 1.0],
+    [38.8, 14, 0, 1.0, 0, 0.895, 0.6],
+    [42.6, 22, 0, 1.04, 0, 0.895, 0.6],
+    [46.0, -24, 0, 1.0, 0, 0.895, 0.6],
+    [49.4, 0, 0, 1.0, 0, 0.895, 0.6],
+    [50.6, -13, 0, 0.75, 0, 0.536, 0.6]
+  ],
+  "captions": "Hai!0.00 Saya0.64 Muslimin*0.88-1.36 | dari1.44 LG*1.76 Subscribe*2.16 Kipmall2.72 Bangi.3.20-3.72 | Hari3.92 ni4.16 saya4.48 nak4.72 perkenalkan4.84-5.36 | satu5.44 peti*5.84 sejuk*6.08 yang6.52 sangat6.72 sesuai7.20-7.52 | untuk7.60 keluarga,*7.80-8.48 | yang8.56 mahukan8.72 ruang9.12 simpanan9.36 lebih9.84 besar*10.24-10.56 | dan10.80 hidup11.04 lebih11.44 mudah!*11.84-12.44 | Selalu12.72 tak,13.09 peti13.44 sejuk13.60 dah13.87 penuh?*14.00-14.52 | Barang14.72 dapur15.12 tak15.48 cukup15.68 ruang,*15.92-16.56 | susah16.72 nak17.12 susun,*17.32-17.92 | sampai18.00 tak18.20 tahu18.36 nak18.72 letak18.88 dekat19.04 mana?*19.36-19.76 | Jom20.00 saya20.40 tunjukkan20.64-21.12 | LG*21.28 Side*21.76 by*22.00 Side,*22.16-22.56 | 664*22.68 liter!*24.00-24.52 | Luas,24.72 kemas25.44 dan26.00 teratur.26.24-26.72 | Kapasiti*26.96 besar,*27.44-27.96 | muat28.08 stok28.40 satu28.72 keluarga.29.12-29.60 | LinearCooling*29.92 dan30.72 Door*30.88 Cooling*31.12 Plus,*31.44-31.84 | bantu32.00 makanan32.40 segar*32.80 lebih33.20 lama.*33.68-34.04 | Rak34.24 dan34.48 laci34.64 tersusun,*35.00-35.68 | senang35.80 nak36.08 capai.36.24-36.64 | Smart*36.96 Inverter*37.36 Compressor,*37.76-38.32 | jimat*38.56 tenaga,*38.88-39.44 | dan39.52 boleh39.68 kawal40.00 guna40.32 aplikasi40.64 LG*41.28 ThinQ.*41.76-42.24 | Dengan42.56 LG*42.88 Subscribe,*43.40-43.84 | tak43.87 perlu44.08 modal44.40 besar.44.64-45.12 | Bayar45.28 bulanan,*45.60-46.12 | tanpa*46.24 deposit,*46.56-47.20 | percuma*47.32 penghantaran47.76 dan48.40 pemasangan!48.64-49.40 | Jom49.60 datang50.00 ke50.40 LG*50.56 Subscribe*51.12 Kipmall*51.44 Bangi,*51.96-52.32 | atau52.44 layari52.64 website53.04 kami,53.40-53.84 | LG*53.92 Subscribe*54.24 4U.*54.80-55.68 | Saya55.76 Muslimin,*56.08-56.64 | jumpa56.76 anda57.08 di57.24 sana!57.36-57.92"
+}
