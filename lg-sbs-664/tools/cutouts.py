@@ -39,7 +39,40 @@ POSES = {'salam': (0, 0), 'thumb': (0, 1), 'ajak': (0, 2), 'present': (0, 3), 'y
          'think': (1, 1), 'jemput': (3, 0), 'tips': (3, 3), 'love': (3, 1), 'semangat': (2, 3)}
 bg = background(sheet, 8)
 # eat the soft white sticker outline: grow the background a few px into light pixels only
+bg = ndimage.binary_dilation(bg, iterations=0, mask=bg | (sheet.min(axis=2) > 243))   # 0 = until nothing changes
 fg = ~ndimage.binary_dilation(bg, iterations=20, mask=bg | (sheet.min(axis=2) > 218))
+# garbled AI chest badges, as boxes (x0, y0, x1, y1) on the saved cutout: painted over with shirt white
+BADGE = {'salam': [(262, 290, 330, 324)], 'present': [(138, 224, 194, 268)], 'think': [(160, 172, 224, 193)],
+         'thumb': [(200, 294, 275, 328)], 'ok': [(208, 260, 268, 286)], 'ajak': [(155, 252, 204, 282)], 'jemput': [(270, 231, 316, 250)]}
+
+# leftover cream sticker glow (flooded from a seed inside it) and accent strokes to drop
+GLOW = {'ok': [(100, 200), (60, 182), (15, 138)], 'salam': [(70, 120)], 'thumb': [(285, 130)]}
+ERASE = {'salam': [(296, 30, 391, 108)], 'thumb': [(268, 30, 372, 182)], 'ok': [(0, 80, 56, 153), (0, 80, 14, 168)]}
+
+def clean(path, name):
+    a = np.array(Image.open(path))
+    pale, _ = ndimage.label((a[..., :3].min(axis=2) > 228) & (a[..., 3] > 0))
+    for x, y in GLOW.get(name, []):
+        if pale[y, x]:
+            a[..., 3][ndimage.binary_dilation(pale == pale[y, x])] = 0
+    for x0, y0, x1, y1 in ERASE.get(name, []):
+        a[y0:y1, x0:x1, 3] = 0
+    Image.fromarray(a).save(path)
+
+def wipe(path, boxes):
+    a = np.array(Image.open(path))
+    for x0, y0, x1, y1 in boxes:
+        part = a[y0:y1, x0:x1, :3]
+        r, g, b = (part[..., i].astype(int) for i in range(3))
+        marks, _ = ndimage.label((r - g > 28) | (g < 165) | (b - r > 12))       # ink, not shirt shading
+        edge = np.unique(np.concatenate([marks[0], marks[-1], marks[:, 0], marks[:, -1]]))
+        ink = ndimage.binary_dilation((marks > 0) & ~np.isin(marks, edge), iterations=2)
+        _, (iy, ix) = ndimage.distance_transform_edt(ink, return_indices=True)
+        filled = part[iy, ix].astype(float)
+        soft = np.dstack([ndimage.gaussian_filter(filled[..., i], 3) for i in range(3)])
+        part[ink] = soft[ink].astype(np.uint8)
+    Image.fromarray(a).save(path)
+
 for name, (r, c) in POSES.items():
     (y0, y1), (x0, x1) = ROWS[r], COLS[c]
     crop, f = sheet[y0:y1, x0:x1], fg[y0:y1, x0:x1].copy()
@@ -53,4 +86,8 @@ for name, (r, c) in POSES.items():
     size = ndimage.sum(lab > 0, lab, range(1, n + 1))
     edge = set(np.unique(np.concatenate([lab[:, 0], lab[:, -1], lab[0]])))
     keep = [i + 1 for i in range(n) if size[i] > size.max() * .3 or (size[i] > 80 and i + 1 not in edge)]
-    save(crop, np.isin(lab, keep), OUT / f'p-{name}.png')
+    f = np.isin(lab, keep)
+    save(crop, f, OUT / f'p-{name}.png')
+    clean(OUT / f'p-{name}.png', name)
+    if name in BADGE:
+        wipe(OUT / f'p-{name}.png', BADGE[name])

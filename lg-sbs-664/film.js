@@ -33,7 +33,7 @@ function build(F, frames) {
     anim.push(t => {
       const p = (t - t0) / d, k = back(p);
       el.style.opacity = out(p * 1.8) * (1 - clamp((t - t1) / .15));
-      el.style.transform = { up: `translateY(${(1 - k) * 90}px)`, left: `translateX(${(k - 1) * 420}px)`, right: `translateX(${(1 - k) * 420}px)`, scale: `scale(${.4 + .6 * k})` }[from];
+      el.style.transform = { up: `translateY(${(1 - k) * 90}px)`, left: `translateX(${(k - 1) * 70}px)`, right: `translateX(${(1 - k) * 70}px)`, scale: `scale(${.4 + .6 * k})` }[from];
     });
     return el;
   };
@@ -82,7 +82,7 @@ function build(F, frames) {
   panel(s, 'LinearCooling™', 'Suhu lebih stabil, turun naik dalam ±0.5°C*', 'left:30px;top:640px', at(29.95), { from: 'left' });
   panel(s, 'Door Cooling+™', 'Angin sejuk sampai ke rak pintu', 'right:30px;top:960px', at(30.9), { from: 'right' });
   pop($(s.el, 'foot', '*Ujian dalaman LG pada ruang makanan segar. Keputusan sebenar bergantung pada penggunaan.', 'top:1172px'), s.a + .6, { sfx: false });
-  presenter(s, 'tips', s.a, 1e9, { h: 400 });
+  presenter(s, 'present', s.a, 1e9, { h: 400 });
   // airflow: dashed blue streams flowing down both compartments (screen space of the zoomed interior)
   const cool = s, NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 1080); svg.setAttribute('height', 1920); air.appendChild(svg);
@@ -90,15 +90,15 @@ function build(F, frames) {
   for (const [x, y, dx] of [[320, 430, -60], [430, 430, 50], [590, 430, -40], [690, 430, 30], [770, 430, 80], [240, 420, -70], [850, 420, 70]])
     for (let j = 0; j < 2; j++) {
       const p = document.createElementNS(NS, 'path');
-      p.setAttribute('d', `M${x} ${y + j * 40} C ${x + dx} ${y + 190} ${x - dx} ${y + 370} ${x + dx * .5} ${y + 560 + j * 120}`);
-      p.setAttribute('fill', 'none'); p.setAttribute('stroke', j ? '#bfeaff' : '#2fa8ff'); p.setAttribute('stroke-width', j ? 5 : 11);
-      p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-dasharray', j ? '30 90' : '90 150');
-      p.style.filter = 'drop-shadow(0 0 8px #35b6ff)';
+      p.setAttribute('d', `M${x} ${y} C ${x + dx} ${y + 190} ${x - dx} ${y + 370} ${x + dx * .5} ${y + 620}`);
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', j ? '#e8f8ff' : '#5cc4ff'); p.setAttribute('stroke-width', j ? 4 : 26); p.setAttribute('stroke-opacity', j ? .95 : .35);
+      p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-dasharray', j ? '150 110' : '150 110');
+      p.style.filter = j ? 'drop-shadow(0 0 6px #35b6ff)' : 'blur(7px)';
       svg.appendChild(p); streams.push(p);
     }
   anim.push(t => {
     air.style.opacity = .85 * ease((t - at(30.0)) / .5) * (1 - ease((t - cool.b + .4) / .4));
-    streams.forEach((p, i) => p.setAttribute('stroke-dashoffset', -t * 300 - i * 47));
+    streams.forEach((p, i) => p.setAttribute('stroke-dashoffset', -t * 300 - (i >> 1) * 67));
   });
 
   // ---- 6 storage ----
@@ -116,12 +116,12 @@ function build(F, frames) {
   anim.push(t => bars.forEach((b, i) => b.style.height = `${22 + 26 * (1 + Math.sin(t * 5 - i * .55)) / 2 * (i < 10 ? 1 : .55)}px`));
   panel(s, 'LG ThinQ™ (Wi-Fi)', 'Ubah suhu dari telefon · Smart Diagnosis', 'right:30px;top:960px', at(39.7), { from: 'right' });
   pop($(s.el, 'foot', '*Waranti kompresor tertakluk pada terma LG.', 'top:1190px'), s.a + .7, { sfx: false });
-  presenter(s, 'yakin', s.a, 1e9, { h: 470 });
+  presenter(s, 'jemput', s.a, 1e9, { h: 440 });
 
   // ---- 8 subscribe ----
   s = scenes.subscribe;
   title(s, 'LG <span style="display:inline;color:#111318;font:inherit">Subscribe</span>', 'Miliki tanpa modal besar', s.a + .05);
-  [['TANPA DEPOSIT*', 20, 420, 46.25], ['BAYARAN BULANAN', 780, 540, 45.3], ['PERCUMA PENGHANTARAN*', 20, 700, 47.35], ['PERCUMA PEMASANGAN*', 780, 840, 48.55], ['SERVIS BERKALA*', 20, 990, 48.95]]
+  [['TANPA<br>DEPOSIT*', 18, 420, 46.25], ['BAYARAN<br>BULANAN', 748, 540, 45.3], ['PERCUMA<br>PENGHANTARAN*', 18, 700, 47.35], ['PERCUMA<br>PEMASANGAN*', 748, 840, 48.1], ['SERVIS<br>BERKALA*', 18, 990, 48.55]]
     .forEach(([text, x, y, v]) => pop($(s.el, 'row glass', `<i>✓</i>${text}`, `left:${x}px;top:${y}px`), at(v), { from: x < 500 ? 'left' : 'right' }));
   pop($(s.el, 'foot', '*Tertakluk pada pelan, promosi semasa &amp; terma LG Subscribe.', 'top:1205px'), s.a + .8, { sfx: false });
   presenter(s, 'ajak', s.a, 1e9, { x: 640, h: 480, from: 'right' });
@@ -129,12 +129,12 @@ function build(F, frames) {
   // ---- 9 CTA ----
   s = scenes.cta;
   title(s, 'NAK MILIKI?', 'LG SIDE BY SIDE 664L?', s.a + .05);
-  const c1 = pop($(s.el, 'cta', '<small>JOM RAMAI-RAMAI DATANG KE:</small><b>LG SUBSCRIBE KIPMALL BANGI</b>', 'top:1010px'), at(50.0), { from: 'up' });
-  const c2 = pop($(s.el, 'cta', '<small>ATAU LAYARI WEBSITE KAMI:</small><b>https://lgsubscribe4u.my/</b>', 'top:1150px'), at(52.5), { from: 'up' });
+  const c1 = pop($(s.el, 'cta', '<small>JOM RAMAI-RAMAI DATANG KE:</small><b>LG SUBSCRIBE KIPMALL BANGI</b>', 'top:1016px'), at(50.0), { from: 'up' });
+  const c2 = pop($(s.el, 'cta', '<small>ATAU LAYARI WEBSITE KAMI:</small><b>https://lgsubscribe4u.my/</b>', 'top:1178px'), at(52.5), { from: 'up' });
   [c1, c2].forEach((c, i) => { const w = $(c, 'sweep'); anim.push(t => w.style.left = `${((t * .6 + i * .5) % 1.6) * 1400 - 300}px`); });
   pop($(s.el, 'brand', '<em>LG</em> Subscribe', 'left:40px;top:1560px'), at(54.0), { from: 'left' });
-  presenter(s, 'jemput', s.a, at(55.7), { x: 500, h: 470, from: 'right' });
-  presenter(s, 'thumb', at(55.7), 1e9, { x: 530, h: 480, from: 'up' });
+  presenter(s, 'jemput', s.a, at(55.7), { x: 500, h: 450, from: 'right' });
+  presenter(s, 'thumb', at(55.7), 1e9, { x: 530, h: 455, from: 'up' });
 
   // ---- captions ----
   const lines = F.captions.split('|').map(l => l.trim().split(/\s+/).map(w => {
@@ -142,7 +142,7 @@ function build(F, frames) {
     return { text, key, a: at(+a), b: at(+(b || a)) };
   }));
   lines.forEach((ws, i) => {
-    const box = $(stage, 'cap', '', ws[0].a >= S.cta ? 'top:1318px' : ''), p = document.createElement('p'); box.appendChild(p);
+    const box = $(stage, 'cap', '', ws[0].a >= S.cta ? 'top:1326px' : ''), p = document.createElement('p'); box.appendChild(p);
     const spans = ws.map(w => { const e = document.createElement('span'); e.textContent = w.text; if (w.key) e.className = 'key'; p.append(e, ' '); return e; });
     const a = ws[0].a - .05, b = i + 1 < lines.length ? Math.min(lines[i + 1][0].a - .05, ws.at(-1).b + .5) : DUR;
     anim.push(t => {
@@ -161,18 +161,18 @@ function build(F, frames) {
   const window_ = (t, a, b) => t >= a && t < b;
   anim.push(t => {
     const i = punches.findLastIndex(p => p[0] <= t), [a, z] = punches[Math.max(0, i)], b = punches[i + 1]?.[0] ?? DUR;
-    let dx = 0, blur = 0;
-    for (const w of cues.whips) { const d = t - w; if (Math.abs(d) < .17) { const k = (1 - Math.abs(d) / .17) ** 2; dx = (d < 0 ? -1 : 1) * k * 420; blur = k * 22; } }
-    const tf = `translateX(${dx}px) scale(${z * (1 + .035 * (t - a) / Math.max(1, b - a))})`, fl = `blur(${blur}px)`;
+    let whip = 0, blur = 0;
+    for (const w of cues.whips) { const d = t - w; if (Math.abs(d) < .17) { const k = (1 - Math.abs(d) / .17) ** 2; whip = k; blur = k * 20; } }
+    const tf = `scale(${z * (1 + .035 * (t - a) / Math.max(1, b - a)) * (1 + .3 * whip)})`, fl = `blur(${blur}px)`;
     cam.style.transform = tf; cam.style.filter = fl;
     // problem photos: ken burns, three cuts
     const cuts = [[S.problem, at(15.1), probA, 1.05, '50% 45%'], [at(15.1), at(16.7), probB, 1.04, '60% 45%'], [at(16.7), at(18.0), probA, 1.45, '55% 30%'], [at(18.0), S.reveal, probB, 1.3, '55% 40%']];
     probA.style.display = probB.style.display = 'none';
     for (const [c0, c1, el, zz, origin] of cuts) if (window_(t, c0, c1)) {
       el.style.display = ''; el.style.transformOrigin = origin; el.style.filter = fl;
-      el.style.transform = `translateX(${dx}px) scale(${zz + .09 * (t - c0) / (c1 - c0)})`;
+      el.style.transform = `scale(${(zz + .09 * (t - c0) / (c1 - c0)) * (1 + .3 * whip)})`;
     }
-    flash.style.opacity = t < .25 ? .3 * (1 - t / .25) : Math.max(0, .85 - Math.abs(t - S.reveal) / .2);
+    flash.style.opacity = t < .25 ? .3 * (1 - t / .25) : Math.max(0, .3 - Math.abs(t - S.reveal) / .5);
   });
 
   anim.push(t => { const k = ease((t - at(49.1)) / 1.2); shade.style.transform = `translateY(${-228 * k}px) scale(${1 - .25 * k})`; });
