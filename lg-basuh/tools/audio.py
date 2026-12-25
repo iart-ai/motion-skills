@@ -21,10 +21,18 @@ def add(bus, t, x, gain=1.0):
     if 0 <= i < N:
         bus[i:i + len(x)] += x[:N - i] * gain
 
-raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', ROOT/'audio/vo.mp3', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
-                     capture_output=True, check=True).stdout
 vo = np.zeros(N)
-add(vo, LEAD, np.frombuffer(raw, np.float32).astype(float))
+clips = {}
+for name, a, b, pos in F['vo']:                                   # splice the takes, 10 ms fades on each cut
+    if name not in clips:
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', ROOT/f'audio/{name}.mp3', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
+                             capture_output=True, check=True).stdout
+        clips[name] = np.frombuffer(raw, np.float32).astype(float)
+    x = clips[name][int(a * SR):int(b * SR)].copy()
+    k = int(.01 * SR)
+    x[:k] *= np.linspace(0, 1, k)
+    x[-k:] *= np.linspace(1, 0, k)
+    add(vo, LEAD + pos, x)
 vo /= np.abs(vo).max() / .85
 
 # ---- music: 120 bpm, bouncy, C-G-Am-F ----
