@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>Cara pilih mesin basuh ikut family</title>
+<style>
+@font-face{font-family:D;src:url(../lg-topload/fonts/display.otf)}
+@font-face{font-family:U;src:url(../lg-topload/fonts/ui.otf)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#12020a;font-family:U,sans-serif;color:#1a1d24}
+#stage,.layer,.scene{position:absolute;inset:0;overflow:hidden}
+.abs,.scene>*{position:absolute}
+.bg{position:absolute;inset:0}
+.rays{position:absolute;left:-660px;top:-300px;width:2400px;height:2400px;border-radius:50%;opacity:.13}
+.bub{position:absolute;border-radius:50%;border:4px solid rgba(255,255,255,.55);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.75),rgba(255,255,255,.08) 38%,rgba(255,255,255,.12))}
+.t3{left:0;right:0;display:flex;justify-content:center;perspective:1200px;z-index:5}
+.t3 .word{display:flex;transform-style:preserve-3d;white-space:pre}
+.t3 .ch{position:relative;display:block;transform-style:preserve-3d;font-family:D;font-weight:900;line-height:1.08}
+.t3 .ch i{position:absolute;left:0;top:0;font-style:normal;backface-visibility:hidden}
+.t3 .ch i.face{position:relative;display:block}
+.pill{left:50%;translate:-50% 0;white-space:nowrap;font-family:D;font-weight:900;font-size:40px;letter-spacing:3px;color:#fff;background:#111318;padding:12px 36px;border-radius:50px;box-shadow:0 10px 0 rgba(0,0,0,.25);z-index:5}
+.card{background:#fff;border-radius:36px;box-shadow:0 14px 0 rgba(60,0,20,.28),0 30px 50px rgba(30,0,10,.3)}
+.badge{white-space:nowrap;font-family:D;font-weight:900;text-align:center;border-radius:30px;border:6px solid #fff;box-shadow:0 12px 0 rgba(0,0,0,.22),0 24px 40px rgba(0,0,0,.3)}
+.mascot{z-index:7}
+.mascot img{display:block;transform-origin:50% 100%;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 18px 26px rgba(0,0,0,.35))}
+.foot{left:40px;right:40px;text-align:center;font-size:25px;font-weight:700;line-height:1.35;z-index:8;color:#fff;background:rgba(10,0,5,.55);border-radius:18px;padding:10px 18px}
+.cap{position:absolute;left:0;right:0;display:flex;justify-content:center;z-index:30}
+.cap p{max-width:960px;text-align:center;text-wrap:balance;font-family:D;font-weight:900;font-size:62px;line-height:1.22}
+.cap span{display:inline-block;margin:0 -3px;padding:0 10px;border-radius:16px;color:#fff;-webkit-text-stroke:12px #14040b;paint-order:stroke fill;text-shadow:0 7px 0 rgba(0,0,0,.35)}
+.cap span.on{background:#ffd21e;color:#14040b;-webkit-text-stroke:0;text-shadow:none;box-shadow:0 8px 0 rgba(0,0,0,.35)}
+svg{position:absolute;overflow:visible}
+#iris{position:absolute;border-radius:50%;border:26px solid #fff;box-shadow:0 0 0 12px #9aa4b2,0 0 60px rgba(0,0,0,.45),inset 0 0 40px rgba(0,0,0,.3);z-index:20;pointer-events:none}
+.flash{position:absolute;inset:0;background:#fff;z-index:40;pointer-events:none}
+</style>
+<div id="stage"></div>
+<script src="film.js"></script>
