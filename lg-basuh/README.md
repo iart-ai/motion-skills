@@ -16,5 +16,5 @@ Needs `pip install numpy scipy pillow opencv-python-headless "rembg[cpu]"`, node
   up to 7.5 kg for 1–2 people, up to 9.5 kg "average family", 10–11 kg "larger families", 12 kg+ "large households",
   5 T-shirts ≈ 1 kg, leave 10 cm behind and 2 cm each side. The head counts 3–4 / 5–6 / 7+ are our reading of those words.
 - Subscribe benefits (no deposit, free delivery and installation, periodic service): confirmed by the owner on
-  24 Dec 2026 for the fridge ad. Re-confirm for washers and for any later promotion.
+  24 Dec 2026 for the fridge ad and on 25 Dec 2026 for washers. Re-confirm for any later promotion.
 - CTA web address is the owner's `lgsubscribe4u.my`, not the reference site lgsubscribe.com.
