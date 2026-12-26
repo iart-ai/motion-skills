@@ -20,7 +20,7 @@ const root = path.resolve(__dirname, '..'), OUT = path.join(root, 'out'), FRAMES
   };
   const first = await open();
   const film = await first.evaluate(() => FILM);
-  if (Math.abs(film.DUR - 50) > .5) throw new Error('duration is not 50 s: ' + film.DUR);
+  if (F.words.at(-1)[2] + F.lead > film.DUR - .5) throw new Error('voice runs past the end');
   fs.writeFileSync(path.join(OUT, 'cues.json'), JSON.stringify(film));
   const shot = async (p, t, file) => { await p.evaluate(t => seek(t), t); await p.screenshot({ path: file, type: 'jpeg', quality: 93 }); };
   if (stills.length) {

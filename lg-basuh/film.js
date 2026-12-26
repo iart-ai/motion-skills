@@ -22,7 +22,7 @@ function build(F) {
 
   // ---------- scenes: each new one opens through a washer-door iris ----------
   const scenes = {};
-  const centers = [[540, 960], [540, 900], [180, 1500], [900, 1400], [540, 900], [160, 1000], [920, 1100], [540, 1000]];
+  const centers = [[540, 960], [540, 900], [180, 1500], [900, 1400], [540, 900], [160, 1000], [920, 1100], [320, 900], [540, 1000], [180, 1400], [540, 900]];
   ids.forEach((id, i) => {
     scenes[id] = { a: S[id], b: i + 1 < ids.length ? S[ids[i + 1]] : DUR, el: $(stage, 'scene', '', `z-index:${i + 1}`) };
   });
@@ -329,55 +329,117 @@ function build(F) {
   mascot(s, 'think', s.a + .2, { x: -20, h: 500, from: 'left', t1: at(36.6) });
   mascot(s, 'yakin', at(36.75), { x: 10, h: 500 });
 
+  // ============ the dobi problem ============
+  const inDobi = v => at(38.36 + v), inPromo = v => at(53.66 + v), inSub = v => at(v + 11.34), inCta = v => at(v + 28.94);
+  const photo = (parent, src, css) => { const i = new Image(); i.src = 'assets/' + src; i.style.cssText = 'position:absolute;' + css; parent.appendChild(i); return i; };
+  s = scenes.dobi;
+  background(s, '#5d6470', '#1d2027', '#c9d2e0');
+  text3d(s, 'ASYIK PERGI', 190, inDobi(-.05), { size: 142 });
+  text3d(s, 'DOBI?', 345, inDobi(.55), { size: 205, face: '#ffd21e' });
+  const shop = $(s.el, 'card', '', 'left:60px;top:590px;width:960px;height:600px;background:#d9dee8');
+  pop(shop, s.a + .1, { from: 'up', sfx: null });
+  [0, 1, 2, 3, 4, 5].forEach(i => washer(shop, 70 + (i % 3) * 295, 25 + Math.floor(i / 3) * 285, 228, { speed: 3 + i % 3, shake: t => .12 }));
+  [['ANGKUT BAJU', 40, 640, 1.44, -7], ['TUNGGU MESIN', 480, 860, 2.61, 6], ['BUANG MASA!', 230, 1060, 3.76, -4]].forEach(([text, x, y, v, rot]) =>
+    pop($(s.el, 'badge', text, `left:${x}px;top:${y}px;padding:10px 30px;background:#e3124f;color:#fff;font-size:60px;z-index:6`), inDobi(v), { from: 'scale', sfx: 'stamps', rot }));
+  const clock = svgEl(s.el, 200, 200, '<circle cx="100" cy="100" r="92" fill="#fff" stroke="#111318" stroke-width="12"/><path class="h" d="M100 100 V48" stroke="#111318" stroke-width="12" stroke-linecap="round"/><path class="m" d="M100 100 V28" stroke="#e3124f" stroke-width="8" stroke-linecap="round"/><circle cx="100" cy="100" r="9" fill="#111318"/>', 'left:830px;top:520px;z-index:6');
+  pop(clock, inDobi(2.5), { from: 'scale', sfx: null });
+  anim.push(t => { clock.querySelector('.m').setAttribute('transform', `rotate(${t * 520} 100 100)`); clock.querySelector('.h').setAttribute('transform', `rotate(${t * 45} 100 100)`); });
+  const queue = $(s.el, '', '', 'left:520px;top:1500px;display:flex;align-items:flex-end;gap:22px');
+  ['#62b6ff', '#ffd21e', '#2fe0c0', '#ffb0c8', '#fff'].forEach((c, i) => {
+    const h = $(queue, '', person(c, 2.3 - i * .12)); pop(h, inDobi(1.5 + i * .25), { from: 'right', sfx: null });
+  });
+  mascot(s, 'wow', s.a + .15, { x: -30, h: 540, from: 'left' });
+
+  // ============ WashTower ============
+  s = scenes.tower;
+  background(s, '#c0134a', '#3a0016', '#ffd21e');
+  text3d(s, 'LG WASHTOWER', 200, inDobi(5.25), { size: 130 });
+  const unit = $(s.el, 'card', '', 'left:60px;top:420px;width:520px;height:800px;overflow:hidden');
+  photo(unit, 'g-wt25.jpg', 'left:-382px;top:-25px;height:850px');
+  pop(unit, s.a + .15, { from: 'up', sfx: 'splashes' });
+  const rings = svgEl(s.el, 1080, 1920, '<circle class="low" cx="318" cy="987" r="112" fill="none" stroke="#2fb6ff" stroke-width="16" stroke-dasharray="90 55"/><circle class="up" cx="318" cy="594" r="112" fill="none" stroke="#ff8a3d" stroke-width="16" stroke-dasharray="90 55"/>', 'left:0;top:0;z-index:4');
+  anim.push(t => [['.low', 6.88, 987, 220], ['.up', 7.96, 594, -160]].forEach(([q, v, cy, speed]) => {
+    const c = rings.querySelector(q); c.style.opacity = ease((t - inDobi(v)) / .25); c.setAttribute('transform', `rotate(${t * speed} 318 ${cy})`);
+  }));
+  [['KERING<br><span style="font-size:36px">kat atas</span>', 505, 7.96, '#ff8a3d'], ['BASUH<br><span style="font-size:36px">kat bawah</span>', 965, 6.88, '#1d7fd1']].forEach(([text, y, v, c]) =>
+    pop($(s.el, 'badge', text, `left:615px;top:${y}px;width:420px;padding:12px;background:${c};color:#fff;font-size:72px;line-height:1.05;z-index:6`), inDobi(v), { from: 'right', sfx: 'dings' }));
+  pop($(s.el, 'badge', 'SATU MENARA<br>JIMAT RUANG', 'left:615px;top:735px;width:420px;padding:16px;background:#ffd21e;color:#4a0018;font-size:48px;line-height:1.2;z-index:6'), inDobi(9.12), { from: 'scale', sfx: 'stamps', rot: 3 });
+  pop($(s.el, 'foot', 'Gambar: LG WashTower WT2520NHEGR (25kg basuh / 20kg kering)', 'top:1650px;left:520px;right:50px;font-size:28px'), s.a + .6, { sfx: null });
+  mascot(s, 'present', s.a + .2, { x: -20, h: 520, from: 'left' });
+
   // ============ 7 LG Subscribe ============
   s = scenes.subscribe;
   background(s, '#c0134a', '#3a0016', '#ffd21e');
-  text3d(s, 'LG Subscribe', 200, at(38.45), { size: 164, face: '#ffffff', side: '#ff5c86', edge: '#4a0018' });
+  text3d(s, 'LG Subscribe', 200, inSub(38.45), { size: 164, face: '#ffffff', side: '#ff5c86', edge: '#4a0018' });
   const big = $(s.el, 'card', '<div style="font:900 100px D;color:#a50034;line-height:1.05">BAYAR<br>BULANAN</div><div style="font:900 46px D;margin-top:14px">tanpa modal besar</div>',
     'left:110px;top:470px;width:860px;padding:44px 20px;text-align:center;z-index:3');
-  pop(big, at(39.7), { from: 'scale', sfx: 'stamps', rot: -2 });
-  [['Tanpa deposit*', 40.6], ['Percuma hantar &amp; pasang*', 40.95], ['Servis berkala*', 41.3]].forEach(([text, v], i) => {
+  pop(big, inSub(39.7), { from: 'scale', sfx: 'stamps', rot: -2 });
+  [['Tanpa deposit*', 40.15], ['Percuma hantar &amp; pasang*', 40.4], ['Servis berkala*', 40.65]].forEach(([text, v], i) => {
     const r = $(s.el, 'card', `<b style="flex:none;width:66px;height:66px;border-radius:50%;background:#22b07d;color:#fff;font:900 44px D;display:grid;place-items:center">✓</b><span style="font:900 46px D">${text}</span>`,
       `left:110px;top:${870 + i * 116}px;width:860px;height:100px;display:flex;align-items:center;gap:28px;padding:0 26px;z-index:3`);
-    pop(r, at(v), { from: i % 2 ? 'left' : 'right', sfx: 'dings' });
+    pop(r, inSub(v), { from: i % 2 ? 'left' : 'right', sfx: 'dings' });
   });
-  const coins = [...Array(16)].map((_, i) => ({ el: $(s.el, '', 'RM', `left:${30 + (i * 397) % 960}px;top:0;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a6,#ffc21c 55%,#c98a00);border:5px solid #a86f00;font:900 34px/74px D;text-align:center;color:#7a4c00;z-index:2;opacity:.9`), t0: at(39.7) + i * .11, v: 620 + (i * 71) % 300 }));
+  const coins = [...Array(16)].map((_, i) => ({ el: $(s.el, '', 'RM', `left:${30 + (i * 397) % 960}px;top:0;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a6,#ffc21c 55%,#c98a00);border:5px solid #a86f00;font:900 34px/74px D;text-align:center;color:#7a4c00;z-index:2;opacity:.9`), t0: inSub(39.7) + i * .11, v: 620 + (i * 71) % 300 }));
   anim.push(t => coins.forEach((c, i) => {
     const p = t - c.t0;
     c.el.style.visibility = p > 0 ? 'visible' : 'hidden';
     c.el.style.transform = `translateY(${-100 + p * c.v}px) rotateY(${p * 420 + i * 40}deg)`;
   }));
-  cues.coins.push(at(39.75));
+  cues.coins.push(inSub(39.75));
   const wm7 = washer(s.el, 285, 500, 510, { speed: 4 });
-  pop(wm7, s.a + .1, { from: 'up', sfx: null, t1: at(39.6) });
+  pop(wm7, s.a + .1, { from: 'up', sfx: null, t1: inSub(39.6) });
   mascot(s, 'semangat', s.a + .15, { x: 40, h: 500, from: 'left' });
   pop($(s.el, 'foot', '*Tertakluk pada pelan, promosi semasa &amp; terma LG Subscribe.', 'top:1650px;left:520px;right:50px;font-size:28px'), s.a + .5, { sfx: null });
+
+  // ============ promo prices ============
+  s = scenes.harga;
+  background(s, '#ffe15a', '#ff9d00');
+  text3d(s, 'HARGA PROMO', 190, inPromo(.05), { size: 145, face: '#a50034', side: '#ffffff', edge: '#8a4b00' });
+  pop($(s.el, 'pill', 'LG SUBSCRIBE · Q1 2027', 'top:390px'), inPromo(.9), { from: 'down' });
+  [['g-wd11.jpg', 'Washer Dryer 11/7kg', 'RM9', 'RM75', 1.84], ['g-wt14.jpg', 'WashTower 14/10kg', 'RM20', 'RM169', 5.8], ['g-wt25.jpg', 'WashTower 25/20kg', 'RM30', 'RM250', 8.52]].forEach(([img, name, now, later, v], i) => {
+    const c = $(s.el, 'card', `<div style="position:absolute;left:270px;top:20px;right:14px">
+      <div style="font:900 42px D">${name}</div>
+      <div style="font:900 104px D;color:#a50034;line-height:1.08">${now}<span style="font-size:36px;color:#1a1d24">/bulan*</span></div>
+      <div class="then" style="display:inline-block;font:700 30px U;padding:4px 12px;margin-left:-12px;border-radius:12px">8 bulan pertama · lepas tu <b>${later}</b>/bln</div></div>`,
+      `left:50px;top:${500 + i * 250}px;width:980px;height:230px;overflow:hidden`);
+    const hold = $(s.el, 'card', '<div style="font:900 70px D;color:#a50034;opacity:.45;text-align:center;line-height:230px">RM ?</div>', `left:50px;top:${500 + i * 250}px;width:980px;height:230px;background:rgba(255,255,255,.4);box-shadow:none`);
+    pop(hold, s.a + .2 + i * .15, { from: 'scale', sfx: null, t1: inPromo(v) - .05 });
+    s.el.appendChild(c);
+    photo(c, img, `left:30px;top:8px;width:215px;height:215px;object-fit:${i === 2 ? 'cover' : 'contain'}`);
+    pop(c, inPromo(v), { from: i % 2 ? 'right' : 'left', sfx: 'dings' });
+    const then = c.querySelector('.then');
+    anim.push(t => then.style.background = t >= inPromo(11.48) ? '#ffd21e' : 'transparent');
+  });
+  pop($(s.el, 'badge', 'PROMO SAMPAI<br>31 MAC 2027', 'left:520px;top:1450px;width:510px;padding:14px;background:#e3124f;color:#fff;font-size:54px;line-height:1.2;z-index:6'), inPromo(15.04), { from: 'scale', sfx: 'stamps', rot: -4 });
+  pop($(s.el, 'foot', '*Pelan 7 tahun, Combine Maintenance. 17 Dis 2026 – 31 Mac 2027. Tertakluk pada terma &amp; kelulusan LG.', 'top:1650px;left:520px;right:40px;font-size:27px'), inPromo(1.84), { sfx: null });
+  mascot(s, 'mega', s.a + .15, { x: -30, h: 520, from: 'left', t1: inPromo(11.3) });
+  mascot(s, 'ok', inPromo(11.45), { x: -10, h: 500 });
 
   // ============ 8 CTA ============
   s = scenes.cta;
   background(s, '#ff3d68', '#7c0029', '#fff');
-  text3d(s, 'KOMEN', 180, at(42.2), { size: 176 });
-  text3d(s, '“BASUH”', 370, at(42.6), { size: 210, face: '#ffd21e', depth: 18 });
+  text3d(s, 'KOMEN', 180, inCta(42.2), { size: 176 });
+  text3d(s, '“BASUH”', 370, inCta(42.6), { size: 210, face: '#ffd21e', depth: 18 });
   const cm = $(s.el, 'card', `<div style="flex:none;width:96px;height:96px;border-radius:50%;background:#e3124f;display:grid;place-items:end center;overflow:hidden">${person('#fff', 1.3)}</div>
     <div class="type" style="flex:1;font:900 70px D;white-space:pre"></div><div style="flex:none;background:#a50034;color:#fff;font:900 38px D;padding:18px 30px;border-radius:40px" class="send">Hantar</div>`,
     'left:80px;top:650px;width:920px;height:150px;display:flex;align-items:center;gap:30px;padding:0 30px');
-  pop(cm, at(42.75), { from: 'left' });
+  pop(cm, inCta(42.75), { from: 'left' });
   const typed = cm.querySelector('.type'), send = cm.querySelector('.send');
-  [...'BASUH'].forEach((_, i) => cues.typing.push(at(43.05) + i * .13));
+  [...'BASUH'].forEach((_, i) => cues.typing.push(inCta(43.05) + i * .13));
   anim.push(t => {
-    const n = Math.max(0, Math.min(5, Math.floor((t - at(43.05)) / .13) + 1));
+    const n = Math.max(0, Math.min(5, Math.floor((t - inCta(43.05)) / .13) + 1));
     typed.textContent = 'BASUH'.slice(0, n) + (Math.floor(t * 3) % 2 ? '|' : ' ');
-    send.style.scale = 1 + (t > at(43.8) ? Math.max(0, Math.sin((t - at(43.8)) * 7)) * .12 : 0);
+    send.style.scale = 1 + (t > inCta(43.8) ? Math.max(0, Math.sin((t - inCta(43.8)) * 7)) * .12 : 0);
   });
-  pop($(s.el, 'badge', 'saya bantu pilih ikut family anda', 'left:110px;top:840px;width:860px;padding:14px;font-size:40px;background:#111318;color:#fff'), at(43.5), { from: 'up' });
+  pop($(s.el, 'badge', 'saya bantu pilih ikut family anda', 'left:110px;top:840px;width:860px;padding:14px;font-size:40px;background:#111318;color:#fff'), inCta(43.5), { from: 'up' });
   const url = $(s.el, 'card', '<div style="font:700 34px U;color:#5b6675">ATAU LAYARI</div><div style="font:900 74px D;color:#a50034;white-space:nowrap">lgsubscribe4u.my</div>', 'left:80px;top:975px;width:920px;padding:22px 0;text-align:center');
-  pop(url, at(44.56), { from: 'right', sfx: 'stamps' });
+  pop(url, inCta(44.56), { from: 'right', sfx: 'stamps' });
   const follow = $(s.el, 'badge', '❤ Follow &amp; share dengan family', 'left:150px;top:1162px;width:780px;padding:12px;font-size:40px;background:#ffd21e;color:#4a0018');
-  pop(follow, at(46.6), { from: 'up', sfx: 'dings' });
-  mascot(s, 'ajak', s.a + .15, { x: 30, h: 520, from: 'left', t1: at(44.4) });
-  mascot(s, 'whatsapp', at(44.55), { x: 30, h: 520, t1: at(47.6) });
-  mascot(s, 'love', at(47.75), { x: 260, h: 580 });
-  const confetti = [...Array(70)].map((_, i) => ({ el: $(s.el, '', '', `left:${(i * 157) % 1070}px;top:0;width:${14 + i % 3 * 6}px;height:${30 + i % 4 * 6}px;background:${['#ffd21e', '#fff', '#2fe0c0', '#62b6ff', '#ffb0c8'][i % 5]};border-radius:4px;z-index:4`), t0: at(42.6) + (i % 23) * .04, v: 300 + (i * 89) % 380 }));
+  pop(follow, inCta(46.6), { from: 'up', sfx: 'dings' });
+  mascot(s, 'ajak', s.a + .15, { x: 30, h: 520, from: 'left', t1: inCta(44.4) });
+  mascot(s, 'whatsapp', inCta(44.55), { x: 30, h: 520, t1: inCta(47.6) });
+  mascot(s, 'love', inCta(47.75), { x: 260, h: 580 });
+  const confetti = [...Array(70)].map((_, i) => ({ el: $(s.el, '', '', `left:${(i * 157) % 1070}px;top:0;width:${14 + i % 3 * 6}px;height:${30 + i % 4 * 6}px;background:${['#ffd21e', '#fff', '#2fe0c0', '#62b6ff', '#ffb0c8'][i % 5]};border-radius:4px;z-index:4`), t0: inCta(42.6) + (i % 23) * .04, v: 300 + (i * 89) % 380 }));
   anim.push(t => confetti.forEach((c, i) => {
     const p = t - c.t0, y = -80 + p * c.v;
     c.el.style.visibility = p > 0 && y < 2000 ? 'visible' : 'hidden';
@@ -385,7 +447,7 @@ function build(F) {
   }));
 
   // ---------- word-by-word captions ----------
-  const capY = { hook: 1290, padan: 1315, tiga: 1295, keluarga: 1262, jenis: 1330, ruang: 1262, subscribe: 1230, cta: 1280 };
+  const capY = { hook: 1290, padan: 1315, tiga: 1295, keluarga: 1262, jenis: 1330, ruang: 1262, dobi: 1255, tower: 1262, subscribe: 1230, harga: 1262, cta: 1280 };
   const lines = [[]];
   const ends = w => !w || /[.,?!]$/.test(w.w);
   words.forEach((w, i) => {
