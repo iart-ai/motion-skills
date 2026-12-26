@@ -341,9 +341,9 @@ function buildScenes() {
   scene('ruang', TEAL, 'rgba(0,30,40,.25)', (a) => {
     tipHead(2, 'UKUR RUANG DAPUR', a);
     put(paper(940, 800, CREAM, 31, 'trbl'), 540, 850, a + .1, { from: 'bottom', sfx: 'whooshes' });
-    put(fridge('GC-B24FFCPB', 560), 540, 895, a + .3, { z: 2, from: 'top' });
+    put(fridge('GXJB18JBQRC', 560), 540, 895, a + .3, { z: 2, from: 'top' });
     const dim = (p0, p1, t0, color) => { doodle([p0, p1], t0, { color, width: 13, arrow: true }); doodle([p1, p0], t0, { color, width: 13, arrow: true }); };
-    dim([392, 575], [688, 575], T(17.76), RED);
+    dim([413, 575], [667, 575], T(17.76), RED);
     put(label('LEBAR', 60, { bg: RED, fg: '#fff' }), 540, 510, T(17.86), { from: 'slap', sfx: 'dings', z: 7 });
     dim([345, 620], [345, 1170], T(18.48), NAVY);
     put(label('TINGGI', 60, { bg: NAVY, fg: '#fff' }), 210, 895, T(18.56), { from: 'slap', sfx: 'dings', z: 7 });
@@ -358,7 +358,7 @@ function buildScenes() {
   scene('pintu', NAVY, 'rgba(120,150,255,.14)', (a) => {
     tipHead(3, 'PILIH JENIS PINTU', a);
     [['GN-F452PQAK', 'TOP FREEZER', 'Jimat ruang', 200, RED],
-     ['GC-B24FFCPB', 'FRENCH DOOR', 'Rak luas', 540, NAVY],
+     ['GXJB18JBQRC', 'FRENCH DOOR', 'Rak luas', 540, NAVY],
      ['GC-J257SQNW', 'SIDE BY SIDE', 'Freezer besar', 880, TEAL]].forEach(([m, name, desc, x, ink], i) => {
       const t0 = a + .2 + i * .28;
       put(paper(316, 720, PAPER, 40 + i, 'trbl'), x, 820, t0, { from: i === 1 ? 'bottom' : i ? 'right' : 'left', sfx: 'whooshes' });
@@ -413,30 +413,29 @@ function buildScenes() {
   const M = F.models, ids = Object.keys(M);
   scene('semua', '#b30a2a', 'rgba(0,0,0,.2)', (a) => {
     put(logo(165), 540, 200, a + .08, { from: 'slap', sfx: 'stamps', z: 4 });
-    headline('8 MODEL', 440, 200, T(31.7));
+    headline('5 MODEL', 440, 200, T(31.7));
     headline('PETI SEJUK', 670, 118, T(32.0), { face: INK, side: '#8a7f70' });
-    ids.forEach((m, i) => put(fridge(m, 320, 7), 165 + (i % 4) * 250, 975 + Math.floor(i / 4) * 350, a + .15 + i * .1,
-      { from: ['left', 'top', 'top', 'right', 'left', 'bottom', 'bottom', 'right'][i], sfx: 'snaps', z: 2 }));
+    ids.forEach((m, i) => put(fridge(m, 320, 7), i < 3 ? 240 + i * 300 : 390 + (i - 3) * 300, i < 3 ? 975 : 1325, a + .15 + i * .1,
+      { from: ['left', 'top', 'right', 'bottom', 'bottom'][i], sfx: 'snaps', z: 2 }));
     confetti(18, [star, white]);
   });
 
   // ---- harga: the same tidy row for every model ----
-  const tag = p => p
-    ? card([[`RM${p[0]}`, 108, DARK], ['sebulan', 38, INK, 'Black'], [p[1] ? `${p[1]} bulan pertama` : 'sepanjang kontrak', 28, INK, 'Black']], { bg: YELLOW, w: 270, seed: p[0] })
-    : card([['TANYA', 76, '#fff'], ['HARGA', 76, YELLOW], ['di showroom', 30, '#fff', 'Black']], { bg: NAVY, w: 270, seed: 5 });
-  const after = p => !p ? ['Semak harga terkini', ''] : p[1] ? [`Kemudian RM${p[2]}/bulan`, `Kontrak ${p[3]} tahun`] : [`Harga biasa RM${p[2]}/bulan`, `Kontrak ${p[3]} tahun`];
+  const tag = p => card([[`RM${p[0]}`, 108, DARK], ['sebulan', 38, INK, 'Black'], [p[1] ? `${p[1]} bulan pertama` : 'sepanjang kontrak', 28, INK, 'Black']], { bg: YELLOW, w: 270, seed: p[0] });
+  const after = p => [p[1] ? `Kemudian RM${p[2]}/bulan` : `Harga biasa RM${p[2]}/bulan`, `Kontrak ${p[3]} tahun`];
   const rows = (type, bg, dot, name) => scene(type, bg, dot, (a) => {
     const list = ids.filter(m => M[m].type === type);
     headline(name, 215, 128, a + .05);
     put(label(`${list.length} MODEL  ·  SAIZ: LEBAR × TINGGI × DALAM`, 38, { bg: INK, fg: '#fff' }), 540, 372, a + .2, { sfx: null });
     list.forEach((m, i) => {
-      const y = (list.length === 2 ? 800 : 620) + i * 385, t0 = a + .1 + i * .3, d = M[m], [l1, l2] = after(d.price);
+      const y = 1000 + (i - (list.length - 1) / 2) * 385, t0 = a + .1 + i * .3, d = M[m], [l1, l2] = after(d.price);
       put(paper(990, 350, PAPER, 110 + i, 'trbl'), 540, y, t0, { from: i % 2 ? 'right' : 'left', sfx: 'snaps' });
       put(fridge(m, 310, 5), 165, y, t0 + .1, { z: 2, sfx: null });
-      put(block([[`${d.litre} LITER`, 96, RED], [`${d.cm} cm`, 36, INK, 'Black'], [m, 28, '#5d5660', 'UI'], [l1, 32, DARK, 'Black'], ...(l2 ? [[l2, 32, DARK, 'Black']] : [])], 425), 505, y, t0 + .16, { z: 3, sfx: null });
+      put(block([[`${d.litre} LITER`, 96, RED], [`${d.cm} cm`, 36, INK, 'Black'], [m, 28, '#5d5660', 'UI'], [l1, 32, DARK, 'Black'], [l2, 32, DARK, 'Black']], 425), 505, y, t0 + .16, { z: 3, sfx: null });
       put(tag(d.price), 875, y, t0 + .32, { from: 'slap', sfx: 'dings', z: 4 });
     });
     put(card([['Promo 17 Dis 2026 – 31 Mac 2027  ·  pelan servis 24 bulan', 29, INK, 'Black'], ['Tertakluk kelulusan & terma LG Subscribe', 29, INK, 'Black']], { w: 980, pad: 16 }), 540, 1668, a + .3, { sfx: null, from: 'bottom' });
+    if (list.length === 1) mascot('thumb', 540, 1570, 340, a + .4);   // a lone row leaves room below
     confetti(20, [star], 6);
   });
   rows('top', TEAL, 'rgba(0,30,40,.25)', 'TOP FREEZER');
