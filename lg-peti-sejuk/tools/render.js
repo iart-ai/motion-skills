@@ -27,6 +27,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/p
   const first = await open();
   const film = await first.evaluate(() => FILM);
   fs.writeFileSync(path.join(OUT, 'cues.json'), JSON.stringify(film));
+  const bad = await first.evaluate(() => problems());
+  console.log(bad.length ? 'TEXT CHECK:\n' + bad.join('\n') : 'text check: no overlapping or off-frame words');
   const shot = async (p, t, file) => {
     const url = await p.evaluate(t => { seek(t); return document.getElementById('c').toDataURL('image/jpeg', .93); }, t);
     fs.writeFileSync(file, Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));

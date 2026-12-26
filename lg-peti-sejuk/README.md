@@ -4,8 +4,9 @@
 sh render.sh    # -> out/lg-peti-sejuk-tiktok.mp4
 ```
 
-- `film.js` + `index.html` — paper-collage, stop-motion style canvas animation: torn paper, cut-out stickers, tape,
-  extruded bouncing headlines, infographics, word-by-word captions. `seek(t)` draws one frame.
+- `film.js` + `index.html` — paper-collage, stop-motion style canvas animation: torn paper, cut-out stickers,
+  3D headlines on paper plates, infographics, one-line captions. Words sit still and straight; `tools/render.js` prints
+  any that overlap or leave the frame. `seek(t)` draws one frame.
 - `film.json` — scene starts, voice-over pieces and word timings, and the 8 fridge models (capacity, size, price).
 - `audio/vo.mp3` — ElevenLabs v4, voice `JUcmMscRoK44lYS1HbIG`; the "lapan model" line is a second take spliced in.
   Music and SFX are synthesised by `tools/audio.py`.

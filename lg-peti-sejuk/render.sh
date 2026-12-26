@@ -13,7 +13,7 @@ mkdir -p out assets/fonts
 [ -f assets/fridge/GC-B257KLJR.png ] || $PY tools/fridges.py
 cd assets/fonts
 [ -f anton.ttf ] || curl -sfS -o anton.ttf https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm0K0.ttf
-[ -f marker.ttf ] || curl -sfS -o marker.ttf https://fonts.gstatic.com/s/permanentmarker/v16/Fh4uPib9Iyv2ucM6pGQMWimMp004Hao.ttf
+[ -f display.otf ] || cp ../../../lg-fridge/fonts/display.otf .
 [ -f ui.otf ] || cp ../../../lg-fridge/fonts/ui.otf .
 cd ../..
 node tools/render.js
