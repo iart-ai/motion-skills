@@ -15,9 +15,9 @@ sh render.sh    # -> out/lg-dualcool-tiktok.mp4
 - Prices: `lgsubscribe4u.my/data/promo.json`, price card V012027 (17 Dec 2026 – 31 Mar 2027), 5-year contract,
   visit every 12 months: 1.0HP RM75 (normal 80), 1.5HP RM85 (90), 2.0HP RM105 (110), 2.5HP RM115 (120).
   Visit every 6 months is RM20 more. DUALCOOL AI models are not shown.
-- **Combo −RM10 on top of the promo price (2+ units): the owner's rule, NOT confirmed by a document.** LG's Ohsem Combo
-  terms show RM10 off the *normal* rate (RM80 → RM70), for existing subscribers; `jannah-lg-site` says combo and Q1
-  promo are calculated separately. Confirm with LG before posting.
+- Combo −RM10 per unit on top of the promo price (2+ units; 1.0HP: RM75 → RM65 each): confirmed by the owner on
+  26 Dec 2026. LG's published Ohsem Combo example shows RM10 off the normal rate (RM80 → RM70), for existing
+  subscribers, so re-check if the promo or the combo terms change.
 - Filter every two weeks, Auto Cleaning: lg.com/my "Air Conditioner Maintenance for Better Cooling".
 - 24°C and above: common advice, not checked against a source.
 - Dual Inverter, faster cooling, energy saving, Ionizer++, Auto Cleaning, ThinQ, kW Manager: lg.com/my page for
