@@ -1,0 +1,71 @@
+{
+ "dur": 48.3,
+ "fps": 30,
+ "vo": {
+  "lead": 0.15,
+  "tempo": 1.0,
+  "pieces": [
+   [
+    0,
+    25.52
+   ],
+   [
+    25.52,
+    33.0
+   ],
+   [
+    33.0,
+    41.8
+   ]
+  ],
+  "gaps": [
+   0,
+   1.8,
+   2.8
+  ]
+ },
+ "scenes": {
+  "hook": 0,
+  "intro": 2.5,
+  "tip1": 4.75,
+  "tip2": 7.3,
+  "tip3": 10.15,
+  "tip4": 13.1,
+  "produk": 15.55,
+  "harga": 21.65,
+  "combo": 25.52,
+  "kira": 30.0,
+  "subscribe": 33.0,
+  "cta": 38.3
+ },
+ "captions": "Aircond@0.09 tak@0.43 sejuk,@0.57-1.09 | tapi@1.21 bil@1.53 elektrik@1.69 naik?@2.01-2.45 | Jom,@2.73 4~tips@3.21 jaga@4.01 aircond!@4.33-4.73 | Satu,@4.97 cuci@5.53 penapis@5.85 | setiap@6.37 2~minggu.@6.73-7.28 | Dua,@7.53 set@8.09 suhu@8.29 | 24°C@8.65 ke~atas.@9.53-10.1 | Tiga,@10.33 hidupkan@10.81 Auto~Clean,@11.29 | elak@12.01 bau@12.41 hapak.@12.61-13.08 | Empat,@13.21 servis@13.69 ikut~jadual@14.01 | dengan@14.65 juruteknik.@14.97-15.5 | Nak@15.74 aircond@15.89 baru?@16.37-16.75 | LG@16.81 Dualcool,@17.05 Dual~Inverter.@17.69-18.55 | Sejuk@18.67 cepat,@18.89 jimat@19.45 elektrik,@19.77-20.3 | boleh@20.33 kawal@20.61 guna~telefon.@20.97-21.62 | Harga@21.82 promo@22.09 sekarang,@22.37-22.82 | 1HP@22.89 cuma@23.61 RM75@23.93 sebulan!@24.89-25.5 | Ambil@25.79 2~unit@26.01 ke~atas,@26.41-26.9 | kurang@26.97 lagi@27.29 RM10.@27.45-28.1 | Jadi@28.14 RM65@28.57 seunit!@29.49-30.0 | Semua@30.27 saiz@30.49 pun~sama,@30.81-31.3 | lagi~banyak~unit,@31.47 lagi~jimat.@32.41-33.0 | Dengan@33.18 LG~Subscribe,@33.53-34.33 | tanpa~deposit,@34.41 pasang~percuma,@35.29-36.17 | servis@36.29 &~waranti@36.57 5~tahun@37.21-38.45",
+ "_price": "price card V012027 (17 Dec 2026 - 31 Mar 2027), 5 years, visit every 12 months: [HP, photo, promo RM, normal RM]. comboOff is the owner's rule: RM10 off the promo price per unit for 2+ units",
+ "price": [
+  [
+   "1.0HP",
+   "ac09",
+   75,
+   80
+  ],
+  [
+   "1.5HP",
+   "ac12",
+   85,
+   90
+  ],
+  [
+   "2.0HP",
+   "ac18",
+   105,
+   110
+  ],
+  [
+   "2.5HP",
+   "ac24",
+   115,
+   120
+  ]
+ ],
+ "comboOff": 10,
+ "plan6Extra": 20
+}
