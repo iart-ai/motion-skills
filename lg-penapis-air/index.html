@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><title>Penapis air LG WD516AN / WD518AN</title>
+<style>
+@font-face{font-family:"Mono";src:url("assets/fonts/mono.ttf")}
+@font-face{font-family:"Script";src:url("assets/fonts/script.ttf")}
+@font-face{font-family:"InterT";src:url("assets/skill/InterTight-Variable.ttf");font-weight:100 900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#17171a}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"InterT"}
+.scene{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.pc,.bg{position:absolute;left:0;top:0;max-width:none;transform-origin:50% 50%}
+.bg{width:1188px;height:2112px;object-fit:cover}
+.foot{position:absolute;left:0;right:0;bottom:0;height:900px;background:linear-gradient(to top,rgba(8,9,12,.88) 16%,rgba(8,9,12,.66) 45%,rgba(8,9,12,0))}
+.cap{position:absolute;left:60px;width:960px;top:1195px;height:360px;text-align:center;color:#fff;visibility:hidden}
+.cs{height:108px;font:400 90px/108px "Script";text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.cs span{display:inline-block;padding:0 16px}
+.cb{font-family:"Mono";line-height:1;height:150px;display:flex;justify-content:center;align-items:center;text-shadow:0 5px 18px rgba(0,0,0,.55);white-space:nowrap}
+.cb i{font-style:normal;display:inline-block}
+.cl{font:700 52px/66px "InterT";letter-spacing:-.01em;text-shadow:0 3px 12px rgba(0,0,0,.7)}.cl span{display:inline-block}
+.tag{display:flex;align-items:center;justify-content:center;background:#ffd84a;color:#15130f;font-family:"Mono";white-space:nowrap;box-shadow:0 14px 28px rgba(0,0,0,.34);clip-path:polygon(0 5%,100% 0,99% 96%,1% 100%)}
+.tag.cream{background:#fbf8f1}.tag.red{background:#c8102e;color:#fff}.tag.ink{background:#17181d;color:#fff}
+.title{position:absolute;left:40px;width:1000px;top:215px;text-align:center;font:400 118px/1.08 "Mono";color:#fff;text-shadow:0 5px 5px rgba(0,16,48,.5),0 10px 26px rgba(0,16,48,.6)}
+.title i{font-style:normal;display:inline-block;white-space:pre}
+svg.pc{overflow:visible;filter:drop-shadow(0 14px 14px rgba(20,10,5,.35))}
+.card{background:#fbf8f1;box-shadow:0 16px 30px rgba(0,0,0,.34);clip-path:polygon(0 2%,100% 0,99.4% 98%,.6% 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#26241f}
+.card h4{font:400 62px/1.1 "Mono"}.card p{font:700 40px/1.35 "InterT"}.card em{font:400 70px/1 "Script";font-style:normal;color:#c8102e}
+</style></head><body><div id="root"></div><script src="film.js"></script></body></html>
