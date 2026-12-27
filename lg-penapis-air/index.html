@@ -14,14 +14,15 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#17171a}
 .cap{position:absolute;left:60px;width:960px;top:1195px;height:360px;text-align:center;color:#fff;visibility:hidden}
 .cs{height:108px;font:400 90px/108px "Script";text-shadow:0 3px 14px rgba(0,0,0,.6)}
 .cs span{display:inline-block;padding:0 16px}
-.cb{font-family:"Mono";line-height:1;height:150px;display:flex;justify-content:center;align-items:center;text-shadow:0 5px 18px rgba(0,0,0,.55);white-space:nowrap}
-.cb i{font-style:normal;display:inline-block}
+.cb{font-family:"Mono";line-height:1;height:150px;display:flex;justify-content:center;align-items:center;white-space:nowrap;--side:#b00d2a}
 .cl{font:700 52px/66px "InterT";letter-spacing:-.01em;text-shadow:0 3px 12px rgba(0,0,0,.7)}.cl span{display:inline-block}
-.tag{display:flex;align-items:center;justify-content:center;background:#ffd84a;color:#15130f;font-family:"Mono";white-space:nowrap;box-shadow:0 14px 28px rgba(0,0,0,.34);clip-path:polygon(0 5%,100% 0,99% 96%,1% 100%)}
-.tag.cream{background:#fbf8f1}.tag.red{background:#c8102e;color:#fff}.tag.ink{background:#17181d;color:#fff}
-.title{position:absolute;left:40px;width:1000px;top:215px;text-align:center;font:400 118px/1.08 "Mono";color:#fff;text-shadow:0 5px 5px rgba(0,16,48,.5),0 10px 26px rgba(0,16,48,.6)}
-.title i{font-style:normal;display:inline-block;white-space:pre}
+.tag{display:flex;align-items:center;justify-content:center;background:#ffd84a;color:#c8102e;--side:#5a0010;font-family:"Mono";white-space:nowrap;box-shadow:0 14px 28px rgba(0,0,0,.34);border-radius:10px}
+.tag.cream{background:#fbf8f1;color:#1c2a4e;--side:#97a3c2}.tag.red{background:#c8102e;color:#fff;--side:#5a0010}.tag.ink{background:#17181d;color:#ffd84a;--side:#7a5400}
+.tag.flat i{text-shadow:none}
+.title{position:absolute;left:40px;width:1000px;top:200px;text-align:center;font:400 128px/1.12 "Mono";color:#fff;--side:#c8102e}
+/* extruded 3D letters: stacked hard shadows in the side colour, then one soft drop shadow */
+.title i,.cb i,.tag i,.card h4 i{text-shadow:1px 1px 0 var(--side),2px 2px 0 var(--side),3px 3px 0 var(--side),4px 4px 0 var(--side),5px 5px 0 var(--side),6px 6px 0 var(--side),7px 7px 0 var(--side),8px 9px 0 var(--side),12px 18px 16px rgba(0,0,0,.45);font-style:normal;display:inline-block;white-space:pre;transform-origin:50% 100%}
 svg.pc{overflow:visible;filter:drop-shadow(0 14px 14px rgba(20,10,5,.35))}
 .card{background:#fbf8f1;box-shadow:0 16px 30px rgba(0,0,0,.34);clip-path:polygon(0 2%,100% 0,99.4% 98%,.6% 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#26241f}
-.card h4{font:400 62px/1.1 "Mono"}.card p{font:700 40px/1.35 "InterT"}.card em{font:400 70px/1 "Script";font-style:normal;color:#c8102e}
+.card h4{font:400 62px/1.1 "Mono";color:#1c2a4e;--side:#97a3c2}.card p{font:700 40px/1.35 "InterT"}.card em{font:400 70px/1 "Script";font-style:normal;color:#c8102e}
 </style></head><body><div id="root"></div><script src="film.js"></script></body></html>

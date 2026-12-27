@@ -127,7 +127,7 @@ for p in C['typing']:
 for p in C['coins']:
     for k in range(9):
         add(sfx, p + k * .13 + rng.random() * .04, coin(), .13)
-mix = vo + .22 * music + .42 * sfx
+mix = vo + .3 * music + .52 * sfx
 mix /= max(1, np.abs(mix).max() / .97)
 assert np.abs(vo[int((DUR - .3) * SR):]).max() < .02, 'voice-over runs past the end of the film'
 wavfile.write(ROOT/'out/mix.wav', SR, (mix * 32767).astype(np.int16))
