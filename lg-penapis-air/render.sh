@@ -18,6 +18,7 @@ font() { [ -f "assets/fonts/$1" ] || curl -sfS -o "assets/fonts/$1" "$(curl -sfS
 font mono.ttf Courier+Prime:wght@700
 font script.ttf Caveat+Brush
 [ -f assets/st/wd518s.webp ] || $PY tools/cutouts.py
+[ -f assets/slides/pipe.png ] || { echo "missing assets/slides: run tools/slides.py with the four training slides"; exit 1; }
 node tools/render.js
 $PY tools/audio.py
 ffmpeg -v error -y -i out/silent.mp4 -i out/mix.wav -c:v libx264 -crf 21 -maxrate 10M -bufsize 20M -pix_fmt yuv420p -af loudnorm=I=-14:TP=-1.5:LRA=11 \
