@@ -1,0 +1,199 @@
+{
+ "source": "https://lgsubscribe4u.my/data/promo.json, read 2026-12-27",
+ "end": "2027-04-01T00:00:00+08:00",
+ "items": {
+  "S3-Q09JAYPP": {
+   "label": "LG DUALCOOL 1.0HP",
+   "plans": [
+    [
+     5,
+     "Visit 12 bulan",
+     75,
+     0,
+     80
+    ],
+    [
+     5,
+     "Visit 6 bulan",
+     95,
+     0,
+     100
+    ]
+   ],
+   "note": "q1"
+  },
+  "55NU865BPSA": {
+   "label": "LG NanoCell 55\"",
+   "plans": [
+    [
+     5,
+     "Jaminan 5 tahun",
+     33,
+     9,
+     65
+    ]
+   ],
+   "note": "tv",
+   "end": "2027-01-01T00:00:00+08:00"
+  },
+  "GC-B257KLJR": {
+   "label": "LG Side-by-Side 665L",
+   "plans": [
+    [
+     7,
+     "Visit 24 bulan",
+     10,
+     12,
+     85
+    ],
+    [
+     7,
+     "Visit 12 bulan",
+     13,
+     12,
+     105
+    ],
+    [
+     5,
+     "Visit 24 bulan",
+     13,
+     8,
+     105
+    ],
+    [
+     5,
+     "Visit 12 bulan",
+     15,
+     8,
+     125
+    ]
+   ],
+   "note": "q1"
+  },
+  "WT1410NHB": {
+   "label": "LG WashTower 14/10kg",
+   "plans": [
+    [
+     7,
+     "Combine 6/12 bulan",
+     20,
+     8,
+     169
+    ],
+    [
+     7,
+     "Visit 6 bulan",
+     21,
+     8,
+     179
+    ],
+    [
+     5,
+     "Combine 6/12 bulan",
+     23,
+     6,
+     189
+    ],
+    [
+     5,
+     "Visit 6 bulan",
+     24,
+     6,
+     199
+    ]
+   ],
+   "note": "q1"
+  },
+  "WD516AN": {
+   "label": "LG PuriCare Water Purifier WD516AN",
+   "plans": [
+    [
+     7,
+     "Self Service · setiap 6 bulan",
+     8,
+     12,
+     70
+    ],
+    [
+     7,
+     "Combine Service · 6/12 bulan",
+     10,
+     12,
+     80
+    ],
+    [
+     7,
+     "Regular Visit · setiap 6 bulan",
+     11,
+     12,
+     90
+    ],
+    [
+     5,
+     "Self Service · setiap 6 bulan",
+     12,
+     8,
+     100
+    ],
+    [
+     5,
+     "Combine Service · 6/12 bulan",
+     13,
+     8,
+     110
+    ],
+    [
+     5,
+     "Regular Visit · setiap 6 bulan",
+     14,
+     8,
+     120
+    ]
+   ],
+   "note": "q1",
+   "outright": {
+    "Regular Visit": 4000,
+    "Combine Service": 3600,
+    "Self Service": 3200
+   }
+  },
+  "AS30GGW10": {
+   "label": "LG PuriCare AeroMini",
+   "plans": [
+    [
+     7,
+     "Self Service · pos 12 bulan",
+     5,
+     8,
+     40
+    ],
+    [
+     7,
+     "Regular Visit · 12 bulan",
+     6,
+     8,
+     50
+    ],
+    [
+     5,
+     "Self Service · pos 12 bulan",
+     7,
+     6,
+     60
+    ],
+    [
+     5,
+     "Regular Visit · 12 bulan",
+     8,
+     6,
+     70
+    ]
+   ],
+   "note": "q1",
+   "outright": {
+    "Beli terus": 900
+   },
+   "outrightNote": "tanpa servis"
+  }
+ }
+}

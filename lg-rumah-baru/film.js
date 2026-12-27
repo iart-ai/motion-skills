@@ -82,9 +82,9 @@ function captions(parent, clip, max = 3) {
 }
 
 // product in a glass showcase, turning in 3D
-function card(parent, { x, y = 330, w = 490, img, name, model, price, l1, l2 }, at) {
+function card(parent, { x, y = 330, w = 490, img, name, model, price, l1, l2, ask }, at) {
   const d = el(parent, 'card', `<img src="assets/prod/${img}-c.jpg"><div class="nm">${name}</div><div class="md">${model}</div>` +
-    `<div class="pr"><small>RM</small>${price}<small>/bulan</small></div><div class="l1">${l1}</div><div class="l2">${l2}</div><div class="glint"></div>`, `width:${w}px`);
+    `<div class="pr">${ask ? '<i>TANYA HARGA</i>' : `<small>RM</small>${price}<small>/bulan</small>`}</div><div class="l1">${l1}</div><div class="l2">${l2}</div><div class="glint"></div>`, `width:${w}px`);
   cues.snaps.push(at); cues.dings.push(at + .45);
   texts.push(...d.querySelectorAll('.pr,.l1,.l2'));
   updates.push(t => {
@@ -162,46 +162,58 @@ const CUT = { home: C.husband.a - .3, host: C.intro.a - .2, rooms: ['living', 'k
   captions(s, 'intro');
 }
 
-// 4 · lengkapkan rumah
-const PR = PRICE, rm = (id) => PR[id].promo ?? PR[id].normal;
-const promo = id => ({ price: rm(id) + '*', l1: `${PR[id].months} bulan pertama, kemudian RM${PR[id].normal}`, l2: `Pelan ${PR[id].years} tahun · lawatan servis` });
+// 4 · lengkapkan rumah: every room is a combo, priced as on lgsubscribe4u.my
+const PR = PRICE, plan = k => `${PR[k].years} tahun · ${PR[k].service.split(' · ')[0]}`;
+const promo = (k, extra = {}) => ({ model: PR[k].model, price: PR[k].promo + '*', l1: `${PR[k].promoMonths} bulan pertama, kemudian RM${PR[k].normal}`, l2: plan(k), ...extra });
+const AC = () => ({ img: 'ac09-1', name: 'Dual Inverter Premium<br>Aircond 1.0HP', model: PR.ac.model, price: PR.ac.promo + '*', l1: `Sepanjang kontrak · biasa RM${PR.ac.normal}`, l2: plan('ac') });
+const AIR = () => ({ img: 'as30-3', name: 'PuriCare™ AeroMini<br>Penulen Udara', ...promo('air') });
+const then = c => `${c[0][1]} bulan pertama, kemudian ikut pelan (RM${c[1][2]})`;
 const ROOMS = [
-  { clip: 'living', bg: 'bg_living', title: 'RUANG TAMU', badge: 'ZERO<br>DEPOSIT', cards: [
-    { img: 'ac09-1', name: 'Dual Inverter Premium<br>Aircond 1.0HP', model: PR.ac09.model, price: rm('ac09') + '*', l1: `Diskaun RM${PR.ac09.normal - PR.ac09.promo} sepanjang kontrak`, l2: `Harga biasa RM${PR.ac09.normal} · 5 tahun` },
-    { img: 'nu55-1', name: '55" NANO 4K UHD<br>AI Smart TV', model: PR.nu55.model, price: rm('nu55'), l1: 'Harga bulanan biasa', l2: `Pelan ${PR.nu55.years} tahun · waranti` }] },
-  { clip: 'kitchen', bg: 'bg_kitchen', title: 'DAPUR', badge: 'BAYAR<br>BULANAN', cards: [
-    { img: 'b257-1', name: '664L Side-by-Side<br>Peti Sejuk', model: PR.b257.model, ...promo('b257') },
-    { img: 'dw', name: 'QuadWash™<br>Mesin Basuh Pinggan', model: 'DFC335HM', price: 150, l1: 'Harga di lg.com/my', l2: '5 tahun penjagaan' }] },
-  { clip: 'laundry', bg: 'bg_laundry', title: 'RUANG DOBI', badge: 'FREE<br>PENGHANTARAN', cards: [
-    { img: 'wt1410-3', name: 'WashTower™ 14/10kg<br>Mesin Basuh + Pengering', model: PR.wt1410.model, ...promo('wt1410') }] },
-  { clip: 'water', bg: 'bg_water', title: 'AIR MINUM', badge: 'FREE<br>PEMASANGAN', cards: [
-    { img: 'wd516-3', name: 'PuriCare™ ATOM<br>Penapis Air', model: PR.wd516.model, ...promo('wd516') }] },
-  { clip: 'bedroom', bg: 'bg_bedroom', title: 'BILIK TIDUR', badge: 'FREE SERVIS<br>BERKALA*', cards: [
-    { img: 'as30-3', name: 'PuriCare™ AeroMini<br>Penulen Udara', model: PR.as30.model, ...promo('as30') }] },
+  { clip: 'living', bg: 'bg_living', title: 'RUANG TAMU', badge: 'ZERO<br>DEPOSIT', total: COMBO.living[1][2], sub: `RM${COMBO.living[0][2]} untuk 9 bulan jika langgan sebelum 31/12/2026`, cards: [
+    AC(), { img: 'nu55-1', name: '55" NANO 4K UHD<br>AI Smart TV', model: PR.tv.model, price: PR.tv.normal, l1: `RM${PR.tv.promo} (9 bulan) hingga 31/12`, l2: plan('tv') }] },
+  { clip: 'kitchen', bg: 'bg_kitchen', title: 'DAPUR', badge: 'BAYAR<br>BULANAN', total: COMBO.kitchen[0][2], sub: '+ mesin basuh pinggan: tanya harga', cards: [
+    { img: 'b257-1', name: '664L Side-by-Side<br>Peti Sejuk', ...promo('fridge') },
+    { img: 'dw', name: 'QuadWash™<br>Mesin Basuh Pinggan', model: 'DFC335HM', ask: true, l1: 'Harga langganan', l2: 'sila semak dengan Jannah' }] },
+  { clip: 'laundry', bg: 'bg_laundry', title: 'RUANG DOBI', badge: 'FREE<br>PENGHANTARAN', total: COMBO.laundry[0][2], sub: `Basuh + kering 2-dalam-1 · ${PR.tower.promoMonths} bulan pertama`, cards: [
+    { img: 'wt1410-3', name: 'WashTower™ 14/10kg<br>Mesin Basuh + Pengering', ...promo('tower') }] },
+  { clip: 'water', bg: 'bg_water', title: 'AIR MINUM', badge: 'FREE<br>PEMASANGAN', total: COMBO.water[0][2], sub: then(COMBO.water), cards: [
+    { img: 'wd516-3', name: 'PuriCare™ ATOM<br>Penapis Air', ...promo('water') }, AIR()] },
+  { clip: 'bedroom', bg: 'bg_bedroom', title: 'BILIK TIDUR', badge: 'FREE SERVIS<br>BERKALA*', total: COMBO.bedroom[0][2], sub: then(COMBO.bedroom), cards: [AC(), AIR()] },
 ];
 ROOMS.forEach((r, i) => {
   const a = CUT.rooms[i], b = CUT.rooms[i + 1] ?? CUT.perks, s = scene(a, b, r.bg, { zoom: [1.14, 1.02], pan: i % 2 ? 60 : -60 });
   const left = i % 2 === 0, two = r.cards.length > 1;
-  r.cards.forEach((c, j) => card(s, { ...c, x: two ? 36 + j * 518 : 230, w: two ? 490 : 620 }, two && j ? C[r.clip].w.find(w => w[0].startsWith(i ? 'mesin' : 'dan'))[1] : a + .15));
+  r.cards.forEach((c, j) => card(s, { ...c, x: two ? 36 + j * 518 : 230, w: two ? 490 : 620 }, a + .15 + j * .45));
   tag(s, r.title, 540, 205, a + .08, { cls: 'red', size: 76, r: -2, sfx: null });
-  tag(s, '*Promosi Q1 17/12/2026 – 31/3/2027 · tertakluk T&C LG Subscribe', 540, 292, a + .2, { cls: 'note', sfx: null });
-  actor(s, 'presenter', { x: left ? 230 : 850, y: 1915, h: 800, at: a + .05, from: [left ? -520 : 520, 0], walk: true, who: ['jannah'], sfx: null });
-  tag(s, r.badge, left ? 750 : 320, 1310, a + .55, { cls: i % 2 ? 'navy' : 'gold', size: 64, r: left ? 6 : -6, sfx: 'bounces' });
+  tag(s, '*Harga ikut lgsubscribe4u.my · promo Q1 hingga 31/3/2027 · T&C', 540, 292, a + .2, { cls: 'note', sfx: null });
+  actor(s, 'presenter', { x: left ? 230 : 850, y: 1915, h: 760, at: a + .05, from: [left ? -520 : 520, 0], walk: true, who: ['jannah'], sfx: null });
+  tag(s, `KOMBO ${r.title}<b>RM${r.total}*<small>/bulan</small></b><em>${r.sub}</em>`, 540, 1062, a + .75, { cls: 'combo', sfx: 'coins', r: -1 });
+  tag(s, r.badge, left ? 750 : 320, 1360, a + .55, { cls: i % 2 ? 'navy' : 'gold', size: 64, r: left ? 6 : -6, sfx: 'bounces' });
   captions(s, r.clip, 4);
 });
 
-{ // 5 · infographic
+{ // 5 · set satu rumah lengkap: every unit, the monthly schedule and the contract total
   const a = CUT.perks, s = scene(a, CUT.happy, 'bg_living', { zoom: [1.1, 1.22], filter: 'blur(9px) brightness(.55)' });
-  tag(s, 'KENAPA LG SUBSCRIBE?', 540, 230, a + .1, { cls: 'gold', size: 72, r: -2 });
-  const ICON = { zero: 'M4 7h16v11H4zM4 10h16M15 14h2', month: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4', truck: 'M2 7h11v9H2zM13 10h5l3 3v3h-8M6 19a2 2 0 100-4 2 2 0 000 4M17 19a2 2 0 100-4 2 2 0 000 4', tool: 'M14 4a5 5 0 00-5 7l-6 6 3 3 6-6a5 5 0 007-6l-3 3-3-3 3-3a5 5 0 00-2-1z', svc: 'M20 12a8 8 0 11-3-6M20 3v4h-4M9 12l2 2 4-4' };
-  [['zero', 'ZERO DEPOSIT', /^Zero/], ['month', 'BULANAN MAMPU MILIK', /^bulanan/], ['truck', 'FREE PENGHANTARAN', /^penghantaran/], ['tool', 'FREE PEMASANGAN', /^pemasangan/], ['svc', 'FREE SERVIS BERKALA*', /^servis/]]
-    .forEach(([icon, text, re], i) => {
-      const at = word('perks', re) - .08, d = el(s, 'row', `<b><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${ICON[icon]}"/></svg></b><span>${text}</span>`, `top:${350 + i * 172}px`);
-      cues.snaps.push(at); cues.dings.push(at + .2); texts.push(d);
-      updates.push(t => { const p = P(t, at, .5); d.style.visibility = p ? '' : 'hidden'; d.style.transform = `translateX(${(1 - back(p, 1.4)) * (i % 2 ? 1100 : -1100)}px) rotate(${(i % 2 ? 1 : -1) * .8}deg)`; });
-    });
-  tag(s, '*Tertakluk kepada pelan dan T&C LG Subscribe', 540, 1245, a + .3, { cls: 'note', sfx: null });
-  actor(s, 'presenter', { x: 540, y: 1920, h: 640, at: a + .1, from: [0, 600], who: ['jannah'], sfx: null });
+  const NAME = { ac: 'Aircond 1.0HP', tv: 'Smart TV 55"', fridge: 'Peti sejuk 664L', tower: 'WashTower 14/10kg', water: 'Penapis air', air: 'Penulen udara' };
+  const rm = v => v.toLocaleString('en-US'), [first, ...later] = HOME.segments;
+  tag(s, 'SET RUMAH LENGKAP', 540, 190, a + .05, { cls: 'gold', size: 80, r: -2 });
+  const panel = el(s, 'bill', HOME.units.map(u => `<p><span>${u.qty} × ${NAME[u.k]}</span><b>RM${u.monthly}${u.k === 'tv' ? '' : '*'}</b></p>`).join('') +
+    `<p class="ask"><span>1 × Mesin basuh pinggan</span><b>tanya harga</b></p>` +
+    `<div class="sum">Bulan ${first[0]}–${first[1]}<strong>RM${first[2]}<small>/bulan</small></strong></div>` +
+    `<div class="next">${later.map(g => `<p><span>Bulan ${g[0]}–${g[1]}</span><b>RM${g[2]}/bulan</b></p>`).join('')}</div>` +
+    `<div class="all">Jumlah 84 bulan: RM${rm(HOME.total)} · jimat RM${rm(HOME.save)}</div>`);
+  texts.push(panel, ...panel.querySelectorAll('p,div'));
+  cues.snaps.push(a + .2); cues.coins.push(a + 1.3);
+  updates.push(t => {
+    const p = P(t, a + .15, .5);
+    panel.style.visibility = p ? '' : 'hidden'; panel.style.transform = `translateY(${(1 - back(p, 1.2)) * 900}px)`;
+    [...panel.children].forEach((row, i) => { const q = P(t, a + .35 + i * .09, .3); row.style.opacity = q; row.style.transform = `translateX(${(1 - out3(q)) * -60}px)`; });
+  });
+  [['ZERO DEPOSIT', /^Zero/, 250, 1400], ['MAMPU MILIK', /^bulanan/, 790, 1400], ['FREE HANTAR', /^penghantaran/, 250, 1500], ['FREE PASANG', /^pemasangan/, 790, 1500], ['FREE SERVIS*', /^servis/, 540, 1600]]
+    .forEach(([text, re, x, y], i) => tag(s, text, x, y, word('perks', re) - .08, { cls: ['red', '', 'navy', 'gold', 'green'][i], size: 50, r: i % 2 ? 2 : -2, sfx: 'dings' }));
+  tag(s, '*Promo ikut lgsubscribe4u.my · servis ikut pelan · T&C LG Subscribe', 540, 1228, a + .3, { cls: 'note', sfx: null });
+  tag(s, `TV dikira RM${PRICE.tv.normal} (RM${PRICE.tv.promo} untuk 9 bulan jika langgan sebelum 31/12/2026)`, 540, 1282, a + .3, { cls: 'note', sfx: null });
+  actor(s, 'presenter', { x: 945, y: 1925, h: 340, at: a + .1, from: [0, 500], who: ['jannah'], sfx: null });
 }
 
 { // 6 · rumah lengkap, happy ending + CTA

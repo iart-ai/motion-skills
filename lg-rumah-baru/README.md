@@ -4,7 +4,7 @@
 sh render.sh      # -> out/lg-rumah-baru-tiktok.mp4
 ```
 
-Kenduri kahwin → rumah kosong → Nurul Jannah → lima ruang dengan produk LG → kelebihan → happy ending + WhatsApp.
+Kenduri kahwin → rumah kosong → Nurul Jannah → lima ruang dengan produk LG → jumlah set rumah lengkap → happy ending + WhatsApp.
 `film.js` is the whole film as `seek(t)`; every cut and pop hangs on the voice-over word times from `tools/voice.py`.
 
 ## Sources
@@ -16,9 +16,12 @@ Kenduri kahwin → rumah kosong → Nurul Jannah → lima ruang dengan produk LG
 - Product photos are LG's own pixels (margins cropped), from `../jannah-lg-site` and lg.com/my.
 
 ## Claims on screen (check before posting)
-- Monthly fees come from `../jannah-lg-site/src/data/products.js` (LG Subscribe price card V012027) via
-  `tools/prices.mjs`. Q1 promo: 17 Dec 2026 – 31 Mar 2027.
-- Dishwasher DFC335HM RM150/month, 5 years care: lg.com/my/lg-subscribe, read 27 Dec 2026.
+- Monthly fees are the owner's website, https://lgsubscribe4u.my (snapshot in `web/`, read 27 Dec 2026): its default
+  "Kira Combo" plan (lowest promo price; some are self-service), summed per room. No extra RM10 combo discount.
+- Whole-home set (2 aircond, TV, fridge, WashTower, water purifier, 2 air purifiers; dishwasher excluded):
+  RM263 months 1–8, RM482 9–12, RM619 13–60, RM404 61–84; RM43,440 over 84 months, saving RM3,996.
+- Q1 promo: 17 Dec 2026 – 31 Mar 2027. TV 50% offer ends 31 Dec 2026, so the living-room headline is the price after it.
+- The website shows no price for the dishwasher (DFC335HM), so the video says "tanya harga".
 - "Zero deposit, free delivery, free installation, free periodic service" are the client's brief. Periodic visits
   depend on the plan (self-service plans have none), hence the asterisk.
 - WhatsApp 019-899 7187 is the number in the site's `store.js`. The brief said "019-899 71887", which has one digit

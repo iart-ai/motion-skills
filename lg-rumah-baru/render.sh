@@ -9,7 +9,7 @@ font head.ttf Baloo+2:wght@800; font body.ttf Poppins:wght@600; font bold.ttf Po
 # LG's product photos: copied from the site / fetched from lg.com at build time, not committed here
 for n in ac09-1 nu55-1 b257-1 wt1410-3 wd516-3 as30-3; do cp ../jannah-lg-site/public/img/p/$n.jpg assets/prod/; done
 [ -f assets/prod/dw.jpg ] || curl -sfS -o assets/prod/dw.jpg https://www.lg.com/content/dam/channel/wcms/my/image-update/dishwasher/dfc335hm-abmreml/gallery/basic/free-standing-xd3-2024-dfc335hm-gallery-basic-large.jpg
-[ -f assets/st/presenter.webp ] || python3 -I tools/prep.py
+[ -f assets/prod/dw-c.jpg ] || python3 -I tools/prep.py   # dw-c is the last file prep writes
 python3 -I tools/voice.py
 node tools/prices.mjs
 node tools/render.js
