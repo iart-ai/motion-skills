@@ -1,0 +1,4 @@
+node_modules/
+# footage of a real person and third-party audio stay out of this public repo
+public/
+out/
