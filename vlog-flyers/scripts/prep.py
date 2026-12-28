@@ -1,7 +1,7 @@
 """Raw 848x464 selfie clip -> caption-free, face-tracked, upscaled 1080x1920.
 needs: pip install numpy opencv-python-headless onnx onnxruntime
-usage: python3 prep.py in.mp4 sr.onnx yunet.onnx public/clean.mp4 lama.onnx [--test t1,t2,..]"""
-import sys, subprocess, numpy as np, cv2, onnx, onnxruntime as ort
+usage: python3 prep.py in.mp4 sr.onnx yunet.onnx public/clean.mp4 lama.onnx [--test t1,t2,.. | --range first_frame end_frame]"""
+import os, sys, subprocess, numpy as np, cv2, onnx, onnxruntime as ort
 
 src, sr_path, fd_path, out, lama_path = sys.argv[1:6]
 test = [int(float(t) * 30) for t in sys.argv[7].split(",")] if "--test" in sys.argv else None
@@ -48,6 +48,7 @@ a, b = round(BROLL[0] * 30), round(BROLL[1] * 30)
 cx[a:b] = np.linspace(430, 640, b - a)        # pan to the slot the flyers go into
 
 so = ort.SessionOptions()
+so.intra_op_num_threads = int(os.environ.get("THREADS", 0))   # set when running chunks in parallel
 m = onnx.load(sr_path)                        # published with a fixed 128x128 input: make H/W dynamic
 for t in (m.graph.input[0], m.graph.output[0]):
     d = t.type.tensor_type.shape.dim
@@ -94,9 +95,10 @@ if test:
 p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1080x1920", "-r", "30",
                       "-i", "-", "-c:v", "libx264", "-crf", "15", "-preset", "medium", "-g", "15", "-pix_fmt", "yuv420p", out],
                      stdin=subprocess.PIPE)
-for i in range(N):
+a, b = map(int, sys.argv[7:9]) if "--range" in sys.argv else (0, N)
+for i in range(a, min(b, N)):
     p.stdin.write(render(i).tobytes())
-    if i % 200 == 0:
-        print(i, "/", N, flush=True)
+    if (i - a) % 50 == 0:
+        print(i, "/", b, flush=True)
 p.stdin.close()
 assert p.wait() == 0
