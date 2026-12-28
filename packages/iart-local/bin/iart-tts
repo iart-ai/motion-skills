@@ -27,7 +27,7 @@ async function check(res, what) {
   fail(`${what} failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
 }
 
-const voice = { male: "nPczCjzI2devNBz1zQrb", female: "EXAVITQu4vr4xnSDxMaL" }[opt("--voice") ?? "male"] ?? opt("--voice"); // Brian / Sarah, or any voice id
+const voice = { male: "8dEUmyPMdDdK91vboYih", female: "OZ0L6eISlOejga3XjDFt" }[opt("--voice") ?? "male"] ?? opt("--voice"); // Sawyer / Talia, or any voice id
 const res = await check(await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}/with-timestamps?output_format=mp3_44100_64`, {
   method: "POST", headers: { "xi-api-key": eleven, "content-type": "application/json" },
   body: JSON.stringify({ text: spoken, model_id: process.env.IART_TTS_MODEL || "eleven_v4" }), signal: AbortSignal.timeout(90_000),
