@@ -282,7 +282,6 @@ export const S7: React.FC = () => (
         <Pop delay={12}><Chip size={33}>RM95 · 7 TAHUN   |   RM115 · 5 TAHUN</Chip></Pop>
         <Pop delay={16} rot={-2}><Paper seed="e3" bg={C.silver}><div style={{ fontSize: 50 }}>JOM DAPATKAN SEKARANG!</div></Paper></Pop>
       </Row>
-      <Row y={1650}><Pop delay={22}><Logo file="pioneer" w={280} /></Pop></Row>
       <Row y={1385} gap={12}>
         <Pop delay={18}><Chip bg={C.lg} size={34}>JOM WALK IN KE KIPMALL BANGI ATAU</Chip></Pop>
         <Pop delay={20}><FormButton /></Pop>

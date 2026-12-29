@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { AbsoluteFill, continueRender, delayRender, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, Img, Sequence, staticFile } from "remotion";
 import { Audio } from "@remotion/media";
 import TL from "./timeline.json";
 import { S1, S2, S3, S4, S5, S6, S7 } from "./scenes";
@@ -33,6 +33,10 @@ export const Ad: React.FC = () => {
       {starts.slice(1).map((from) => (
         <Sequence key={from} name="paper wipe" from={from - 7} durationInFrames={14}><PaperWipe seed={`w${from}`} /></Sequence>
       ))}
+      {/* corner logos for the whole video; the soft top shade keeps the white one readable on bright frames */}
+      <AbsoluteFill style={{ height: 210, background: "linear-gradient(180deg, rgba(5,5,8,.55), rgba(5,5,8,0))" }} />
+      <Img src={staticFile("img/lgsubscribe.png")} style={{ position: "absolute", top: 55, left: 40, width: 260 }} />
+      <Img src={staticFile("img/pioneer.png")} style={{ position: "absolute", top: 45, right: 40, width: 200, filter: "drop-shadow(0 3px 8px rgba(0,0,0,.7))" }} />
       <Audio src={staticFile("audio/mix.wav")} />
     </AbsoluteFill>
   );
