@@ -61,6 +61,8 @@ src/
 
 ## Sumber data dan hak cipta
 
+Gaya laman mengikut lgsubscribe4u.my. Risalah rasmi LG Q1 di `public/img/flyers/` (hilang sendiri dari laman utama selepas 31 Mac 2027).
+
 Harga: kad harga LG Subscribe Jan 2027 (V012027). Spesifikasi, nama produk dan gambar: lg.com/my. Foto ibu pejabat: LG Global Newsroom. Foto kedai: kenyataan akhbar LG Malaysia (Jun 2026). Semua gambar ialah hak cipta LG Electronics. Dapatkan kebenaran bertulis LG sebelum menggunakan laman ini secara komersial.
 
 ## Tiada admin dan pangkalan data

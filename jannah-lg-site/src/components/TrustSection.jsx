@@ -10,11 +10,11 @@ export default function TrustSection() {
     { k: 'tr3', img: '/img/brand/home-living.jpg', alt: t('tr3.h') },
   ];
   return (
-    <section id="experience" className="bg-lg-grey py-16 sm:py-20" aria-labelledby="exp-h">
+    <section id="experience" className="border-t border-lg-line py-16 sm:py-20" aria-labelledby="exp-h">
       <div className="wrap">
         <Reveal className="max-w-2xl">
-          <span className="mb-4 block h-1.5 w-14 rounded-full bg-brand" aria-hidden="true" />
-          <h2 id="exp-h" className="text-3xl font-extrabold sm:text-5xl">{t('tr.h')}</h2>
+          <h2 id="exp-h" className="h2">{t('tr.h')}</h2>
+          <span className="rule" aria-hidden="true" />
           <p className="mt-4 text-lg text-lg-muted">{t('tr.sub')}</p>
         </Reveal>
         <div className="mt-10 grid gap-5 md:grid-cols-3">

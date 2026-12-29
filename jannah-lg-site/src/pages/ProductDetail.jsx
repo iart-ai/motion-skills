@@ -69,7 +69,7 @@ function Detail({ p }) {
         <Link to={`/category/${p.cat}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-lg-muted hover:text-brand"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('cat.' + p.cat)}</Link>
 
         <div className="mt-5 grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
-          <div className="lg:sticky lg:top-24 lg:self-start"><Gallery images={p.images} name={p.name} /></div>
+          <div className="lg:sticky lg:top-32 lg:self-start"><Gallery images={p.images} name={p.name} /></div>
 
           <div>
             <div className="flex flex-wrap gap-2">{p.isNew && <span className="rounded-full bg-lg-ink px-3 py-1 text-xs font-bold text-white">{t('pc.new')}</span>}{l.promo && <span className="rounded-full bg-brand px-3 py-1 text-xs font-bold text-white">{l.promo.kind.t === 'pct' ? '88% OFF' : t('tag.off', [l.promo.kind.rm])}</span>}</div>
@@ -97,7 +97,7 @@ function Detail({ p }) {
                 <div className="grid gap-2">
                   {svcs.map(({ s, i }) => { const li = line(p, i, y); return (
                     <label key={i} className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3 text-sm transition ${i === si ? 'border-brand ring-2 ring-brand/20' : 'border-lg-line hover:border-lg-ink'}`}>
-                      <span className="flex items-center gap-3"><input type="radio" name="svc" checked={i === si} onChange={() => setSi(i)} className="h-4 w-4 accent-[#A50034]" />{t(s.n)}</span>
+                      <span className="flex items-center gap-3"><input type="radio" name="svc" checked={i === si} onChange={() => setSi(i)} className="h-4 w-4 accent-brand" />{t(s.n)}</span>
                       <b className="whitespace-nowrap text-base">{money(li.promo ? li.promo.now : li.o)}</b>
                     </label>
                   ); })}

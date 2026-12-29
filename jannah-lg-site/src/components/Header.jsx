@@ -8,6 +8,8 @@ import { useCompare } from '../context/Compare.jsx';
 import { STORE } from '../data/store.js';
 import { waUrl, generalMessage } from '../lib/whatsapp.js';
 import LangSwitch from './LangSwitch.jsx';
+import TopBar from './TopBar.jsx';
+import { CATS } from '../data/products.js';
 import { WaIcon } from './ui.jsx';
 
 const LINKS = [['/', 'nav.home'], ['/products', 'nav.products'], ['/promotions', 'nav.promos'], ['/about', 'nav.about'], ['/contact', 'nav.contact']];
@@ -21,16 +23,19 @@ export default function Header() {
   useEffect(() => setOpen(false), [loc.pathname]);
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [open]);
   const wa = waUrl(generalMessage(lang));
-  const link = ({ isActive }) => `rounded-full px-3 py-2 text-sm font-semibold transition ${isActive ? 'text-brand' : 'text-lg-ink hover:text-brand'}`;
+  const cur = loc.pathname.startsWith('/category/') ? loc.pathname.split('/')[2] : loc.pathname === '/products' ? new URLSearchParams(loc.search).get('cat') || '' : null;
+  const link = ({ isActive }) => `border-b-2 px-3 py-2 text-[15px] font-semibold ${isActive ? 'border-lg-ink' : 'border-transparent hover:border-lg-ink'}`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-lg-line bg-white/95 backdrop-blur">
+    <>
+    <TopBar />
+    <header className="sticky top-0 z-40 border-b border-lg-line bg-white">
       <div className="wrap flex h-16 items-center justify-between gap-3">
         <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label={STORE.name}>
-          <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-brand text-[15px] font-extrabold text-white">LG</span>
+          <span className="kick flex-none !py-2 !text-xs !font-bold">LG Subscribe</span>
           <span className="hidden min-w-0 leading-tight sm:block">
-            <strong className="block truncate text-[15px]">LG Subscribe</strong>
-            <small className="block truncate text-xs text-lg-muted">With {STORE.manager}</small>
+            <strong className="block truncate text-[15px] font-semibold">{STORE.manager}</strong>
+            <small className="block truncate text-xs text-lg-muted">{t('role')}</small>
           </span>
         </Link>
 
@@ -48,12 +53,23 @@ export default function Header() {
             <Scale className="h-[18px] w-[18px]" aria-hidden="true" />
             {ids.length > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold text-white">{ids.length}</span>}
           </Link>
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm hidden md:inline-flex"><WaIcon className="h-4 w-4" />{t('wa')}</a>
+          <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={t('wa.float')} className="hidden h-10 w-10 place-items-center rounded-full bg-[#128C4A] text-white hover:bg-[#0E7A40] md:grid"><WaIcon className="h-5 w-5" /></a>
           <button type="button" onClick={() => setOpen(true)} aria-label={t('nav.menu')} aria-expanded={open} className="grid h-10 w-10 place-items-center rounded-full border border-lg-line lg:hidden">
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       </div>
+
+      <nav aria-label={t('nav.cats')} className="border-t border-lg-line">
+        <ul className="wrap flex h-11 items-center gap-5 overflow-x-auto whitespace-nowrap text-sm [scrollbar-width:none]">
+          {['', ...CATS].map((c) => (
+            <li key={c} className="h-full">
+              <Link to={c ? `/products?cat=${c}` : '/products'} aria-current={cur === c ? 'page' : undefined} className={`flex h-full items-center border-b-2 ${cur === c ? 'border-brand font-semibold' : 'border-transparent hover:border-brand'}`}>{t(c ? 'cat.' + c : 'cat.all')}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
 
       <AnimatePresence>
         {open && (
@@ -75,6 +91,6 @@ export default function Header() {
           </>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

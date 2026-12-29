@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 @layer base {
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { @apply bg-white text-lg-ink font-sans antialiased; }
+  html { scroll-behavior: smooth; scroll-padding-top: 120px; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-lg-grey text-lg-ink font-sans antialiased; }
   :focus-visible { @apply outline outline-[3px] outline-offset-2 outline-lg-bright; }
   h1, h2, h3 { @apply tracking-tight; }
   :lang(ta) h1, :lang(ta) h2, :lang(ta) h3 { line-height: 1.25; }
@@ -12,8 +12,8 @@
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-page px-4 sm:px-6; }
-  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition duration-200 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-red { @apply bg-brand text-white hover:bg-lg-deep; }
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition duration-200 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-red { @apply bg-brand text-white shadow-[0_6px_16px_-6px_rgba(234,25,23,.55)] hover:bg-lg-deep; }
   .btn-wa { @apply bg-[#128C4A] text-white hover:bg-[#0E7A40]; }
   .btn-dark { @apply bg-lg-ink text-white hover:bg-black; }
   .btn-ghost { @apply border border-lg-line bg-white text-lg-ink hover:border-lg-ink; }
@@ -26,11 +26,17 @@
   .label { @apply mb-1.5 block text-sm font-semibold; }
   .h2 { @apply text-3xl font-extrabold leading-tight sm:text-4xl; }
   .eyebrow { @apply text-sm font-bold text-brand; }
+  .kick { @apply inline-block rounded bg-grad px-2.5 py-1 text-[13px] font-semibold leading-4 text-white; }
+  .rule { @apply mt-3 block h-[3px] w-12 rounded-full bg-grad; }
 }
 
 .bar { height: 6px; border-radius: 99px; background: #e8e8ec; overflow: hidden; display: flex; }
 .bar > i { display: block; height: 100%; border-radius: 99px; background: #6a2c91; }
 .bar.flat > i { background: #0b7a5a; }
+
+.ring { transform-style: preserve-3d; animation: spin3d 36s linear infinite; }
+.ringwrap:hover .ring, .ringwrap:focus-within .ring { animation-play-state: paused; }
+@keyframes spin3d { from { transform: rotateY(0); } to { transform: rotateY(-360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

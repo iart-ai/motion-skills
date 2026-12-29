@@ -84,7 +84,7 @@ export default function ComboPage() {
           <div className="grid gap-2">
             {avail.map((m) => { const sv = saving(c, m); return (
               <label key={m} className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3 text-sm transition ${m === mode ? 'border-brand ring-2 ring-brand/20' : 'border-lg-line hover:border-lg-ink'}`}>
-                <span className="flex min-w-0 items-center gap-3"><input type="radio" name="opt" checked={m === mode} onChange={() => setPick(m)} className="h-4 w-4 flex-none accent-[#A50034]" /><span>{t('cbp.o.' + m)}{m === c.best && <b className="ml-2 rounded-full bg-lg-save-soft px-2 py-0.5 text-xs text-lg-save">{t('cb.best')}</b>}</span></span>
+                <span className="flex min-w-0 items-center gap-3"><input type="radio" name="opt" checked={m === mode} onChange={() => setPick(m)} className="h-4 w-4 flex-none accent-brand" /><span>{t('cbp.o.' + m)}{m === c.best && <b className="ml-2 rounded-full bg-lg-save-soft px-2 py-0.5 text-xs text-lg-save">{t('cb.best')}</b>}</span></span>
                 <span className="flex-none text-right"><b className="block text-base">{money(c.opts[m].now)}{t('per')}</b>{sv.total > 0 && <span className="text-xs text-lg-save">−{money(sv.total)}</span>}</span>
               </label>
             ); })}
