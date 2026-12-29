@@ -2,6 +2,11 @@ import React from "react";
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { At, C, Chip, Clip, F, FONT, ip, Paper, Pop, Row, Shade } from "./ui";
 
+/** Official logo artwork supplied by the client, scaled by width only. */
+const Logo: React.FC<{ file: string; w: number }> = ({ file, w }) => (
+  <Img src={staticFile(`img/${file}.png`)} style={{ width: w, filter: "drop-shadow(0 8px 18px rgba(0,0,0,.5))" }} />
+);
+
 const red = `linear-gradient(160deg, ${C.red}, ${C.lg})`;
 const small: React.CSSProperties = { fontWeight: 800, letterSpacing: 1 };
 
@@ -22,7 +27,7 @@ export const S1: React.FC = () => (
   <AbsoluteFill>
     <Clip n="05" at={0} to={1.6} zoom={[1.1, 1.2]} />
     <Clip n="04" at={1.6} to={2.6} zoom={[1.04, 1.12]} />
-    <Clip n="12" at={2.6} to={5.2} zoom={[1, 1.08]} />
+    <Clip n="12" at={2.6} to={5.5} zoom={[1, 1.08]} />
     <Shade top={0.6} bottom={0.75} />
     <At at={0} to={1.6}>
       <Row y={210}>
@@ -33,14 +38,14 @@ export const S1: React.FC = () => (
     <At at={1.6} to={2.6}>
       <Row y={230}><Pop rot={-2}><Paper seed="h3" bg={C.ink} color="#fff"><div style={{ fontSize: 88 }}>DESIGN<br />PREMIUM</div></Paper></Pop></Row>
     </At>
-    <At at={2.6} to={5.2}>
+    <At at={2.6} to={5.5}>
       <Row y={220}><Pop><Paper seed="h4"><div style={{ fontSize: 62 }}>TAPI BAYAR SERENDAH</div></Paper></Pop></Row>
     </At>
-    <At at={3.55} to={5.2}>
+    <At at={3.7} to={5.5}>
       <Row y={1120}>
         <Pop rot={-3}>
           <Paper seed="h5" bg={red} color="#fff" pad="34px 70px">
-            <div style={{ fontSize: 230, letterSpacing: -6 }}>RM90</div>
+            <div style={{ fontSize: 230, letterSpacing: -6 }}>RM95</div>
             <div style={{ fontSize: 82 }}>SEBULAN?</div>
           </Paper>
         </Pop>
@@ -58,7 +63,7 @@ export const S2: React.FC = () => (
     <Shade />
     <At at={0.9} to={2.9}>
       <Row y={180}>
-        <Pop><Chip bg={C.lg}>LG SUBSCRIBE</Chip></Pop>
+        <Pop><Logo file="lgsubscribe" w={520} /></Pop>
         <Pop delay={3}><Paper seed="r1"><div style={{ fontSize: 74 }}>BLACK GLASS<br />MULTI DOOR</div></Paper></Pop>
       </Row>
     </At>
@@ -209,20 +214,21 @@ const Card: React.FC<{ seed: string; plan: string; price: string; bg: string; co
 );
 export const S6: React.FC = () => (
   <AbsoluteFill>
-    <Clip n="11" at={0} to={5.0} zoom={[1, 1.06]} punch={false} />
-    <Clip n="14" at={5.0} to={7.9} zoom={[1, 1.06]} />
+    <Clip n="11" at={0} to={5.5} zoom={[1, 1.06]} punch={false} />
+    <Clip n="14" at={5.5} to={8.4} zoom={[1, 1.06]} />
     <Shade top={0.7} bottom={0.8} all={0.42} />
-    <At at={0.15} to={7.9}>
-      <Row y={185} gap={14}>
-        <Pop><Paper seed="p0" bg={red} color="#fff" pad="20px 46px"><div style={{ fontSize: 66 }}>HARGA LG SUBSCRIBE</div></Paper></Pop>
+    <At at={0.15} to={8.4}>
+      <Row y={140} gap={10}>
+        <Pop><Logo file="lgsubscribe" w={500} /></Pop>
+        <Pop delay={3}><Paper seed="p0" bg={red} color="#fff" pad="12px 44px"><div style={{ fontSize: 48 }}>HARGA BULANAN</div></Paper></Pop>
         <Pop delay={6}><Chip size={34}>Black Glass Multi Door 580L</Chip></Pop>
       </Row>
     </At>
-    <At at={2.3} to={7.9}>
-      <Row y={470}><Pop rot={-1.5}><Card seed="p7" plan="PELAN 7 TAHUN" price="90" bg="#fff" color={C.ink} accent={red} /></Pop></Row>
+    <At at={2.35} to={8.4}>
+      <Row y={470}><Pop rot={-1.5}><Card seed="p7" plan="PELAN 7 TAHUN" price="95" bg="#fff" color={C.ink} accent={red} /></Pop></Row>
     </At>
-    <At at={5.05} to={7.9}>
-      <Row y={1070}><Pop rot={1.5}><Card seed="p5" plan="PELAN 5 TAHUN" price="110" bg={C.silver} color={C.ink} accent={C.ink} /></Pop></Row>
+    <At at={5.25} to={8.4}>
+      <Row y={1070}><Pop rot={1.5}><Card seed="p5" plan="PELAN 5 TAHUN" price="115" bg={C.silver} color={C.ink} accent={C.ink} /></Pop></Row>
     </At>
     <Row y={1665}><div style={{ fontFamily: FONT, fontWeight: 600, fontSize: 28, color: "#fff" }}>Tertakluk pada terma &amp; syarat LG Subscribe.</div></Row>
   </AbsoluteFill>
@@ -260,20 +266,20 @@ export const S7: React.FC = () => (
       <AbsoluteFill style={{ background: "rgba(5,5,8,.62)" }} />
       <Row y={190} gap={22}>
         <Pop>
-          <Paper seed="e1" bg={red} color="#fff" pad="30px 60px">
-            <div style={{ fontSize: 92 }}>LG Subscribe</div>
-            <div style={{ fontSize: 50, letterSpacing: 6 }}>KIPMALL BANGI</div>
-          </Paper>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+            <Logo file="lgsubscribe" w={660} />
+            <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 52, letterSpacing: 8, color: "#fff" }}>KIPMALL BANGI</div>
+          </div>
         </Pop>
         <Pop delay={4}><div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 56, color: "#fff", textAlign: "center", lineHeight: 1.15, marginTop: 14 }}>BLACK GLASS<br />MULTI DOOR 580L</div></Pop>
         <Pop delay={8}>
           <Paper seed="e2" pad="28px 52px">
             <div style={{ fontSize: 48 }}>SERENDAH</div>
-            <div style={{ fontSize: 176, color: C.lg, letterSpacing: -5 }}>RM90</div>
+            <div style={{ fontSize: 176, color: C.lg, letterSpacing: -5 }}>RM95</div>
             <div style={{ fontSize: 58 }}>SEBULAN</div>
           </Paper>
         </Pop>
-        <Pop delay={12}><Chip size={33}>RM90 · 7 TAHUN   |   RM110 · 5 TAHUN</Chip></Pop>
+        <Pop delay={12}><Chip size={33}>RM95 · 7 TAHUN   |   RM115 · 5 TAHUN</Chip></Pop>
         <Pop delay={16} rot={-2}><Paper seed="e3" bg={C.silver}><div style={{ fontSize: 50 }}>JOM DAPATKAN SEKARANG!</div></Paper></Pop>
       </Row>
       <Row y={1385} gap={12}>
