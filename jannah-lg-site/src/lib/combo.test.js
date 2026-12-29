@@ -27,3 +27,21 @@ test('mesej WhatsApp ada semua produk, harga dan penjimatan', () => {
   assert.match(m, /Total monthly payment: RM125\/month/);
   assert.match(m, /Estimated saving: RM1,200 over the contract \(RM20\/month\)/);
 });
+
+test('2 unit aircond 1.0HP: RM65 seunit (promo − RM10), 1.5HP RM75', () => {
+  const c = calcCombo([{ id: 'ac09', si: 1, y: 5, qty: 2 }], IN);
+  assert.equal(c.best, 'combo');
+  assert.deepEqual([c.units, c.normal.now, c.opts.q1.now, c.opts.combo.now], [2, 160, 150, 130]);
+  assert.equal(c.opts.combo.total, 130 * 60);
+  assert.equal(calcCombo([{ id: 'ac12', si: 1, y: 5, qty: 3 }], IN).opts.combo.now, 3 * 75);
+  assert.equal(calcCombo([{ id: 'ac09', si: 1, y: 5, qty: 2 }], AFTER).opts.combo.now, 140);
+  assert.match(comboMessage(c, 'combo', 'en'), /× 2 unit[\s\S]*RM65\/month each[\s\S]*Total monthly payment: RM130\/month/);
+});
+test('1 unit aircond: tiada kombo, harga promo kekal', () => {
+  const c = calcCombo([{ id: 'ac09', si: 1, y: 5 }], IN);
+  assert.deepEqual([c.opts.combo, c.opts.q1.now], [null, 75]);
+});
+test('produk lain: kombo dari harga biasa, termasuk WashTower 7 tahun', () => {
+  const c = calcCombo([{ id: 'wt2520', si: 0, y: 7, qty: 2 }], IN);
+  assert.equal(c.opts.combo.now, 2 * (c.rows[0].l.o - 10));
+});

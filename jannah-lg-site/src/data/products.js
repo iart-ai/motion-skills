@@ -20,6 +20,7 @@ const pct = (m) => ({ t: 'pct', m });          // 88% OFF untuk m bulan pertama
   const off = (rm) => ({ t: 'off', rm });        // RMx OFF sebulan sepanjang kontrak
   const R6 = 'sv.r6', C6 = 'sv.c6', S = 'sv.self';
   const R12 = 'sv.r12', R24 = 'sv.r24';
+  // c pada kad harga hanya dipakai untuk kiraan banner; harga kombo dikira dalam lib/calc.js.
   const svc = (n, o, q, c) => ({ n, o, q, c });
   const LG = 'https://www.lg.com/my/';
 

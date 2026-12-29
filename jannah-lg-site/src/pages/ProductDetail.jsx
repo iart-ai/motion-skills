@@ -6,6 +6,7 @@ import Gallery from '../components/Gallery.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
 import { WaIcon } from '../components/ui.jsx';
+import Qty from '../components/Qty.jsx';
 import { useLang } from '../context/Lang.jsx';
 import { useCompare } from '../context/Compare.jsx';
 import { useCombo } from '../context/Combo.jsx';
@@ -130,6 +131,7 @@ function Detail({ p }) {
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-red">{t('pd.subNow')}</a>
                 <button type="button" onClick={() => cmp.toggle(p.id)} aria-pressed={inCmp} className={`btn ${inCmp ? 'btn-dark' : 'btn-ghost'}`}><Scale className="h-4 w-4" aria-hidden="true" />{inCmp ? t('pd.rmCmp') : t('pd.addCmp')}</button>
                 <button type="button" onClick={() => (same ? combo.remove(p.id) : combo.set(p.id, si, y))} aria-pressed={!!same} className={`btn sm:col-span-2 ${same ? 'btn-dark' : 'btn-ghost'}`}>{same ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}{same ? t('sh.in') : inCombo ? t('sh.upd') : t('sh.add')}</button>
+                {inCombo && <div className="flex justify-center sm:col-span-2"><Qty id={p.id} name={p.name} /></div>}
                 {inCombo && <Link to="/combo" className="btn btn-red sm:col-span-2">{t('tray.title')}</Link>}
               </div>
               <p className="mt-3 text-xs text-lg-muted">{t('ben.note')}</p>

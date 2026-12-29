@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Scale, Check, Plus } from 'lucide-react';
+import { Scale, Plus } from 'lucide-react';
 import { useLang } from '../context/Lang.jsx';
 import { useCompare } from '../context/Compare.jsx';
 import { useCombo } from '../context/Combo.jsx';
 import { summary, sizeLine, modelOf, money, promoDuration, priceLine, planEn } from '../lib/format.js';
 import { waUrl, productMessage } from '../lib/whatsapp.js';
 import { Img, Placeholder, WaIcon } from './ui.jsx';
+import Qty from './Qty.jsx';
 
 export default function ProductCard({ p }) {
   const { t, lang } = useLang();
@@ -46,7 +47,9 @@ export default function ProductCard({ p }) {
           {s.promo && <s className="text-sm text-lg-muted"><span className="sr-only">{t('pc.normal')} </span>{money(s.normal)}</s>}
         </p>
         <p className="text-xs text-lg-muted">{s.promo ? `${t('per')} · ${promoDuration(s.l, t)}` : t('note.plain', [s.y])}</p>
-        <button type="button" onClick={() => (inCombo ? combo.remove(p.id) : combo.set(p.id, s.si, s.y))} aria-pressed={inCombo} aria-label={t(inCombo ? 'rm.aria' : 'add.aria', [p.name])} className={`mt-3 inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-full border border-dashed border-brand px-2 text-center text-xs font-semibold leading-tight sm:w-auto sm:px-3 sm:text-[13px] ${inCombo ? 'bg-brand text-white' : 'text-brand hover:bg-lg-pink'}`}>{inCombo ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5" aria-hidden="true" />}{inCombo ? t('sh.in') : t('sh.add')}</button>
+        <div className="mt-3">
+          {inCombo ? <Qty id={p.id} name={p.name} /> : <button type="button" onClick={() => combo.set(p.id, s.si, s.y)} aria-label={t('add.aria', [p.name])} className="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-full border border-dashed border-brand px-2 text-center text-xs font-semibold leading-tight text-brand hover:bg-lg-pink sm:w-auto sm:px-3 sm:text-[13px]"><Plus className="h-3.5 w-3.5" aria-hidden="true" />{t('sh.add')}</button>}
+        </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Link to={`/product/${p.id}`} aria-label={`${t('pc.view')}: ${p.name}`} className="mr-auto py-2 text-sm hover:text-brand">{t('pc.view')} ›</Link>
           <button type="button" onClick={onCompare} aria-pressed={inCmp} aria-label={`${inCmp ? t('pd.rmCmp') : t('pd.addCmp')}: ${p.name}`} className={`btn btn-sm !px-2.5 ${inCmp ? 'btn-dark' : 'btn-ghost'}`}><Scale className="h-4 w-4" aria-hidden="true" /></button>

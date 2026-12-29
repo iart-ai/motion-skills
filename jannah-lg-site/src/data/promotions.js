@@ -27,12 +27,12 @@ export const PROMOS = [
     badge: 'RM10 OFF',
     start: null,
     end: null,
-    title: { ms: 'Kombo: RM10 OFF setiap produk', en: 'Combo: RM10 OFF each product', zh: '组合优惠：每件产品减 RM10', ta: 'காம்போ: ஒவ்வொரு தயாரிப்புக்கும் RM10 தள்ளுபடி' },
+    title: { ms: 'Kombo: RM10 OFF setiap unit', en: 'Combo: RM10 OFF each unit', zh: '组合优惠：每台减 RM10', ta: 'காம்போ: ஒவ்வொரு அலகுக்கும் RM10 தள்ளுபடி' },
     body: {
-      ms: 'Langgan 2 produk atau lebih (baru, atau tambah kepada langganan sedia ada) dan dapat RM10 OFF sebulan bagi setiap produk sehingga kontrak tamat.',
-      en: 'Subscribe to 2 or more products (new, or added to an existing subscription) and get RM10 OFF a month on each product until the contract ends.',
-      zh: '订阅2件或以上产品（新订阅，或在现有订阅上追加），每件产品每月减RM10，直到合约结束。',
-      ta: '2 அல்லது அதற்கு மேற்பட்ட தயாரிப்புகளுக்கு (புதியது அல்லது தற்போதைய சந்தாவுடன் சேர்த்து) சந்தா பெறுங்கள்; ஒப்பந்தம் முடியும் வரை ஒவ்வொரு தயாரிப்புக்கும் மாதம் RM10 குறையும்.',
+      ms: 'Langgan 2 unit atau lebih (produk sama atau berbeza, baru atau tambah kepada langganan sedia ada) dan dapat RM10 OFF sebulan bagi setiap unit daripada harga biasa sehingga kontrak tamat. Untuk aircond, RM10 ditolak daripada harga promo.',
+      en: 'Subscribe to 2 or more units (the same or different products, new or added to an existing subscription) and get RM10 OFF a month on each unit off the regular price until the contract ends. For air conditioners the RM10 comes off the promo price.',
+      zh: '订阅2台或以上（同款或不同产品，新订阅或在现有订阅上追加），每台每月按原价减RM10，直到合约结束。冷气机则按优惠价减RM10。',
+      ta: '2 அல்லது அதற்கு மேற்பட்ட அலகுகளுக்கு (ஒரே அல்லது வெவ்வேறு தயாரிப்புகள்) சந்தா பெறுங்கள்; ஒப்பந்தம் முடியும் வரை ஒவ்வொரு அலகுக்கும் வழக்கமான விலையிலிருந்து மாதம் RM10 குறையும். ஏர் கண்டிஷனருக்கு சலுகை விலையிலிருந்து RM10 குறையும்.',
     },
     terms: {
       ms: 'Sehingga ada pemberitahuan lanjut. Dikira berasingan daripada promosi Q1.',

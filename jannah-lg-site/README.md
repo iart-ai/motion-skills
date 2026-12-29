@@ -55,7 +55,7 @@ src/
 ## Mengurus produk dan promosi
 
 - **Tambah produk:** salin satu entri dalam `src/data/products.js`, tukar `id`, `name`, `colours` (warna dan nombor model), `s` (harga setiap jenis servis) dan `url`. Tambah `SPEC.<id>` untuk saiz dan kelebihan. Letak gambar dalam `public/img`.
-- **Harga:** `o` ialah harga biasa [5 tahun, 7 tahun], `q` jenis promosi, `s[].q` harga promosi, `s[].c` harga kombo. Jalankan `npm test` selepas mengubah.
+- **Harga:** `o` ialah harga biasa [5 tahun, 7 tahun], `q` jenis promosi, `s[].q` harga promosi. Harga kombo dikira dalam `src/lib/calc.js`: harga biasa − RM10 seunit bila 2 unit atau lebih; aircond: harga promo − RM10. Jalankan `npm test` selepas mengubah.
 - **Promosi:** ubah tarikh dalam `src/data/promotions.js`. Selepas tarikh tamat, promosi hilang dan harga kembali ke harga biasa secara automatik.
 - **Matikan Zero Deposit atau kelebihan lain:** tetapkan `enabled: false` dalam `src/data/benefits.js`.
 

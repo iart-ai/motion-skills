@@ -47,7 +47,7 @@ export default function Header() {
           <div className="hidden sm:block"><LangSwitch /></div>
           <Link to="/combo" aria-label={t('nav.combo')} className="relative grid h-10 w-10 place-items-center rounded-full border border-lg-line hover:border-lg-ink">
             <Calculator className="h-[18px] w-[18px]" aria-hidden="true" />
-            {combo.items.length > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold text-white">{combo.items.length}</span>}
+            {combo.units > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold text-white">{combo.units}</span>}
           </Link>
           <Link to="/compare" aria-label={t('nav.compare')} className="relative grid h-10 w-10 place-items-center rounded-full border border-lg-line hover:border-lg-ink">
             <Scale className="h-[18px] w-[18px]" aria-hidden="true" />
