@@ -21,7 +21,7 @@ npm run render   # -> out/LG-GXJB18HBGVR-580L-Kipmall-Bangi.mp4
 | W 83.5 × H 186 × D 69.6 cm; doors open width 110.4 cm; side 4 mm; rear ≥ 5 cm | [1] (LG dimension drawing), [2] |
 | DoorCooling+, LinearCooling ±0.5°C, Hygiene Fresh+, AI Inverter compressor, ThinQ Wi-Fi | [1] |
 | Auto Ice Maker (cubed), 3.8 L pull & fill tank, no water line | [1], [2] |
-| RM90/month 7 years, RM110/month 5 years | Supplied by the client; confirm the current promo terms before advertising. |
+| RM90/month 7 years, RM110/month 5 years | Supplied by the client; RM90 offer confirmed by the client 2026-12-29. |
 
 [1] https://lgsubscribeonlinestore.com/en/catalogs/refrigerators/GXJB18HBGVR/
 [2] https://www.lgsubscribe.com/refrigerator/multi-door/gxjb18hbgvr
