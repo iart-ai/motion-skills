@@ -1,0 +1,22 @@
+{
+  "name": "lg-fitmax-580",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "audio": "python3 scripts/audio.py",
+    "render": "remotion render src/index.ts Ad out/raw.mp4 --codec=h264 --crf=17 --audio-codec=aac --audio-bitrate=256k",
+    "postrender": "ffmpeg -v error -y -i out/raw.mp4 -vf scale=in_range=full:out_range=limited,format=yuv420p -c:v libx264 -preset slow -crf 18 -profile:v high -level 4.1 -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a copy -movflags +faststart out/LG-GXJB18HBGVR-580L-Kipmall-Bangi.mp4"
+  },
+  "dependencies": {
+    "@fontsource/montserrat": "5.2.5",
+    "@remotion/cli": "4.0.549",
+    "@remotion/media": "4.0.549",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.8.3"
+  }
+}
