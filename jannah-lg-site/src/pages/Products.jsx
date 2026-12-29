@@ -67,14 +67,14 @@ export default function Products() {
       )}
       <div>
         <label htmlFor="max" className="label">{t('f.price')}: <span className="text-brand">{t('f.priceUp', [max])}</span></label>
-        <input id="max" type="range" min="10" max={MAXP} step="5" value={max} onChange={(e) => set({ max: +e.target.value })} className="w-full accent-[#A50034]" />
+        <input id="max" type="range" min="10" max={MAXP} step="5" value={max} onChange={(e) => set({ max: +e.target.value })} className="w-full accent-brand" />
       </div>
-      <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold"><input type="checkbox" checked={promo} onChange={(e) => set({ promo: e.target.checked })} className="h-5 w-5 accent-[#A50034]" />{t('f.promo')}</label>
+      <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold"><input type="checkbox" checked={promo} onChange={(e) => set({ promo: e.target.checked })} className="h-5 w-5 accent-brand" />{t('f.promo')}</label>
       <fieldset>
         <legend className="label">{t('f.feat')}</legend>
         <div className="grid gap-2">
           {FEATURE_IDS.map((f) => (
-            <label key={f} className="flex cursor-pointer items-center gap-3 text-sm"><input type="checkbox" checked={feats.includes(f)} onChange={(e) => set({ feat: (e.target.checked ? [...feats, f] : feats.filter((x) => x !== f)).join(',') })} className="h-5 w-5 accent-[#A50034]" />{t('ft.' + f)}</label>
+            <label key={f} className="flex cursor-pointer items-center gap-3 text-sm"><input type="checkbox" checked={feats.includes(f)} onChange={(e) => set({ feat: (e.target.checked ? [...feats, f] : feats.filter((x) => x !== f)).join(',') })} className="h-5 w-5 accent-brand" />{t('ft.' + f)}</label>
           ))}
         </div>
       </fieldset>
@@ -98,7 +98,7 @@ export default function Products() {
       </header>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[270px_1fr]">
-        <aside className="hidden lg:block"><div className="sticky top-24">{filters}</div></aside>
+        <aside className="hidden lg:block"><div className="sticky top-32">{filters}</div></aside>
         <div>
           {list.length ? (
             <ul className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">{list.map(({ p }) => <li key={p.id}><ProductCard p={p} /></li>)}</ul>

@@ -14,8 +14,9 @@ export function line(p, si, y, today = todayStr()) {
       ? { now: q, months: pr.m, after: o, total: q * pr.m + o * (n - pr.m), kind: pr }
       : { now: q, months: n, after: q, total: q * n, kind: pr };
   }
-  const c = s.c ? s.c[k] : null;
-  return { n, o, normal: o * n, promo, combo: c != null ? { now: c, total: c * n } : null };
+  // Kombo: RM10 OFF dari harga biasa. Aircond sahaja: RM10 OFF dari harga promo (RM75 jadi RM65).
+  const c = (p.cat === 'ac' && promo ? promo.now : o) - 10;
+  return { n, o, normal: o * n, promo, combo: { now: c, total: c * n } };
 }
 
 export const plans = (p, today) => p.s.flatMap((s, si) => [5, 7].map((y) => ({ si, y, l: line(p, si, y, today) })).filter((x) => x.l));
@@ -33,12 +34,13 @@ export function lowest(p, today) {
 // Bakul kombo. Promo dan kombo dikira berasingan (tidak digabung).
 export function basket(items, today) {
   const ls = items.map((it) => line(it.p, it.si, it.y, today));
-  const sum = (f) => ls.reduce((a, l) => a + f(l), 0);
+  const units = items.reduce((a, it) => a + (it.qty || 1), 0);
+  const sum = (f) => ls.reduce((a, l, i) => a + f(l) * (items[i].qty || 1), 0);
   const promo = {
     now: sum((l) => (l.promo ? l.promo.now : l.o)),
     after: sum((l) => (l.promo ? l.promo.after : l.o)),
     total: sum((l) => (l.promo ? l.promo.total : l.normal)),
   };
-  const combo = items.length >= 2 ? { now: sum((l) => (l.combo ? l.combo.now : l.o)), total: sum((l) => (l.combo ? l.combo.total : l.normal)) } : null;
-  return { ls, promo, combo, normal: sum((l) => l.normal), best: combo && combo.total < promo.total ? 'combo' : 'promo' };
+  const combo = units >= 2 ? { now: sum((l) => l.combo.now), total: sum((l) => l.combo.total) } : null;
+  return { ls, units, promo, combo, normal: sum((l) => l.normal), best: combo && combo.total < promo.total ? 'combo' : 'promo' };
 }

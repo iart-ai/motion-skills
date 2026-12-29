@@ -22,5 +22,5 @@ export const STORE = {
   },
   // Tambah pautan media sosial rasmi di sini. Kosong = tidak dipaparkan.
   social: [],
-  siteUrl: import.meta.env?.VITE_SITE_URL || 'https://nuruljannah-lg-subscribe-r4w0.netlify.app',
+  siteUrl: import.meta.env?.VITE_SITE_URL || 'https://nuruljannah-lg-subscribe.netlify.app',
 };
