@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { At, Burst, C, Clip, FONT, FPS, ip, Paper, Pop, Presenter, Row, Sticker } from "./ui";
 
 /** Digits roll up into place and stop on the exact number. */
@@ -154,7 +154,38 @@ export const S6: React.FC = () => (
   </AbsoluteFill>
 );
 
-// ---------- 7. CTA (IMG_3556) -> then the LG Subscribe clip from the lg-subscribe-cta skill ----------
+// ---------- 7. SIZE (fridge cut out of IMG_3527) ----------
+/** Dimension line that draws itself from a to b, with end ticks. */
+const Line: React.FC<{ a: [number, number]; b: [number, number] }> = ({ a, b }) => {
+  const t = ip(useCurrentFrame(), [0, 12], [0, 1]);
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const [nx, ny] = [(-(b[1] - a[1]) / len) * 24, ((b[0] - a[0]) / len) * 24];
+  const p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  return (
+    <svg width={1080} height={1920} style={{ position: "absolute" }}>
+      <g stroke={C.red} strokeWidth={10} strokeLinecap="round">
+        <line x1={a[0]} y1={a[1]} x2={p[0]} y2={p[1]} />
+        <line x1={a[0] - nx} y1={a[1] - ny} x2={a[0] + nx} y2={a[1] + ny} />
+        <line x1={p[0] - nx} y1={p[1] - ny} x2={p[0] + nx} y2={p[1] + ny} />
+      </g>
+    </svg>
+  );
+};
+const Dim: React.FC<{ k: string; v: string }> = ({ k, v }) => <><div style={{ fontSize: 30, color: C.red }}>{k}</div>{v} cm</>;
+export const Size: React.FC = () => (
+  <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 40%, #fbf7ee, #d8d0c0)" }}>
+    <AbsoluteFill style={{ backgroundImage: "radial-gradient(rgba(0,0,0,.09) 22%, transparent 24%)", backgroundSize: "26px 26px" }} />
+    {/* drawn 470 wide at (330, 455): the filmed edges sit at x 343-787, y 468-1380 */}
+    <div style={{ position: "absolute", left: 330, top: 455, filter: "drop-shadow(0 20px 24px rgba(0,0,0,.5))" }}><Pop><Img src={staticFile("img/fridge.png")} style={{ display: "block", width: 470 }} /></Pop></div>
+    <Head at={0} to={4.5} seed="z1" big="MUAT KE TAK?" size={82} bg="#6a3fc4" y={128} />
+    <At at={1.35} to={4.5}><Line a={[343, 430]} b={[787, 430]} /><Sticker x={425} y={305} seed="z2" size={44} rot={0} bg={C.white}><Dim k="LEBAR" v="83.5" /></Sticker></At>
+    <At at={1.75} to={4.5}><Line a={[302, 470]} b={[302, 1375]} /><Sticker x={14} y={800} seed="z3" size={42} rot={0} bg={C.white}><Dim k="TINGGI" v="178.7" /></Sticker></At>
+    <At at={2.15} to={4.5}><Line a={[812, 480]} b={[930, 400]} /><Sticker x={808} y={510} seed="z4" size={44} rot={0} bg={C.white}><Dim k="DALAM" v="73" /></Sticker></At>
+    <Presenter pose={3} side="r" at={0} to={4.5} w={350} still />
+  </AbsoluteFill>
+);
+
+// ---------- 8. CTA (IMG_3556) -> then the LG Subscribe clip from the lg-subscribe-cta skill ----------
 export const S7: React.FC = () => (
   <AbsoluteFill>
     <Clip n="3556" at={0} to={2.2} rate={0.79} dy={-330} zoom={[1, 1.05]} />

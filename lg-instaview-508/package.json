@@ -5,6 +5,7 @@
     "finish": "sh scripts/finish.sh",
     "studio": "remotion studio src/index.ts",
     "audio": "python3 scripts/audio.py",
+    "labels": "remotion still src/index.ts CtaLabels out/labels.png",
     "render": "remotion render src/index.ts Ad out/main.mp4 --codec=h264 --crf=17 --audio-codec=aac --audio-bitrate=256k"
   },
   "dependencies": {

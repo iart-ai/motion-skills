@@ -55,6 +55,12 @@ const LINES: Record<string, { end: number; lines: Line[] }> = {
     [["Sayur", 8.24], ["dan", 8.64], ["buah,", 8.92]],
     [["ada", 9.4], ["2", 9.68], ["laci", 10.0], ["besar.", 10.32]],
   ] },
+  size: { end: 4.9, lines: [
+    [["Nak", 0], ["tahu", 0.24], ["muat", 0.56], ["ke", 0.8], ["tak?", 0.92]],
+    [["Ini", 1.52], ["saiz", 1.92], ["dia!", 2.32]],
+    [["Ukur", 2.96], ["dulu", 3.36]],
+    [["ruang", 3.64], ["dapur", 3.92], ["korang.", 4.2]],
+  ] },
   s7: { end: 6.7, lines: [
     [["Tunggu", 0.0], ["apa", 0.32], ["lagi?", 0.48]],
     [["WhatsApp", 1.2], ["kami", 1.64], ["sekarang!", 1.88]],

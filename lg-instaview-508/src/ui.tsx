@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { AbsoluteFill, Easing, Img, interpolate, random, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
 import { Video } from "@remotion/media";
 import TL from "./timeline.json";
@@ -118,22 +118,35 @@ export const Sheet: React.FC<{ color: string; seed: string }> = ({ color, seed }
 );
 
 /** Torn sheet that sweeps up across each scene boundary; the cut is hidden at the middle frame.
- *  One screen-sized SVG that stays mounted: an oversized filtered div that unmounts leaves stale tiles in the render. */
+ *  Drawn on a canvas: as HTML or SVG, Chromium at random left stale raster tiles of it on screen after the wipe. */
 export const PaperWipes: React.FC<{ cuts: { at: number; color: string }[] }> = ({ cuts }) => {
   const frame = useCurrentFrame();
-  const cut = cuts.find((c) => Math.abs(frame - c.at) <= 7);
-  const top = cut ? interpolate(frame - cut.at, [-7, -1, 1, 7], [2050, -130, -130, -2300], { easing: Easing.inOut(Easing.quad) }) : 0;
-  const edge = (dy: number, k: string) => {
-    const x = (i: number) => -20 + (i / 24) * 1120;
-    const j = (i: number, side: string) => random(`${cut?.at}${k}${side}${i}`) * 60;
-    const up = Array.from({ length: 25 }, (_, i) => `${x(i)},${top + dy + j(i, "t")}`);
-    const down = Array.from({ length: 25 }, (_, i) => `${x(24 - i)},${top + 2180 - dy - j(i, "b")}`);
-    return [...up, ...down].join(" ");
-  };
-  return (
-    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
-      <defs><pattern id="dots" width={26} height={26} patternUnits="userSpaceOnUse"><circle cx={13} cy={13} r={4} fill="rgba(0,0,0,.16)" /></pattern></defs>
-      {cut ? <><polygon points={edge(-18, "e")} fill="rgba(0,0,0,.25)" /><polygon points={edge(0, "e")} fill="#fbf7ef" /><polygon points={edge(24, "p")} fill={cut.color} /><polygon points={edge(24, "p")} fill="url(#dots)" /></> : null}
-    </svg>
-  );
+  const ref = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const g = ref.current!.getContext("2d")!;
+    g.clearRect(0, 0, 1080, 1920);
+    const cut = cuts.find((c) => Math.abs(frame - c.at) <= 7);
+    if (!cut) return;
+    const top = interpolate(frame - cut.at, [-7, -1, 1, 7], [2050, -130, -130, -2300], { easing: Easing.inOut(Easing.quad) });
+    const sheet = (dy: number, k: string, fill: string) => {
+      const x = (i: number) => -20 + (i / 24) * 1120;
+      const j = (i: number, side: string) => random(`${cut.at}${k}${side}${i}`) * 60;
+      const p = new Path2D();
+      for (let i = 0; i <= 24; i++) p.lineTo(x(i), top + dy + j(i, "t"));
+      for (let i = 24; i >= 0; i--) p.lineTo(x(i), top + 2180 - dy - j(i, "b"));
+      g.fillStyle = fill;
+      g.fill(p);
+      return p;
+    };
+    sheet(-18, "e", "rgba(0,0,0,.25)");
+    sheet(0, "e", "#fbf7ef");
+    g.save();
+    g.clip(sheet(24, "p", cut.color));
+    g.fillStyle = "rgba(0,0,0,.16)";
+    g.beginPath();
+    for (let y = 13; y < 1920; y += 26) for (let x = 13; x < 1080; x += 26) { g.moveTo(x + 4, y); g.arc(x, y, 4, 0, Math.PI * 2); }
+    g.fill();
+    g.restore();
+  }, [frame, cuts]);
+  return <canvas ref={ref} width={1080} height={1920} style={{ position: "absolute", inset: 0 }} />;
 };
