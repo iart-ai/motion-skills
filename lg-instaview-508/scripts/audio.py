@@ -1,4 +1,4 @@
-"""public/audio/vo1..7.mp3 (ElevenLabs) + original synth music bed (ducked) + SFX on timeline.json cues -> public/audio/mix.wav, -14 LUFS."""
+"""public/audio/vo1..8.mp3 (ElevenLabs) + original synth music bed (ducked) + SFX on timeline.json cues -> public/audio/mix.wav, -14 LUFS."""
 import json, subprocess
 from pathlib import Path
 import numpy as np
