@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { AbsoluteFill, Easing, interpolate, random, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
 import { Video } from "@remotion/media";
 import TL from "./timeline.json";
@@ -72,17 +72,38 @@ export const Chip: React.FC<{ children: React.ReactNode; bg?: string; color?: st
   <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: size, color, background: bg, padding: "16px 30px", borderRadius: 60, border: "4px solid #fff", boxShadow: "0 10px 24px rgba(0,0,0,.4)", whiteSpace: "nowrap" }}>{children}</div>
 );
 
-/** Red torn sheet that sweeps up across a scene boundary (mounted 14 frames, cut hidden at frame 7). */
-export const PaperWipe: React.FC<{ seed: string }> = ({ seed }) => {
-  const f = useCurrentFrame();
-  const y = interpolate(f, [0, 6, 8, 14], [2100, -130, -130, -2400], { easing: Easing.inOut(Easing.quad) });
-  return (
-    <div style={{ position: "absolute", left: -30, width: 1140, height: 2180, top: y, filter: "drop-shadow(0 0 30px rgba(0,0,0,.45))" }}>
-      <div style={{ width: "100%", height: "100%", background: "#fbf7ef", clipPath: torn(seed + "e", 1.4), padding: "22px 0" }}>
-        <div style={{ width: "100%", height: "100%", background: `linear-gradient(160deg, ${C.red}, ${C.lg} 60%, #6d0022)`, clipPath: torn(seed, 1.4) }} />
-      </div>
-    </div>
-  );
+/** Red torn sheet that sweeps up across each scene boundary; the cut is hidden at the middle frame.
+ *  Drawn on a canvas that stays mounted: as HTML or SVG, Chromium at random left stale raster tiles of it on screen after the wipe. */
+export const PaperWipes: React.FC<{ cuts: number[] }> = ({ cuts }) => {
+  const frame = useCurrentFrame();
+  const ref = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const g = ref.current!.getContext("2d")!;
+    g.clearRect(0, 0, 1080, 1920);
+    const at = cuts.find((c) => Math.abs(frame - c) <= 7);
+    if (at === undefined) return;
+    const top = interpolate(frame - at, [-7, -1, 1, 7], [2100, -130, -130, -2400], { easing: Easing.inOut(Easing.quad) });
+    const sheet = (inset: number, seed: string, fill: string | CanvasGradient) => {
+      const x = (i: number) => -30 + (i / 24) * 1140;
+      const j = (k: string) => random(seed + k) * 91;
+      g.beginPath();
+      for (let i = 0; i <= 24; i++) g.lineTo(x(i), top + inset + j("t" + i));
+      for (let i = 24; i >= 0; i--) g.lineTo(x(i), top + 2180 - inset - j("b" + i));
+      g.fillStyle = fill;
+      g.fill();
+    };
+    g.save();
+    g.shadowColor = "rgba(0,0,0,.45)";
+    g.shadowBlur = 60;
+    sheet(0, `w${at}e`, "#fbf7ef");
+    g.restore();
+    const red = g.createLinearGradient(130, top - 36, 950, top + 2216); // 160deg across the sheet
+    red.addColorStop(0, C.red);
+    red.addColorStop(0.6, C.lg);
+    red.addColorStop(1, "#6d0022");
+    sheet(22, `w${at}`, red);
+  }, [frame, cuts]);
+  return <canvas ref={ref} width={1080} height={1920} style={{ position: "absolute", inset: 0 }} />;
 };
 
 /** Paper-cut stage: flat colour, halftone dots and slowly turning rays, stepped at 10 fps like stop motion. */

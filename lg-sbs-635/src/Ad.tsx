@@ -4,7 +4,7 @@ import { Audio } from "@remotion/media";
 import TL from "./timeline.json";
 import { S1, S2, S3, S4, S5, S6 } from "./scenes";
 import { Captions } from "./captions";
-import { F, FONT, PaperWipe } from "./ui";
+import { F, FONT, PaperWipes } from "./ui";
 
 const SCENES: Record<string, React.FC> = { s1: S1, s2: S2, s3: S3, s4: S4, s5: S5, s6: S6 };
 const starts = TL.scenes.map((_, i) => TL.scenes.slice(0, i).reduce((a, s) => a + F(s.dur), 0));
@@ -30,9 +30,7 @@ export const Ad: React.FC = () => {
           </Sequence>
         );
       })}
-      {starts.slice(1).map((from) => (
-        <Sequence key={from} name="paper wipe" from={from - 7} durationInFrames={14}><PaperWipe seed={`w${from}`} /></Sequence>
-      ))}
+      <PaperWipes cuts={starts.slice(1)} />
       {/* corner logos for the whole video; the soft top shade keeps the white one readable on bright frames */}
       <AbsoluteFill style={{ height: 230, background: "linear-gradient(180deg, rgba(5,5,8,.82) 0%, rgba(5,5,8,.62) 55%, rgba(5,5,8,0) 100%)" }} />
       <Img src={staticFile("img/lgsubscribe.png")} style={{ position: "absolute", top: 56, left: 40, width: 270 }} />

@@ -4,8 +4,7 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "audio": "python3 scripts/audio.py",
-    "render": "remotion render src/index.ts Ad out/raw.mp4 --codec=h264 --crf=17 --audio-codec=aac --audio-bitrate=256k",
-    "postrender": "ffmpeg -v error -y -i out/raw.mp4 -vf scale=in_range=full:out_range=limited,format=yuv420p -c:v libx264 -preset medium -crf 17 -profile:v high -level 4.1 -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a copy -movflags +faststart out/LG-GC-J257SQNW-635L-Kipmall-Bangi.mp4"
+    "render": "remotion render src/index.ts Ad out/LG-GC-J257SQNW-635L-Kipmall-Bangi.mp4 --codec=h264 --crf=17 --audio-codec=aac --audio-bitrate=256k"
   },
   "dependencies": {
     "@fontsource/montserrat": "5.2.5",
