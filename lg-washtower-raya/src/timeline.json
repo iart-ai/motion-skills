@@ -1,0 +1,26 @@
+{
+  "fps": 30,
+  "tempo": 1.2,
+  "scenes": [
+    { "id": "s1", "dur": 4.9, "vo": 0.05, "paper": "#c8002f", "name": "LG WashTower™", "model": "Basuh + kering dalam satu menara" },
+    { "id": "s2", "dur": 5.9, "vo": 0.05, "paper": "#0f7a4b", "name": "LG WashTower™", "model": "25/20kg & 14/10kg" },
+    { "id": "s3", "dur": 6.15, "vo": 0.05, "paper": "#1f6feb", "name": "LG Objet WashTower™ 25/20kg", "model": "Model WT2520NHEGR" },
+    { "id": "s4", "dur": 6.2, "vo": 0.05, "paper": "#6a3fc4", "name": "LG Objet WashTower™ 25/20kg", "model": "Model WT2520NHEGR" },
+    { "id": "s5", "dur": 5.8, "vo": 0.05, "paper": "#0f7a8a", "name": "LG Objet WashTower™ 25/20kg", "model": "Model WT2520NHEGR" },
+    { "id": "s6", "dur": 8.6, "vo": 0.05, "paper": "#b4430f", "name": "LG Objet WashTower™ 25/20kg", "model": "Model WT2520NHEGR" },
+    { "id": "s7", "dur": 9.6, "vo": 0.05, "paper": "#0f7a4b", "name": "LG WashTower™ 14/10kg", "model": "Model WT1410NHB" },
+    { "id": "s8", "dur": 6.2, "vo": 0.05, "paper": "#6a3fc4", "name": "Saiz LG WashTower™", "model": "WT2520NHEGR & WT1410NHB" },
+    { "id": "s9", "dur": 4.7, "vo": 0.05, "paper": "#c8002f", "name": "LG Subscribe KIPMall Bangi", "model": "Aras 2" }
+  ],
+  "cues": {
+    "s1": { "impact": [0.02, 3.52], "whoosh": [1.18, 2.12, 3.02], "pop": [1.18, 2.12, 3.02], "shine": [3.6] },
+    "s2": { "impact": [0.05], "whoosh": [0.1, 2.25], "pop": [0.45, 2.4, 2.55, 4.12, 4.4], "coin": [2.25], "shine": [0.3] },
+    "s3": { "impact": [1.18, 2.72], "whoosh": [1.18, 2.72, 4.05], "tick": [1.2, 2.74], "pop": [0.05, 4.05, 4.85], "shine": [4.9] },
+    "s4": { "pop": [0.1, 1.85, 2.85, 4.18], "whoosh": [2.85], "shine": [3.2] },
+    "s5": { "pop": [0.1, 1.45], "whoosh": [1.45, 2.2, 2.92], "impact": [4.25], "shine": [4.35] },
+    "s6": { "pop": [0.1, 0.92, 5.12], "impact": [2.12], "coin": [2.12, 2.3, 6.25], "shine": [2.2], "whoosh": [0.92, 5.12] },
+    "s7": { "pop": [0.1, 0.98, 1.85, 2.98, 6.68], "whoosh": [0.98, 4.2, 6.68], "impact": [4.27], "coin": [4.27, 4.45, 7.55], "shine": [4.35] },
+    "s8": { "impact": [0.05], "pop": [0.15, 1.45, 3.72], "tick": [1.5, 3.75], "whoosh": [1.45, 3.72] },
+    "s9": { "impact": [0.02, 2.38], "pop": [1.12], "whoosh": [1.12, 2.38, 4.55], "shine": [2.45] }
+  }
+}
