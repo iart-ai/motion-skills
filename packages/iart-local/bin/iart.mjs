@@ -68,7 +68,7 @@ const KEYS = { ELEVENLABS_API_KEY: "ELEVENLABS_API_KEY", GEMINI_API_KEY: "GEMINI
   IART_TTS_MODEL: "IART_TTS_MODEL", IART_IMAGE_MODEL: "IART_IMAGE_MODEL" };
 for (const file of [process.env.IART_ENV, join(stateDir, ".env")]) {
   if (!file || !existsSync(file)) continue;
-  for (const line of readFileSync(file, "utf8").split("\n")) {
+  for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
     const m = line.match(/^\s*(?:export\s+)?([A-Z_]+)\s*=\s*(.*)$/);
     if (m && KEYS[m[1]] && !env[KEYS[m[1]]]) env[KEYS[m[1]]] = m[2].trim().replace(/^(["'])(.*)\1$/, "$2");
   }
