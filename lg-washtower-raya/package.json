@@ -9,6 +9,7 @@
     "render": "remotion render src/index.ts Ad out/main.mp4 --codec=h264 --crf=17 --audio-codec=aac --audio-bitrate=256k"
   },
   "dependencies": {
+    "@fontsource/lilita-one": "5.2.5",
     "@fontsource/montserrat": "5.2.5",
     "@remotion/cli": "4.0.549",
     "@remotion/media": "4.0.549",

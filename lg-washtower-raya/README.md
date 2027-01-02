@@ -29,3 +29,27 @@ npm run finish -- <lg-subscribe-cta skill folder>   # -> out/LG-WashTower-Raya-D
 | Duvet mode; AI Wash picks the wash by fabric | Unit's own display in IMG_2969; AI DD on the LG page |
 | Detergent and softener drawer | IMG_2971. The 14/10kg has no ezDispense, so it is said of the 25/20kg only |
 | 10-year warranty, motor and heat pump | LG page; sticker in IMG_2970 |
+
+# Second film here: Double Ohsem, 3-product combo (composition `Combo`, 47 s + 8 s CTA)
+
+Same project, same paper kit (`src/ui.tsx`). Its own files: `src/combo/`, `scripts/combo_*`, `public/{video,img/combo,audio/combo}` (not in git).
+
+```bash
+python3 -I scripts/combo_prep.py <raw clips> <presenter 1..4.webp> ../lg-subscribe-ad/public/img/logo.jpg   # needs rembg
+python3 scripts/combo_audio.py                      # voice + synthesised music and SFX -> mix.wav, captions.srt, talk.json
+sh scripts/combo_build.sh <lg-subscribe-cta skill folder>   # -> ../output/lg-double-ohsem-combo-2027/
+```
+
+- `src/combo/timeline.json` drives everything: scene lengths, word times from ElevenLabs, named beats (picture) and SFX on those beats (audio). New takes need new times.
+- `src/combo/parts.tsx`: `Cut` (product cut-out), `Torn` (footage in torn paper), `Host` (presenter, moves with the voice level), `Usp`, `Price`, `Header`, `Arrow`, icons.
+- Props: `captions` (false = clean version), `lift` (pixels the picture moves up; Reels covers more of the bottom).
+- SPX: the repo has no SPX setup, and SPX Graphics plays live HTML overlays, so it has no part in a rendered MP4. All graphics are Remotion components.
+- The tower footage shows an old hand-written RM23 tag. It stays under the header band or the `WT14/10KG` label. Keep it covered when you move a shot.
+
+| Claim | Source (checked 2027-01-02) |
+|---|---|
+| RM8 + RM10 + RM20 = RM38 a month, first 8 months, 1-30 Jan 2027; zero deposit, free delivery, installation and service | Client's brief and poster. Price after month 8 is not given, so the film does not say it |
+| WD518AN: 4-stage All-Puri filter, auto sterilization, hot/ambient/cold, ThinQ | Cards and panel in the footage |
+| WD518AN: tankless; WT14/10: TurboWash 360, Dual Inverter Heat Pump | Client's brief. AI DD, ThinQ and 14/10 kg are also on lg.com/my |
+| B257: LinearCooling, Multi Air Flow, Smart Inverter Compressor | [lg.com/my GC-B257KLJR](https://www.lg.com/my/lg-subscribe/refrigerators/gc-b257kljr/lgsubscribe/) |
+| B257 665L | Client's poster. LG's page says 664 L, hence the asterisk |
