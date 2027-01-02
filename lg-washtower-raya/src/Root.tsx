@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Composition, Img, staticFile, Still } from "remotion";
 import { Ad, TOTAL, useFonts } from "./Ad";
 import { C, FPS, NameTag, Paper } from "./ui";
+import { Combo, COMBO_TOTAL, ComboCtaEnd, ComboCtaMap } from "./combo/Combo";
 
 /** Transparent layers that scripts/finish.sh lays over the CTA clip, so the presenter and the name stay on screen to the end. */
 const Layer: React.FC<{ pose: number; w: number; x: number; bottom: number; tag: [number, number] }> = ({ pose, w, x, bottom, tag }) => {
@@ -24,6 +25,10 @@ const CtaHere: React.FC = () => {
 export const Root: React.FC = () => (
   <>
     <Composition id="Ad" component={Ad} width={1080} height={1920} fps={FPS} durationInFrames={TOTAL} />
+    {/* Double Ohsem 3-product combo. `lift` moves the picture up: Reels covers more of the bottom than TikTok. */}
+    <Composition id="Combo" component={Combo} width={1080} height={1920} fps={FPS} durationInFrames={COMBO_TOTAL} defaultProps={{ captions: true, lift: 0 }} />
+    <Still id="ComboCtaMap" component={ComboCtaMap} width={1080} height={1920} />
+    <Still id="ComboCtaEnd" component={ComboCtaEnd} width={1080} height={1920} />
     <Still id="CtaMap" component={CtaMap} width={1080} height={1920} />
     <Still id="CtaHere" component={CtaHere} width={1080} height={1920} />
     <Still id="CtaEnd" component={CtaEnd} width={1080} height={1920} />

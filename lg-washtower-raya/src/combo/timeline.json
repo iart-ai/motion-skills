@@ -1,0 +1,76 @@
+{
+  "fps": 30,
+  "tempo": 1.3,
+  "scenes": [
+    { "id": "s1", "dur": 5.85, "vo": 0.05, "paper": "#d4001a",
+      "beats": { "tiga": 1.6, "rm38": 3.36, "sebulan": 4.24, "lapan": 5.6 },
+      "fx": [["rip", 0], ["pop", 0.5], ["shutter", "tiga"], ["shutter", 1.85], ["shutter", 2.1], ["riser", 2.5], ["impact", "rm38"], ["cash", "rm38"], ["pop", "sebulan"], ["pop", "lapan"]],
+      "lines": [
+        [["Eh,", 0.137], ["korang", 0.48], ["tengok", 0.68], ["ni!", 1.08]],
+        [["*3", 1.6], ["*PRODUK", 2.0], ["LG", 2.32], ["lengkap,", 2.64]],
+        [["*RM38", 3.36], ["*SEBULAN", 4.24], ["je...", 4.88]],
+        [["untuk", 5.44], ["*8", 5.76], ["*BULAN", 6.24], ["*PERTAMA!", 6.48]]
+      ], "end": 7.28 },
+    { "id": "s2", "dur": 8.7, "vo": 0.08, "paper": "#1c7fc4",
+      "beats": { "model": 1.68, "design": 4.0, "pilihan": 5.68, "panas": 6.16, "suhu": 6.8, "sejuk": 7.6, "semua": 8.48, "price": 9.4 },
+      "fx": [["swipe", 0.1], ["shutter", "model"], ["pop", 2.4], ["swipe", "design"], ["pop", 4.25], ["shutter", "pilihan"], ["pop", "panas"], ["pop", "suhu"], ["pop", "sejuk"], ["swipe", "semua"], ["pop", 8.55], ["pop", 8.9], ["cash", "price"], ["impact", "price"]],
+      "lines": [
+        [["Mula-mula,", 0.08]],
+        [["LG", 0.88], ["PuriCare", 1.24], ["*WD518AN!", 1.68]],
+        [["Design", 4.0], ["slim,", 4.4], ["tankless,", 4.96]],
+        [["pilihan", 5.68], ["air", 6.08], ["panas,", 6.24]],
+        [["suhu", 6.8], ["bilik", 7.12], ["dan", 7.44], ["sejuk.", 7.68]],
+        [["Semua", 8.48], ["ni", 8.96], ["cuma", 9.12]],
+        [["*RM8", 9.4], ["*SEBULAN!", 10.16]]
+      ], "end": 10.96 },
+    { "id": "s3", "dur": 8.2, "vo": 0.08, "paper": "#4a1f12",
+      "beats": { "side": 1.84, "ruang": 3.2, "luas": 3.9, "tekno": 4.64, "sejuk": 5.12, "untuk": 6.16, "keluarga": 7.0, "price": 8.36 },
+      "fx": [["swipe", 0.1], ["swipe", "side"], ["shutter", "ruang"], ["pop", 3.5], ["pop", "luas"], ["swipe", "tekno"], ["pop", "sejuk"], ["pop", 5.5], ["shutter", "untuk"], ["pop", 6.5], ["cash", "price"], ["impact", "price"]],
+      "lines": [
+        [["Kedua,", 0.069], ["peti", 0.8], ["sejuk", 1.04]],
+        [["*LG", 1.44], ["*Side-by-Side!", 1.92]],
+        [["Ruang", 3.2], ["penyimpanan", 3.52], ["luas,", 4.0]],
+        [["teknologi", 4.64], ["penyejukan", 5.12], ["LG", 5.68]],
+        [["untuk", 6.16], ["kegunaan", 6.4]],
+        [["seisi", 6.88], ["keluarga.", 7.52]],
+        [["*RM10", 8.36], ["*SEBULAN", 8.96], ["sahaja!", 9.6]]
+      ], "end": 10.32 },
+    { "id": "s4", "dur": 8.4, "vo": 0.08, "paper": "#f2a900",
+      "beats": { "tower": 1.36, "basuh": 2.56, "kg14": 3.04, "kering": 4.2, "kg10": 4.8, "dua": 6.16, "reka": 7.8, "price": 9.067 },
+      "fx": [["swipe", 0.1], ["shutter", "tower"], ["swipe", "basuh"], ["pop", "kg14"], ["swipe", "kering"], ["pop", "kg10"], ["shutter", "dua"], ["pop", 6.25], ["pop", 6.55], ["swipe", "reka"], ["pop", 7.85], ["cash", "price"], ["impact", "price"]],
+      "lines": [
+        [["Ketiga,", 0.069]],
+        [["*LG", 0.88], ["*Washer", 1.36], ["*Tower!", 1.68]],
+        [["Basuh", 2.56], ["*14", 3.04], ["kilogram,", 3.28]],
+        [["keringkan", 4.2], ["*10", 4.8], ["kilogram.", 5.28]],
+        [["Dua", 6.16], ["fungsi", 6.4], ["dalam", 6.8], ["satu", 7.2]],
+        [["reka", 7.52], ["bentuk", 7.8], ["yang", 8.16], ["moden.", 8.32]],
+        [["*RM20", 9.067], ["*SEBULAN!", 9.76]]
+      ], "end": 10.56 },
+    { "id": "s5", "dur": 6.4, "vo": 0.08, "paper": "#d4001a",
+      "beats": { "p1": 0.0, "p2": 0.3, "p3": 0.6, "host": 0.85, "plus": 1.15, "rm38": 1.92, "sebulan": 2.45, "lapan": 2.95, "tiga": 3.68, "ohsem": 5.92 },
+      "fx": [["swipe", "p1"], ["swipe", "p2"], ["swipe", "p3"], ["pop", "host"], ["coin", "plus"], ["riser", 1.0], ["impact", "rm38"], ["cash", "rm38"], ["pop", "sebulan"], ["pop", "lapan"], ["shutter", "tiga"], ["pop", 4.4], ["impact", "ohsem"]],
+      "lines": [
+        [["Kalau", 0.137], ["campur", 0.32], ["semua,", 0.72]],
+        [["baru", 1.52], ["*RM38", 1.92], ["*SEBULAN!", 2.72]],
+        [["*3", 3.68], ["*PRODUK", 4.08], ["lengkap", 4.4]],
+        [["untuk", 4.96], ["rumah", 5.12], ["korang.", 5.36]],
+        [["Memang", 5.92], ["*OHSEM!", 6.48]]
+      ], "end": 7.52 },
+    { "id": "s6", "dur": 9.45, "vo": 0.08, "paper": "#d4001a",
+      "beats": { "deposit": 0.5, "hantar": 1.44, "pasang": 2.2, "servis": 4.1, "waranti": 5.12, "tunggu": 6.213, "wa": 7.4, "walk": 8.5, "kip": 9.6 },
+      "fx": [["pop", "deposit"], ["pop", "hantar"], ["pop", "pasang"], ["pop", "servis"], ["pop", "waranti"], ["rip", "tunggu"], ["coin", 6.6], ["pop", "wa"], ["swipe", "walk"], ["impact", "kip"]],
+      "lines": [
+        [["*Tak", 0.069], ["*perlu", 0.24], ["*DEPOSIT!", 0.8]],
+        [["Penghantaran", 1.44], ["dan", 2.08]],
+        [["*pemasangan", 2.2], ["*PERCUMA,", 2.72]],
+        [["siap", 3.6], ["dengan", 3.973], ["penjagaan", 4.16]],
+        [["mengikut", 4.68], ["pelan", 5.12], ["langganan.", 5.44]],
+        [["Tunggu", 6.213], ["apa", 6.4], ["lagi?", 6.68]],
+        [["*WhatsApp", 7.4], ["kami", 7.653], ["sekarang,", 7.8]],
+        [["atau", 8.44], ["walk-in", 8.64], ["terus", 9.04], ["ke", 9.36]],
+        [["*LG", 9.6], ["*Subscribe", 9.92]],
+        [["*KIPMall", 10.48], ["*Bangi!", 11.28]]
+      ], "end": 11.92 }
+  ]
+}
