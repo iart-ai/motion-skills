@@ -22,7 +22,7 @@ const Foot: React.FC<{ captions: boolean }> = ({ captions }) => {
       <div style={{ position: "absolute", inset: 0, background: "#fffaf0", clipPath: edge("fo", 0) }} />
       <div style={{ position: "absolute", inset: 0, background: K.red, backgroundImage: "radial-gradient(rgba(0,0,0,.15) 22%, transparent 24%)", backgroundSize: "26px 26px", clipPath: edge("fi", 20) }} />
       <div style={{ position: "absolute", top: captions ? 236 : 76, width: 1080, textAlign: "center", fontFamily: BIG, color: "#fff", lineHeight: 1.1 }}>
-        <div style={{ fontSize: captions ? 48 : 84 }}><span style={{ color: K.yellow }}>DOUBLE OHSEM</span> | 1–30 JANUARI 2027</div>
+        <div style={{ fontSize: captions ? 48 : 84 }}><span style={{ color: K.yellow }}>DOUBLE OHSEM</span>{captions ? " | " : <br />}1–30 JANUARI 2027</div>
         <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 25, marginTop: 10, lineHeight: 1.3 }}>RM38/bulan untuk 8 bulan pertama sahaja. Tertakluk terma & syarat.<br />*Kapasiti ikut bahan kempen. *Servis & waranti ikut pelan langganan.</div>
       </div>
     </div>
