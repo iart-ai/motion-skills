@@ -8,6 +8,7 @@ B=${BROWSER:+--browser-executable=$BROWSER}
 for s in Map End; do npx remotion still src/index.ts ComboCta$s out/combo-cta-$(echo $s | tr ME me).png $B --log=error; done
 one() { # name, props
   npx remotion render src/index.ts Combo "out/$1.mp4" --props="$2" --codec=h264 --crf=17 --audio-codec=aac --audio-bitrate=256k --log=error $B
+  python3 scripts/combo_repair.py "out/$1.mp4" "$2"
   sh scripts/combo_finish.sh "$SKILL" "out/$1.mp4" "$D/LG-Double-Ohsem-Combo-$1.mp4"; echo "$1 done"
 }
 SKILL=$1

@@ -42,6 +42,7 @@ sh scripts/combo_build.sh <lg-subscribe-cta skill folder>   # -> ../output/lg-do
 
 - `src/combo/timeline.json` drives everything: scene lengths, word times from ElevenLabs, named beats (picture) and SFX on those beats (audio). New takes need new times.
 - `src/combo/parts.tsx`: `Cut` (product cut-out), `Torn` (footage in torn paper), `Host` (presenter, moves with the voice level), `Usp`, `Price`, `Header`, `Arrow`, icons.
+- `scripts/combo_repair.py` runs after every render: Chromium now and then loses raster tiles on one frame (seen at 30.1 s). It finds such frames and renders them again.
 - Props: `captions` (false = clean version), `lift` (pixels the picture moves up; Reels covers more of the bottom).
 - SPX: the repo has no SPX setup, and SPX Graphics plays live HTML overlays, so it has no part in a rendered MP4. All graphics are Remotion components.
 - The tower footage shows an old hand-written RM23 tag. It stays under the header band or the `WT14/10KG` label. Keep it covered when you move a shot.
