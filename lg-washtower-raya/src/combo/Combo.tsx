@@ -69,7 +69,7 @@ export const Combo: React.FC<ComboProps> = ({ captions, lift }) => {
 
 /** Transparent layers scripts/combo_finish.sh lays over the LG Subscribe CTA clip, so the presenter is in that scene too. */
 const host = (pose: number, w: number, left: number, bottom: number) => <Img src={staticFile(`img/combo/p${pose}.png`)} style={{ position: "absolute", width: w, left, bottom, filter: "drop-shadow(0 16px 18px rgba(0,0,0,.6))" }} />;
-export const ComboCtaMap: React.FC = () => <AbsoluteFill>{host(4, 470, 10, -30)}</AbsoluteFill>;
+export const ComboCtaMap: React.FC = () => <AbsoluteFill>{host(4, 430, 10, -60)}</AbsoluteFill>;
 export const ComboCtaEnd: React.FC = () => {
   useFonts();
   useBig();

@@ -72,12 +72,12 @@ export const S2: React.FC = () => {
       </At>
       <At at={b(8.55)} to={end}><Usp seed="u5" x={500} y={355} size={50} rot={-2}>AUTO STERILIZATION</Usp></At>
       <At at={b(8.9)} to={end}><Usp seed="tq" x={640} y={450} size={56} bg={K.brown} color="#fff" rot={3}>LG THINQ</Usp></At>
-      <At at={r} to={end}><Price x={480} y={505} size={390} rm={8} /></At>
+      <At at={r} to={end}><Price x={465} y={555} size={350} rm={8} /></At>
       <Host pose={4} at={0} to={m} x={470} w={600} from="right" />
       <Host pose={3} at={m} to={d} x={20} w={360} from="left" />
       <Host pose={2} at={d} to={p} x={560} w={500} from="right" />
       <Host pose={4} at={p} to={z} x={500} w={540} from="right" />
-      <Host pose={3} at={z} to={end} x={640} w={290} />
+      <Host pose={3} at={z} to={end} x={660} w={272} />
       <Header n={1} top="LG PURICARE" main="WD518AN" bg={K.blue} />
     </Impact></AbsoluteFill>
   );
